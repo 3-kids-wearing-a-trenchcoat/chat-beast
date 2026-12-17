@@ -1,0 +1,54 @@
+site_name: Chat Beast
+site_description: An on-stream mascot that your chat controls, running alongside your stream bot.
+
+# Only docs/ (the streamer docs) is built into the site; developer docs are in dev-docs/ (ADR 0006).
+docs_dir: docs
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Glossary: glossary.md
+
+markdown_extensions:
+  - admonition
+  - github-callouts           # GitHub-style alerts (> [!NOTE]), from markdown-callouts
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.tasklist:        # - [ ] / - [x] checkboxes, as on GitHub
+      custom_checkbox: true
+
+extra_css:
+  - stylesheets/extra.css
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn

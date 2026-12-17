@@ -1,0 +1,20 @@
+name: chat-beast
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.13
+
+  # Runtime and development libraries are added as the code first needs them (ADR 0004).
+
+  # Testing (development only, not used by the program itself)
+  - pytest=9.0.3
+
+  - pip
+  - pip:
+      # Documentation site (docs only, not used by the program itself)
+      - mkdocs==1.6.1
+      - mkdocs-material==9.7.6
+      # Renders GitHub-style alerts (> [!NOTE]) so docs look right both on GitHub and on the site
+      - markdown-callouts==0.4.0
