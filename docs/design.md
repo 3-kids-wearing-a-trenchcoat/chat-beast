@@ -24,16 +24,16 @@ does to it.
 
 - Re-implementing what stream bots already do (platform auth, OBS control, channel-point management,
   alerts).
-- A general-purpose automation engine. Chat Beast only maps events to beast behaviours.
+- A general-purpose automation engine. Chat Beast only maps events to beast behaviors.
 
 ## 2. Guiding principles
 
 The project is meant to evolve: features, approach and scope may change as we learn. These principles keep
 change cheap without over-engineering up front.
 
-1. **Small, stable core.** One pipeline: event in → trigger match → behaviour → beast state → overlay
+1. **Small, stable core.** One pipeline: event in → trigger match → behavior → beast state → overlay
    render. Everything else plugs in around it.
-2. **Registries, not a plugin framework.** Trigger types, behaviour types and bot adapters are each
+2. **Registries, not a plugin framework.** Trigger types, behavior types and bot adapters are each
    self-contained units registered in a list. Adding a capability means adding a unit, not editing the
    core. A formal third-party plugin system waits until someone needs it.
 3. **The config is the contract.** Moods, triggers and settings are user data in a versioned format
@@ -56,9 +56,9 @@ The beast owns the **character's state**; the bot owns **everything else**.
 | Twitch / YouTube / Kick connection and login | Bot |
 | Donation platforms (Streamlabs, StreamElements, Ko-fi, …) | Bot |
 | OBS control, avatar software, hotkeys | Bot |
-| Channel-point rewards (create, fulfil, refund) | Bot |
+| Channel-point rewards (create, fulfill, refund) | Bot |
 | Moods, images, voting, forced moods | Beast |
-| Mapping events → beast behaviours | Beast |
+| Mapping events → beast behaviors | Beast |
 | Rendering the character (OBS Browser Source) | Beast |
 | Reacting to beast state changes (e.g. scene change when angry) | Bot, triggered by beast events |
 
@@ -74,7 +74,7 @@ The beast owns the **character's state**; the bot owns **everything else**.
 │  Adapters (per bot)  ──►  standard events                   │
 │        │                                                    │
 │        ▼                                                    │
-│  Trigger matching ──► Behaviours ──► Beast state            │
+│  Trigger matching ──► Behaviors ──► Beast state            │
 │                                      (votes, forced moods)  │
 │                                          │                  │
 │        ┌─────────────────────────────────┤                  │
@@ -90,7 +90,7 @@ The beast owns the **character's state**; the bot owns **everything else**.
 
 1. **Event in.** An adapter delivers a standard event (§4).
 2. **Trigger match.** Every configured trigger whose conditions match the event fires.
-3. **Behaviour.** Each fired trigger runs its behaviours, e.g. "vote for mood X with weight W for T
+3. **Behavior.** Each fired trigger runs its behaviors, e.g. "vote for mood X with weight W for T
    seconds" or "force mood Y for T seconds".
 4. **Beast state.** Votes, forced moods and the resulting current mood are updated.
 5. **Render and notify.** The overlay gets the new state over a WebSocket, and a state change emits a beast
@@ -131,7 +131,7 @@ needs only a small slice of what they provide, which keeps a common form realist
   ("field X contains Y") may check it. Fields that prove generally useful get promoted into the schema,
   with a schema version bump.
 
-### Normalisation rules (resolved in adapters, never in the core)
+### Normalization rules (resolved in adapters, never in the core)
 
 | Difference between bots | Rule |
 |---|---|
@@ -253,7 +253,7 @@ Sources: [Developer API](https://mixitup.bot/docs/reference/developer-api) ·
 - Dependency on third-party bots whose APIs we don't control. Mitigation: isolate each bot in its adapter.
 - Two programs to set up instead of one. Mitigation: ready-made URL templates, a setup page and a
   "recently received events" view.
-- Normalisation edge cases (duplicate gift events, mixed currencies, missing ids) leaking into the core.
+- Normalization edge cases (duplicate gift events, mixed currencies, missing ids) leaking into the core.
   Mitigation: the adapter rules in §4.
 - Windows-only bots versus Linux development. Mitigation: HTTP-only integration, simulate panel, a
   Windows VM for end-to-end tests.
@@ -261,8 +261,8 @@ Sources: [Developer API](https://mixitup.bot/docs/reference/developer-api) ·
 ## 9. Next steps (groundwork before implementation)
 
 - [ ] Choose the development stack.
-- [ ] Finalise standard event schema v1 (fields, types, validation rules).
-- [ ] Define config schema v1 (moods, triggers, behaviours, settings) and the migration approach.
+- [ ] Finalize standard event schema v1 (fields, types, validation rules).
+- [ ] Define config schema v1 (moods, triggers, behaviors, settings) and the migration approach.
 - [ ] Define the beast's local HTTP/WebSocket API: event intake, overlay state stream, admin endpoints.
 - [ ] Specify the vote model precisely (weights, expiry, per-chatter rule, tie-breaking, hysteresis).
 - [ ] Verify the open Mix It Up details listed in §8.
