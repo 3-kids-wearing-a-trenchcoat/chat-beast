@@ -4,16 +4,15 @@ An on-stream mascot that a streamer's chat controls collectively (moods driven b
 donations and emotes in chat). It runs alongside an existing stream bot (Mix It Up first) and renders as an
 OBS Browser Source.
 
-`docs/design.md` is the source of truth for scope, architecture and decisions. Read it before proposing
-designs or code.
+The developer docs in `dev-docs/` are the source of truth for scope, architecture and decisions. Start at
+`dev-docs/README.md`, and read the relevant pages and ADRs before proposing designs or code.
 
 ## Current phase
 
-Pre-implementation groundwork. There is no code yet.
+Pre-implementation groundwork (see `dev-docs/roadmap.md`). There is no code yet.
 
 - Treat discussion as hypothetical unless asked to commit to a decision.
 - Don't start implementing (scaffolding, dependencies, code) until explicitly asked.
-- The development stack is not chosen yet; don't assume one.
 
 ## Working style
 
@@ -23,42 +22,71 @@ Pre-implementation groundwork. There is no code yet.
   one.
 - Use American spelling in all documents and code.
 
-## Documents
+## Stack
 
-- All project documents are Markdown files under `docs/`, tracked in git. Never create claude.ai artifacts
-  or Claude Docs for this project.
-- When a decision is made or changed, update `docs/design.md` (and its open questions / next steps) to
-  match.
+Decided in ADRs 0004 and 0005:
+
+- Python 3.13 in a Conda environment, `chat-beast`, from `environment.yml` (conda-forge; docs-only and
+  non-conda-forge packages under `pip:`). Add a library to `environment.yml` only when code first needs it.
+- FastAPI + uvicorn + pydantic v2 in one local process; NiceGUI for the admin GUI. The core must not import
+  NiceGUI.
+- The overlay is plain HTML/CSS/JS: no framework, no npm, no build step.
+- Playwright (Chromium) for headless checks and screenshots; PyInstaller for Windows builds, built on Windows.
+
+## Documentation
+
+Two audiences, two folders (ADR 0006):
+
+- `docs/`: **streamer** docs, built into a site with MkDocs + Material (`mkdocs.yml`). Only what a streamer needs
+  to use Chat Beast. A page for a feature is written once the feature works, not before.
+- `dev-docs/`: **developer** docs as plain Markdown, not part of the site: architecture, standard events,
+  integrations, roadmap, development setup and ADRs.
+
+Rules:
+
+- All project documents are Markdown in these folders, tracked in git. Never create claude.ai artifacts or
+  Claude Docs for this project.
+- The docs describe **intended** behavior. Where code doesn't match them, that's a bug: don't change the docs to
+  match buggy code without asking.
+- Each page describing behavior starts with one implementation-status alert (Implemented / Partially implemented /
+  Not yet implemented; legend in `dev-docs/README.md`). Keep these, and the status table in `dev-docs/README.md`,
+  accurate as code changes.
+- Record design decisions as new ADRs in `dev-docs/decisions/` and add them to its index. ADRs aren't edited after
+  being accepted, other than their status; a changed decision gets a new ADR that supersedes or amends the old
+  one. Update the affected developer pages and `dev-docs/roadmap.md` to match.
+- Use GitHub-flavored Markdown with GitHub alerts (`> [!NOTE]`) and Mermaid diagrams.
+- When adding a page to `docs/`, add it to `nav` in `mkdocs.yml`. Pages in `docs/` must not link into `dev-docs/`
+  (those links break on the site). After changing `docs/`, check with
+  `conda run -n chat-beast mkdocs build --strict`.
 - Commit document changes as they are made, one focused commit per change.
 
 ## Architectural invariants
 
-These hold until `docs/design.md` says otherwise:
+These hold until an ADR says otherwise:
 
-- **Scope:** the beast owns the character's state. Anything stream bots already solve (platform auth, OBS
-  and avatar-software control, donations, hotkeys, channel-point management) stays in the bot.
-- **The core is source-agnostic.** It only sees standard events (see design doc §4). Bot-specific logic
-  lives only in adapters.
+- **Scope:** the beast owns the character's state. Anything stream bots already solve (platform auth, OBS and
+  avatar-software control, donations, hotkeys, channel-point management) stays in the bot (ADR 0001).
+- **The core is source-agnostic.** It only sees standard events (`dev-docs/standard-events.md`). Bot-specific
+  logic lives only in adapters (ADR 0002).
 - **The config is versioned.** Format changes come with migrations, not breakage.
 - **Local endpoints bind to localhost only.** Neither our intake nor Mix It Up's API authenticates callers.
-- **Mix It Up user-generated values go in URL query parameters, not request bodies** (Mix It Up doesn't
-  escape body values).
+- **Mix It Up user-generated values go in URL query parameters, not request bodies** (Mix It Up doesn't escape
+  body values; ADR 0003).
 
 ## Environment
 
 - Development happens on Linux (Arch). Streamers and their bots (Mix It Up, Streamer.bot) are on Windows.
-- Anything we build must be testable without a live stream or a Windows machine (simulate panel, plain
-  HTTP).
+- Anything we build must be testable without a live stream or a Windows machine (simulate panel, plain HTTP).
 
 ## Terminology
 
+Streamer-facing terms are defined in `docs/glossary.md`. Developer terms:
+
 | Term | Meaning |
 |---|---|
-| Beast | The on-screen mascot |
-| Mood | A streamer-defined state with a name and an image |
 | Standard event | The normalized event format adapters send to the core |
 | Beast event | An event the beast emits to the bot (e.g. "mood changed") |
+| Adapter / plugin | Per-bot translation to and from standard events: a *template plugin* (URL templates only) or a *code plugin* |
 | Trigger | A rule matching standard events |
 | Behavior | What a fired trigger does (vote for a mood, force a mood, ...) |
-| Adapter / plugin | Per-bot translation to and from standard events (template or code plugin) |
 | Beast pack | Exportable bundle of a beast's config and images |
