@@ -27,9 +27,10 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 
 | ADR | Title | Status |
 |-----|-------|--------|
-| [0001](0001-run-alongside-an-existing-stream-bot.md) | Run alongside an existing stream bot | Accepted |
+| [0001](0001-run-alongside-an-existing-stream-bot.md) | Run alongside an existing stream bot | Accepted, amended by [0007](0007-state-decided-by-pluggable-decision-modes.md) |
 | [0002](0002-source-agnostic-core-fed-by-standard-events.md) | A source-agnostic core fed by standard events | Accepted |
 | [0003](0003-mix-it-up-as-the-first-integration.md) | Mix It Up as the first integration | Accepted |
 | [0004](0004-python-stack.md) | Python stack: FastAPI, pydantic, NiceGUI and a plain HTML/JS overlay | Accepted |
 | [0005](0005-conda-for-environments.md) | Conda for environments | Accepted |
 | [0006](0006-documentation-for-two-audiences.md) | Documentation for two audiences: a streamer site and developer docs | Accepted |
+| [0007](0007-state-decided-by-pluggable-decision-modes.md) | State is decided by pluggable decision modes | Accepted |

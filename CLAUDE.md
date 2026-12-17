@@ -88,5 +88,9 @@ Streamer-facing terms are defined in `docs/glossary.md`. Developer terms:
 | Beast event | An event the beast emits to the bot (e.g. "mood changed") |
 | Adapter / plugin | Per-bot translation to and from standard events: a *template plugin* (URL templates only) or a *code plugin* |
 | Trigger | A rule matching standard events |
-| Behavior | What a fired trigger does (vote for a mood, force a mood, ...) |
+| Behavior | What a fired trigger does: send a request or an override to a trait |
+| Trait | A piece of beast state chat can influence (the mood first; accessories later) |
+| Request | Asks for a trait value; carries requester, weight and lifetime (set on the trigger) |
+| Decision mode | Per-trait, pluggable rule turning live requests into the trait's value (instant, vote; later charge meter, queue, lottery). Code may call it a resolver; docs say "decision mode" (ADR 0007) |
+| Override | Sets a trait's value for a set time regardless of its decision mode |
 | Beast pack | Exportable bundle of a beast's config and images |

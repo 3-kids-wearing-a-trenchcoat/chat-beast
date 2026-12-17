@@ -43,7 +43,7 @@ Differences between bots are resolved in the adapters, never in the core:
 | Difference between bots | Rule |
 |---|---|
 | Emote detail varies (names, objects, or none) | `emotes` is an optional list of names; emote triggers fall back to matching words in `text`. |
-| Identity varies (ids or names, per platform) | A voter is identified by platform and id, falling back to name. |
+| Identity varies (ids or names, per platform) | A requester is identified by platform and id, falling back to name (the vote mode's one-request-per-chatter rule relies on it). |
 | Amounts mean different things (Bits, USD, EUR, points, gift counts) | Always `{value, unit}`; currencies are never converted; triggers set conditions on the unit. |
 | Double events (a mass gift plus the individual gifts) | The adapter decides what counts; the core assumes no duplicates. |
 | Rewards identified by id or by name | Triggers match on the reward name. |

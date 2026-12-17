@@ -1,6 +1,7 @@
 # 0001. Run alongside an existing stream bot
 
-**Status:** Accepted (2026-12-17).
+**Status:** Accepted (2026-12-17), amended by [ADR 0007](0007-state-decided-by-pluggable-decision-modes.md):
+voting and forced moods become one decision mode and overrides.
 
 ## Context
 

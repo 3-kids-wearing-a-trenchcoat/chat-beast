@@ -14,7 +14,8 @@ does to it.
 
 * A character overlay in OBS (Browser Source) whose state chat drives through redeems, Bits, subs, raids,
   donations and the content of chat messages, including emotes.
-* Everything is streamer-defined: moods, images, triggers, weights. Nothing is pre-baked.
+* Everything is streamer-defined: moods, images, triggers, weights and how chat's requests are decided. Nothing is
+  pre-baked.
 * Live next to existing stream bots instead of replacing them.
 * Easy setup: run one executable, paste a few URLs into the bot, add a Browser Source.
 
@@ -31,7 +32,7 @@ The beast owns the **character's state**; the bot owns **everything else**.
 | Donation platforms (Streamlabs, StreamElements, Ko-fi, …) | Bot |
 | OBS control, avatar software, hotkeys | Bot |
 | Channel-point rewards (create, fulfill, refund) | Bot |
-| Moods, images, voting, forced moods | Beast |
+| Moods, images, decision modes, overrides | Beast |
 | Mapping events to beast behaviors | Beast |
 | Rendering the character (OBS Browser Source) | Beast |
 | Reacting to beast state changes (e.g. a scene change when the beast gets angry) | Bot, triggered by beast events |
@@ -45,9 +46,9 @@ flowchart TB
     end
     subgraph Beast["Chat Beast"]
         Adapters["Adapters (one per bot)"] -->|standard events| Triggers["Trigger matching"]
-        Triggers --> Behaviors["Behaviors"]
-        Behaviors --> State["Beast state<br/>votes, forced moods, current mood"]
-        State --> Overlay["Overlay server (localhost)<br/>/beast · /vote-meter · /admin"]
+        Triggers -->|requests, overrides| Modes["Decision mode per trait<br/>(instant, vote, …)"]
+        Modes --> State["Beast state<br/>each trait's current value"]
+        State --> Overlay["Overlay server (localhost)<br/>/beast · mode displays · /admin"]
         State --> Out["Beast events"]
     end
     BotWork -->|"platform events (chat, redeem, cheer, …)"| Adapters
@@ -59,11 +60,30 @@ flowchart TB
 
 1. **Event in.** An adapter delivers a [standard event](standard-events.md).
 2. **Trigger match.** Every configured trigger whose conditions match the event fires.
-3. **Behavior.** Each fired trigger runs its behaviors, e.g. "vote for mood X with weight W for T seconds" or
-   "force mood Y for T seconds".
-4. **Beast state.** Votes, forced moods and the resulting current mood are updated.
+3. **Behavior.** Each fired trigger runs its behaviors. A behavior sends a **request** to a trait (e.g. "mood =
+   angry, weight W, lifetime T") or an **override** (e.g. "mood = surprised for 5 seconds, whatever the mode
+   says").
+4. **Decision.** Each trait's **decision mode** turns its live requests into the trait's current value; an active
+   override takes precedence ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md)).
 5. **Render and notify.** The overlay gets the new state over a WebSocket, and a state change emits a beast
    event to the bot through its adapter.
+
+### Traits and decision modes
+
+A **trait** is a piece of the beast's state that chat can influence. The mood is the first; accessories could be
+traits later. Each trait has exactly one decision mode, chosen and configured by the streamer:
+
+| Mode | How it decides | Status |
+|---|---|---|
+| **Instant** | The latest request wins at once, optionally held for a minimum time | Starter set |
+| **Vote** | Weighted tally of live requests, one per chatter; requests expire | Starter set |
+| **Charge meter** | Requests fill a draining bar; when it's full, the value switches for a while | Later |
+| **Queue** | Each request gets its turn for a set time, in order | Later |
+| **Lottery** | A random pick, with chances in proportion to the requests | Later |
+
+Settings are split: a request's **weight** and **lifetime** are set on the trigger that sends it, while
+mode-specific settings (the vote mode's hysteresis, the instant mode's minimum hold time) belong to the mode. A mode
+may offer its own display as an optional overlay, such as the vote mode's vote meter.
 
 The overlay pages are "dumb": they render whatever state they're sent. The admin GUI is served by the same local
 process ([ADR 0004](decisions/0004-python-stack.md)).
@@ -73,10 +93,11 @@ process ([ADR 0004](decisions/0004-python-stack.md)).
 The project is meant to evolve: features, approach and scope may change as we learn. These principles keep change
 cheap without over-engineering up front.
 
-1. **Small, stable core.** One pipeline: event in → trigger match → behavior → beast state → overlay render.
+1. **Small, stable core.** One pipeline: event in → trigger match → behavior → decision mode → beast state →
+   overlay render.
    Everything else plugs in around it.
-2. **Registries, not a plugin framework.** Trigger types, behavior types and bot adapters are each
-   self-contained units registered in a list. Adding a capability means adding a unit, not editing the core. A
+2. **Registries, not a plugin framework.** Trigger types, behavior types, decision modes and bot adapters are
+   each self-contained units registered in a list. Adding a capability means adding a unit, not editing the core. A
    formal third-party plugin system waits until someone needs it.
 3. **The config is the contract.** Moods, triggers and settings are user data in a versioned format
    (`"version": 1`). Changing how something works means writing a migration, not breaking setups.
@@ -84,7 +105,7 @@ cheap without over-engineering up front.
    ([ADR 0002](decisions/0002-source-agnostic-core-fed-by-standard-events.md)).
 5. **The core is GUI-agnostic.** It doesn't import the GUI framework, so the GUI can be replaced without
    touching it.
-6. **Vertical slices.** Build each feature thin and end to end (one redeem → one vote → the image changes on
+6. **Vertical slices.** Build each feature thin and end to end (one redeem → one request → the image changes on
    stream) before widening any layer.
 7. **Testable without a stream.** A simulate panel and plain HTTP endpoints let any event be faked, so
    development needs no live stream, Windows machine or running bot.

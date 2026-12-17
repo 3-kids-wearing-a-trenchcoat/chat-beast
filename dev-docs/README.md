@@ -33,7 +33,8 @@ Pages describing behavior start with an alert giving their implementation status
 |---|---|
 | Standard event intake | Not yet implemented |
 | Triggers and behaviors | Not yet implemented |
-| Moods and voting | Not yet implemented |
+| Moods (the first trait) | Not yet implemented |
+| Decision modes (instant, vote) and overrides | Not yet implemented |
 | Overlay (beast, vote meter) | Not yet implemented |
 | Admin GUI | Not yet implemented |
 | Mix It Up integration | Not yet implemented |

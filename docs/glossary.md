@@ -3,15 +3,20 @@
 | Term | Meaning |
 |---|---|
 | **Beast** | The mascot on your stream. You define what it looks like and how it behaves. |
+| **Trait** | A part of the beast that chat can influence. The mood is the first trait; others, such as accessories, may follow. |
 | **Mood** | One state the beast can be in, such as "happy" or "angry". You name it and give it an image. |
 | **Default mood** | The mood the beast shows when nothing else is active. |
-| **Vote** | One viewer's push toward a mood, from a redeem, a cheer, an emote in chat and so on. Each vote lasts a set time, then expires. |
-| **Weight** | How much a vote counts. A Bits cheer can be set to count more than an emote in chat. |
-| **Current mood** | The mood with the most live votes, by weight, unless a forced mood is active. |
-| **Forced mood** | A mood shown for a set time regardless of the vote, e.g. on a raid. |
+| **Request** | Something chat asks of the beast, such as "be angry", sent by a redeem, a cheer, an emote in chat and so on. Each request lasts a set time, then expires. |
+| **Weight** | How much a request counts. A Bits cheer can be set to count more than an emote in chat. |
+| **Decision mode** | How a trait turns chat's requests into what the beast shows. You choose one for each trait. |
+| **Instant mode** | A decision mode where the latest request wins at once. |
+| **Vote mode** | A decision mode where requests count as votes: the value with the most live votes, by weight, wins. Each chatter has one vote at a time. |
+| **Vote** | A request, under the vote mode. |
+| **Override** | A value shown for a set time regardless of the decision mode, e.g. "surprised" on a raid. |
+| **Current mood** | The mood the beast shows: the active override's if there is one, otherwise the one its decision mode picks. |
 | **Trigger** | A rule you set up: "when *this* happens on stream, do *that* to the beast". |
-| **Behavior** | What a trigger does to the beast: vote for a mood, force a mood, and so on. |
+| **Behavior** | What a trigger does to the beast: send a request, set an override, and so on. |
 | **Stream bot** | The automation program you already use, such as Mix It Up. It tells the beast what happens on stream. |
 | **Beast event** | Something the beast tells your stream bot, such as "my mood changed", so the bot can react. |
 | **Beast pack** | A single file holding a beast's moods, images and triggers, to back it up or share it. |
-| **Vote meter** | An optional overlay showing how the votes currently stand. |
+| **Vote meter** | An optional overlay showing how the votes currently stand, for a trait using the vote mode. |

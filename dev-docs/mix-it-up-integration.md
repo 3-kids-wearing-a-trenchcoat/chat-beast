@@ -28,7 +28,7 @@ http://localhost:<port>/event?kind=chat&platform=twitch&user_id=$userid&user=$us
 | Generic Donation (and per-service donation events) | `$donationsource`, `$donationamount` |
 
 The recommended setup is **forward events, map in the beast**: about six generic forwarding actions, set up once,
-with all mapping done in the beast's GUI. The beast's API also accepts direct calls (e.g. `/vote?mood=angry`) for
+with all mapping done in the beast's GUI. The beast's API also accepts direct calls (e.g. `/request?trait=mood&value=angry`) for
 streamers who prefer to keep their logic in Mix It Up.
 
 ## Outbound: the beast to Mix It Up
