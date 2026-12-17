@@ -1,0 +1,35 @@
+# Architecture Decision Records
+
+This folder records Chat Beast's significant design decisions as
+[Architecture Decision Records](https://adr.github.io/) (ADRs), in the format proposed by
+[Michael Nygard](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions).
+
+An ADR records a decision and the reasoning behind it, not whether it's implemented; implementation status is
+tracked in the [status table](../README.md#implementation-status).
+
+## Statuses
+
+* **Proposed:** under consideration, not yet settled.
+* **Accepted:** decided.
+* **Amended:** still accepted, but part of it (named in its status) is changed by a later ADR, which is linked.
+* **Superseded:** replaced by a later ADR, which is linked. Superseded ADRs are kept, not deleted, so the
+  reasoning behind past decisions isn't lost.
+
+ADRs aren't edited after they're accepted, other than to change their status. To change a decision, write a new
+ADR that supersedes or amends the old one.
+
+## Format
+
+New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these sections: **Status**, **Context**,
+**Decision** (with the options rejected and why) and **Consequences**.
+
+## Index
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0001](0001-run-alongside-an-existing-stream-bot.md) | Run alongside an existing stream bot | Accepted |
+| [0002](0002-source-agnostic-core-fed-by-standard-events.md) | A source-agnostic core fed by standard events | Accepted |
+| [0003](0003-mix-it-up-as-the-first-integration.md) | Mix It Up as the first integration | Accepted |
+| [0004](0004-python-stack.md) | Python stack: FastAPI, pydantic, NiceGUI and a plain HTML/JS overlay | Accepted |
+| [0005](0005-conda-for-environments.md) | Conda for environments | Accepted |
+| [0006](0006-documentation-for-two-audiences.md) | Documentation for two audiences: a streamer site and developer docs | Accepted |

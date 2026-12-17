@@ -1,0 +1,52 @@
+# Development setup
+
+> [!IMPORTANT]
+> **Partially implemented.** The environment and the docs build work; there's no code to run or test yet.
+
+## Requirements
+
+* [Conda](https://docs.conda.io/) (Miniconda, Miniforge or Anaconda)
+* Git
+
+## Setting up
+
+1. Create the Conda environment from `environment.yml`:
+   ```bash
+   conda env create -f environment.yml
+   ```
+2. Activate it:
+   ```bash
+   conda activate chat-beast
+   ```
+
+After `environment.yml` changes, update the environment with `conda env update -f environment.yml --prune`.
+
+## Building the docs
+
+The streamer docs in `docs/` are built into a site with MkDocs and the Material theme (`mkdocs.yml`). With the
+environment active, from the repository root:
+
+```bash
+mkdocs serve           # live preview at http://127.0.0.1:8000
+mkdocs build --strict  # build into site/, failing on any warning
+```
+
+The developer docs in `dev-docs/` aren't part of the site; GitHub and PyCharm display them as they are.
+
+## Testing tools
+
+Planned, as described in [ADR 0004](decisions/0004-python-stack.md):
+
+* **Playwright with Chromium**, to load the overlay and admin pages headlessly and take screenshots. OBS's
+  Browser Source is Chromium, so this matches what streamers see.
+* **curl** or test scripts, to send fake events to the event intake.
+* **OBS Studio**, for checks in the real environment. Its built-in obs-websocket server lets scripts add sources
+  and take source screenshots. On Arch, the Flatpak (`com.obsproject.Studio`) includes Browser Source; check
+  whether the repository package does before relying on it.
+
+## Testing with Mix It Up
+
+Mix It Up is Windows-only, so end-to-end tests run in a Windows VM (e.g. with quickemu or virt-manager), or on the
+streamer's machine. Because the beast binds to localhost only, run the beast inside the VM as well; this also tests
+the Windows build. With OpenSSH enabled in Windows, commands and builds can be run in the VM from the host, and with
+Mix It Up's Developer API enabled, its commands can be triggered by scripts.
