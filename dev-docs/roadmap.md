@@ -9,9 +9,14 @@ Before implementation starts:
 - [x] Choose the development stack ([ADR 0004](decisions/0004-python-stack.md),
   [ADR 0005](decisions/0005-conda-for-environments.md))
 - [x] Set up the documentation ([ADR 0006](decisions/0006-documentation-for-two-audiences.md))
+- [x] Decide what the first end-to-end version includes ([below](#first-end-to-end-version))
+- [ ] Decide the code layout and dependency rules, and how they're enforced
+- [ ] Decide how the core runs and keeps time: how requests expire, and how tests control the clock
 - [ ] Finalize standard event schema v1: fields, types, validation rules ([Standard events](standard-events.md))
 - [ ] Define config schema v1 (moods, triggers, behaviors, settings) and how migrations work
 - [ ] Define the beast's local HTTP/WebSocket API: event intake, overlay state stream, admin endpoints
+- [ ] Decide how the local endpoints are protected: any website the streamer visits can send requests to localhost
+- [ ] Decide the testing strategy: which kinds of tests, and what every change needs
 - [x] Make how chat's requests are decided pluggable
   ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md))
 - [ ] Specify the decision mode interface: what a mode receives, what it reports, what its display gets
@@ -21,6 +26,41 @@ Before implementation starts:
 - [ ] Verify the open Mix It Up details (see [Open questions](#open-questions))
 - [ ] Talk to streamers: the events, emotes and moods they want, and whether they're Affiliate/Partner
 - [ ] Set up a Windows test environment for end-to-end tests with Mix It Up
+
+## First end-to-end version
+
+The first thing to build: the core, driven by a **dummy bot** instead of a real one, so it can be developed and
+tested locally without other programs. The Mix It Up integration is the next slice and plugs into the same places.
+
+Groundwork that only concerns what's left out below can wait for the slice that needs it.
+
+**Included:**
+
+* The event intake, a hand-written config file, simple triggers (reward name, emote), the mood trait with a default
+  mood, and the beast overlay.
+* The instant mode first, then the vote mode: two very different modes show whether the decision mode interface
+  works.
+* The dummy bot:
+    * **Input:** a command-line script that sends fake events, one at a time or as scenarios (e.g. many chatters
+      spamming emotes). It uses the same local HTTP endpoint as real bots, never a shortcut into the core, and also
+      sends untidy data like a real bot's: values as URL text, missing fields, odd characters.
+    * **Output:** a dummy adapter that logs the beast events it receives, such as "mood changed".
+
+**Left out:** overrides, the vote meter, the admin GUI, the simulate panel, Mix It Up, beast packs and the Windows
+build.
+
+**Done when:**
+
+1. One command starts it with a sample config and a few placeholder moods.
+2. Instant mode: an event from the dummy bot changes the overlay's image without a page reload.
+3. Vote mode: events from several fake chatters produce the right winner, and a chatter's new request replaces their
+   old one.
+4. When all votes expire, the beast returns to its default mood.
+5. Each mood change is logged by the dummy adapter.
+6. Changing modes takes only a config edit and a restart.
+7. An invalid event gets a clear error and doesn't affect the beast.
+8. Automated tests cover all of the above, including a Chromium check of the displayed image.
+9. It has been seen working once in OBS on Linux.
 
 ## Starter set
 
