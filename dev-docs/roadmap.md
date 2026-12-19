@@ -10,7 +10,8 @@ Before implementation starts:
   [ADR 0005](decisions/0005-conda-for-environments.md))
 - [x] Set up the documentation ([ADR 0006](decisions/0006-documentation-for-two-audiences.md))
 - [x] Decide what the first end-to-end version includes ([below](#first-end-to-end-version))
-- [ ] Decide the code layout and dependency rules, and how they're enforced
+- [x] Decide the code layout and dependency rules, and how they're enforced
+  ([ADR 0008](decisions/0008-one-package-with-checked-import-rules.md))
 - [ ] Decide how the core runs and keeps time: how requests expire, and how tests control the clock
 - [ ] Finalize standard event schema v1: fields, types, validation rules ([Standard events](standard-events.md))
 - [ ] Define config schema v1 (moods, triggers, behaviors, settings) and how migrations work

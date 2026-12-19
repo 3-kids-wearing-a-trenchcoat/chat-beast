@@ -34,3 +34,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0005](0005-conda-for-environments.md) | Conda for environments | Accepted |
 | [0006](0006-documentation-for-two-audiences.md) | Documentation for two audiences: a streamer site and developer docs | Accepted |
 | [0007](0007-state-decided-by-pluggable-decision-modes.md) | State is decided by pluggable decision modes | Accepted |
+| [0008](0008-one-package-with-checked-import-rules.md) | One package with checked import rules | Accepted |

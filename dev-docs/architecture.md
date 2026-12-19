@@ -88,6 +88,24 @@ may offer its own display as an optional overlay, such as the vote mode's vote m
 The overlay pages are "dumb": they render whatever state they're sent. The admin GUI is served by the same local
 process ([ADR 0004](decisions/0004-python-stack.md)).
 
+## Code layout
+
+One package, `src/chat_beast/`, divided into parts with strict rules about what may import what
+([ADR 0008](decisions/0008-one-package-with-checked-import-rules.md)):
+
+| Part | Contains | May import from Chat Beast |
+|---|---|---|
+| `core` | Events, triggers, traits, decision modes | Nothing |
+| `config` | Loading, validating and migrating the config file | `core` |
+| `adapters` | Bot-specific code, one module per bot | `core` |
+| `server` | Event intake, overlay WebSocket | `core` |
+| `gui` | Admin GUI | `core` |
+| `overlay` | The overlay's HTML, CSS and JavaScript | Not Python |
+| `app.py` | Connects the parts and starts the program | Everything |
+
+Outside Chat Beast, `core` uses only the standard library and pydantic. The rules are checked by `import-linter` as
+part of the tests.
+
 ## Guiding principles
 
 The project is meant to evolve: features, approach and scope may change as we learn. These principles keep change
