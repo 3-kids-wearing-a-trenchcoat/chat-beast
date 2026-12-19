@@ -6,6 +6,7 @@ import subprocess
 import sys
 import threading
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -17,7 +18,7 @@ DUMMY_BOT = Path(__file__).parents[2] / "tools" / "dummy_bot.py"
 
 
 class Program:
-    """A running Chat Beast, on a free port."""
+    """A running Chat Beast."""
 
     def __init__(self, process: subprocess.Popen[str]) -> None:
         self._log: queue.Queue[str] = queue.Queue()
@@ -52,14 +53,21 @@ def folder(tmp_path: Path) -> Path:
     return folder
 
 
-@pytest.fixture
-def program(folder: Path) -> Iterator[Program]:
-    command = [sys.executable, "-m", "chat_beast", "--beast", str(folder), "--port", "0"]
+@contextmanager
+def run_program(folder: Path, port: str = "0") -> Iterator[Program]:
+    """Run Chat Beast, by default on a free port."""
+    command = [sys.executable, "-m", "chat_beast", "--beast", str(folder), "--port", port]
     with subprocess.Popen(command, stderr=subprocess.PIPE, text=True) as process:
         try:
             yield Program(process)
         finally:
             process.terminate()
+
+
+@pytest.fixture
+def program(folder: Path) -> Iterator[Program]:
+    with run_program(folder) as program:
+        yield program
 
 
 @pytest.fixture(scope="module")  # Not longer: it keeps an event loop running meanwhile.

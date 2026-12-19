@@ -37,6 +37,9 @@ Before implementation starts:
 
 ## First end-to-end version
 
+> [!NOTE]
+> **Built, with one check left.** Items 1 to 8 of the list below are done; item 9, seeing it in OBS, is still open.
+
 The first thing to build: the core, driven by a **dummy bot** instead of a real one, so it can be developed and
 tested locally without other programs. The Mix It Up integration is the next slice and plugs into the same places.
 

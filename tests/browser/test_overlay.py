@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from playwright.sync_api import Page, expect
 
-from conftest import Program
+from conftest import Program, run_program
 
 pytestmark = pytest.mark.browser
 
@@ -29,6 +29,16 @@ def test_an_event_changes_the_image_without_a_reload(page: Page, program: Progra
     expect_image(page, "angry.svg")
     assert page.evaluate("window.notReloaded") is True
     program.wait_for_log("mood changed: neutral -> angry")
+
+
+def test_the_overlay_reconnects_after_a_restart(chromium_page: Page, folder: Path) -> None:
+    with run_program(folder) as program:
+        chromium_page.goto(f"{program.address}/beast")
+        program.dummy_bot("event", *ANGER)
+        expect_image(chromium_page, "angry.svg")
+    expect_image(chromium_page, "angry.svg")  # The last picture stays meanwhile.
+    with run_program(folder, program.port):
+        expect_image(chromium_page, "neutral.svg")
 
 
 def use_vote_mode(folder: Path, emotes_last_seconds: float) -> Path:

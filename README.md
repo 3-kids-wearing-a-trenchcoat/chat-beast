@@ -8,7 +8,7 @@ Source.
 ## Status
 
 > [!WARNING]
-> **Not usable yet.** The first version is being built. See the [roadmap](dev-docs/roadmap.md) for what's planned.
+> **Not usable on stream yet.** The first version works with fake events only, not with a real stream bot. See the [roadmap](dev-docs/roadmap.md) for what's planned.
 
 ## Documentation
 
