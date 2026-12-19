@@ -41,3 +41,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0012](0012-refuse-requests-from-other-websites.md) | Local endpoints refuse requests from other websites | Accepted |
 | [0013](0013-test-every-behavior-mostly-with-fast-tests.md) | Test every behavior, mostly with fast tests | Accepted |
 | [0014](0014-priority-levels-and-the-starter-mode-rules.md) | Priority levels replace weights, and the rules of the starter modes | Accepted |
+| [0015](0015-images-chosen-by-layers-with-rules.md) | Images are chosen by layers with rules | Accepted |

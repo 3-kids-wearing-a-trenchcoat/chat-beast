@@ -70,8 +70,8 @@ flowchart TB
 
 ### Traits and decision modes
 
-A **trait** is a piece of the beast's state that chat can influence. The mood is the first; accessories could be
-traits later. Each trait has exactly one decision mode, chosen and configured by the streamer:
+A **trait** is a piece of the beast's state that chat can influence. The mood is the first; poses and accessories
+follow later. Traits change independently of each other. Each trait has exactly one decision mode, chosen and configured by the streamer:
 
 | Mode | How it decides | Status |
 |---|---|---|
@@ -98,6 +98,14 @@ override, so requests made meanwhile still count when it ends. Switching a trait
 
 The overlay pages are "dumb": they render whatever state they're sent. The admin GUI is served by the same local
 process ([ADR 0004](decisions/0004-python-stack.md)).
+
+### Layers and images
+
+The beast's picture is a stack of **layers**, each with a list of rules such as "when the pose is sitting, show
+`sitting.png`" ([ADR 0015](decisions/0015-images-chosen-by-layers-with-rules.md)). The most specific matching rule wins, and
+a layer without a match shows nothing. A streamer can use a single layer with an image for every combination, or
+separate layers for the body, face and accessories. Images can have **attachment points**, so that a face or a hat
+follows the body when the pose changes.
 
 ### Running and timekeeping
 

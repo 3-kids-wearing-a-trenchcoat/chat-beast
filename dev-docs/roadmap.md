@@ -28,6 +28,7 @@ Before implementation starts:
   ([ADR 0010](decisions/0010-decision-modes-keep-their-own-state.md))
 - [x] Specify the instant and vote modes precisely: minimum time, priority levels, expiry, the per-chatter rule,
   tie-breaking, margin ([ADR 0014](decisions/0014-priority-levels-and-the-starter-mode-rules.md))
+- [x] Decide how the beast's images are chosen ([ADR 0015](decisions/0015-images-chosen-by-layers-with-rules.md))
 - [ ] Specify overrides: duration, and what happens when two overlap
 - [ ] Verify the open Mix It Up details (see [Open questions](#open-questions))
 - [ ] Talk to streamers: the events, emotes and moods they want, and whether they're Affiliate/Partner
@@ -101,7 +102,9 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Queue mode: each request gets its turn for a set time, in order | After the starter modes. |
 | Lottery mode: a random pick, with chances in proportion to the requests | After the starter modes. |
 | Further decision modes | Added as ideas come up ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md)). |
-| Accessories (toggleable image layers), as further traits | Moderate effort; revisit once moods are solid. |
+| Several layers and attachment points ([ADR 0015](decisions/0015-images-chosen-by-layers-with-rules.md)) | The format supports them from the start; built once moods are solid. |
+| Further traits: poses and toggleable accessories | Most useful with several layers. |
+| Requests that last until changed, e.g. "sit" | Needed for poses, not for moods. Must not block lower priority levels forever. |
 | Integrations beyond Mix It Up (Streamer.bot first) | After the Mix It Up path works end to end. |
 | A built-in platform connection, for streamers without a bot | Only if streamers ask for it. |
 
