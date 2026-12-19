@@ -1,6 +1,9 @@
 """The whole way from a bot's event to the image that's really shown."""
 
+import json
 import re
+from pathlib import Path
+from typing import Any
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -26,6 +29,47 @@ def test_an_event_changes_the_image_without_a_reload(page: Page, program: Progra
     expect_image(page, "angry.svg")
     assert page.evaluate("window.notReloaded") is True
     program.wait_for_log("mood changed: neutral -> angry")
+
+
+def use_vote_mode(folder: Path, emotes_last_seconds: float) -> Path:
+    """Edit the config, which is all it takes to change modes."""
+    file = folder / "beast.json"
+    data: Any = json.loads(file.read_text(encoding="utf-8"))
+    data["traits"]["mood"]["mode"] = {"type": "vote", "minimum_seconds": 0}
+    data["triggers"][0]["lasts_seconds"] = emotes_last_seconds
+    file.write_text(json.dumps(data), encoding="utf-8")
+    return folder
+
+
+class TestVoteMode:
+    @pytest.fixture
+    def folder(self, folder: Path) -> Path:
+        return use_vote_mode(folder, emotes_last_seconds=60)
+
+    def test_the_right_mood_wins(self, page: Page, program: Program) -> None:
+        def emote(user: str, name: str) -> None:
+            program.dummy_bot("event", "kind=chat", f"user={user}", f"emotes={name}")
+
+        emote("Ann", "PogChamp")
+        emote("Bob", "SeemsGood")
+        emote("Cat", "BabyRage")
+        expect_image(page, "happy.svg")
+        emote("Ann", "SwiftRage")  # Replaces Ann's vote, so angry now leads by 2 to 1.
+        expect_image(page, "angry.svg")
+
+
+class TestVoteModeWithShortVotes:
+    @pytest.fixture
+    def folder(self, folder: Path) -> Path:
+        return use_vote_mode(folder, emotes_last_seconds=0.5)
+
+    def test_the_default_mood_returns_when_all_votes_expire(
+        self, page: Page, program: Program
+    ) -> None:
+        program.dummy_bot("event", "kind=chat", "user=Ann", "emotes=PogChamp")
+        program.wait_for_log("mood changed: neutral -> happy")
+        program.wait_for_log("mood changed: happy -> neutral")
+        expect_image(page, "neutral.svg")
 
 
 def test_untidy_data_does_no_harm(page: Page, program: Program) -> None:

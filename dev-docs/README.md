@@ -34,7 +34,7 @@ Pages describing behavior start with an alert giving their implementation status
 | Standard event intake | Implemented |
 | Triggers and behaviors | Partially implemented: emote and redeem triggers that send requests |
 | Moods (the first trait) | Implemented |
-| Decision modes (instant, vote) and overrides | Partially implemented: instant mode |
+| Decision modes (instant, vote) and overrides | Partially implemented: both modes, no overrides |
 | Layers and images | Partially implemented: image rules, no attachment points |
 | Overlay (beast, vote meter) | Partially implemented: the beast |
 | Admin GUI | Not yet implemented |

@@ -32,21 +32,21 @@ class HeldValue:
 
     def __init__(self, minimum_seconds: float) -> None:
         self._minimum_seconds = minimum_seconds
-        self._priority = Priority.LOW
+        self.priority = Priority.LOW
         self._since = 0.0
         self.value: str | None = None
 
     def update(self, value: str | None, priority: Priority, now: float) -> None:
         """Switch to the value the mode wants now, unless the current one must stay longer."""
         if value is not None and value == self.value:
-            self._priority = priority
+            self.priority = priority
             return
         may_switch = (
             self.value is None
             or now - self._since >= self._minimum_seconds
-            or (value is not None and priority > self._priority)
+            or (value is not None and priority > self.priority)
         )
         if may_switch:
             self.value = value
-            self._priority = priority
+            self.priority = priority
             self._since = now

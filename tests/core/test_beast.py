@@ -80,6 +80,7 @@ def test_an_event_without_a_matching_trigger_changes_nothing() -> None:
         (("triggers", 1, "priority"), "urgent", 'a priority must be "low" or "high"'),
         (("triggers", 1, "lasts_seconds"), 0, "greater than 0"),
         (("layers", 0, "images", 1, "when"), {"mood": "sad"}, 'image "happy.png"'),
+        (("traits", "mood", "mode"), {"type": "dice"}, "'instant', 'vote'"),
         (("layers", 0, "color"), "red", "Extra inputs"),
     ],
 )

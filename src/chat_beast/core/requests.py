@@ -53,6 +53,19 @@ class LiveRequests:
     def add(self, request: Request, now: float) -> None:
         self._entries.append((now + request.lifetime, request))
 
+    def replace(self, request: Request, now: float) -> None:
+        """Add a request in place of the requester's earlier one on the same priority level.
+
+        Without a known requester, there's nothing to replace.
+        """
+        if request.requester is not None:
+            self._entries = [
+                (expires, other)
+                for expires, other in self._entries
+                if (other.requester, other.priority) != (request.requester, request.priority)
+            ]
+        self.add(request, now)
+
     def drop_expired(self, now: float) -> None:
         self._entries = [entry for entry in self._entries if now < entry[0]]
 

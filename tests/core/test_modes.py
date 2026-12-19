@@ -1,13 +1,19 @@
 """Decision modes, with the time passed in."""
 
+from typing import get_args
+
 import pytest
 
-from chat_beast.core.modes import DecisionMode, InstantSettings, ModeSettings
+from chat_beast.core.modes import DecisionMode, InstantSettings, ModeSettings, VoteSettings
 from chat_beast.core.requests import Priority, Request
 
 LOW, HIGH = Priority.LOW, Priority.HIGH
 
-ALL_MODES = [InstantSettings(type="instant")]
+ALL_MODES = [InstantSettings(type="instant"), VoteSettings(type="vote")]
+
+
+def test_no_mode_is_forgotten_here() -> None:
+    assert {type(settings) for settings in ALL_MODES} == set(get_args(get_args(ModeSettings)[0]))
 
 
 def ask(value: str, lifetime: float = 30, priority: Priority = LOW, who: str = "ann") -> Request:
@@ -120,4 +126,101 @@ class TestMinimumTime:
         mode.request(ask("happy"), 0)
         mode.request(ask("happy"), 2)
         mode.request(ask("angry"), 3)
+        assert mode.value() == "angry"
+
+
+def vote(margin_percent: float = 10, minimum_seconds: float = 0) -> DecisionMode:
+    return VoteSettings(
+        type="vote", margin_percent=margin_percent, minimum_seconds=minimum_seconds
+    ).create()
+
+
+def votes(mode: DecisionMode, value: str, count: int, now: float, group: str = "") -> None:
+    """Different chatters vote for a value."""
+    for number in range(count):
+        mode.request(ask(value, who=f"{group or value}{number}"), now)
+
+
+class TestVote:
+    def test_the_value_with_the_most_votes_wins(self) -> None:
+        mode = vote()
+        votes(mode, "angry", 2, now=0)
+        votes(mode, "happy", 3, now=1)
+        assert mode.value() == "happy"
+        assert mode.display() == {"votes": {"angry": 2, "happy": 3}}
+
+    def test_a_new_vote_replaces_the_chatters_old_one(self) -> None:
+        mode = vote()
+        votes(mode, "happy", 3, now=0, group="fans")
+        votes(mode, "angry", 2, now=1, group="fans")
+        assert mode.display() == {"votes": {"happy": 1, "angry": 2}}
+        assert mode.value() == "angry"
+
+    def test_spamming_does_not_help(self) -> None:
+        mode = vote()
+        votes(mode, "happy", 2, now=0)
+        for second in range(1, 20):
+            mode.request(ask("angry", who="spammer"), second)
+        assert mode.value() == "happy"
+
+    def test_repeating_a_vote_restarts_its_lifetime(self) -> None:
+        mode = vote()
+        mode.request(ask("happy", lifetime=30), 0)
+        mode.request(ask("happy", lifetime=30), 20)
+        mode.tick(49.9)
+        assert mode.value() == "happy"
+        mode.tick(50)
+        assert mode.value() is None
+
+    def test_a_chatter_has_one_vote_on_each_level(self) -> None:
+        mode = vote()
+        mode.request(ask("angry", 10, HIGH, who="ann"), 0)
+        mode.request(ask("happy", 30, LOW, who="ann"), 1)
+        assert mode.value() == "angry"
+        mode.tick(10)
+        assert mode.value() == "happy"
+
+    def test_votes_without_a_known_sender_count_separately(self) -> None:
+        mode = vote()
+        votes(mode, "happy", 2, now=0)
+        for _ in range(3):
+            mode.request(Request("angry", LOW, 30), 1)
+        assert mode.value() == "angry"
+
+    def test_a_challenger_needs_the_margin(self) -> None:
+        mode = vote(margin_percent=10)
+        votes(mode, "happy", 20, now=0)
+        votes(mode, "angry", 21, now=1)
+        assert mode.value() == "happy"
+        votes(mode, "angry", 22, now=2)
+        assert mode.value() == "angry"
+
+    def test_the_current_value_stays_in_a_tie(self) -> None:
+        mode = vote(margin_percent=0)
+        votes(mode, "happy", 2, now=0)
+        votes(mode, "angry", 2, now=1)
+        assert mode.value() == "happy"
+
+    def test_the_most_recently_requested_of_tied_values_wins_without_a_current_one(self) -> None:
+        mode = vote()
+        mode.request(ask("sleepy", 10, HIGH, who="ann"), 0)
+        votes(mode, "happy", 2, now=1)
+        votes(mode, "angry", 2, now=2)
+        mode.tick(10)
+        assert mode.value() == "angry"
+
+    def test_a_higher_level_gives_its_value_no_advantage_afterwards(self) -> None:
+        mode = vote(margin_percent=10)
+        mode.request(ask("angry", 10, HIGH, who="ann"), 0)
+        votes(mode, "happy", 21, now=1)
+        votes(mode, "angry", 20, now=2)
+        mode.tick(10)
+        assert mode.value() == "happy"
+
+    def test_the_value_changes_when_votes_expire(self) -> None:
+        mode = vote()
+        votes(mode, "happy", 3, now=0)
+        votes(mode, "angry", 2, now=10)
+        assert mode.value() == "happy"
+        mode.tick(30)
         assert mode.value() == "angry"
