@@ -1,8 +1,10 @@
-"""Runs the real program and opens its overlay in Chromium."""
+"""Runs the real program, opens its overlay in Chromium and sends events with the dummy bot."""
 
+import queue
 import re
 import subprocess
 import sys
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -11,30 +13,53 @@ from playwright.sync_api import Page, sync_playwright
 
 from chat_beast.config import copy_sample
 
+DUMMY_BOT = Path(__file__).parents[2] / "tools" / "dummy_bot.py"
+
+
+class Program:
+    """A running Chat Beast, on a free port."""
+
+    def __init__(self, process: subprocess.Popen[str]) -> None:
+        self._log: queue.Queue[str] = queue.Queue()
+        threading.Thread(target=self._read_log, args=(process,), daemon=True).start()
+        self.port = self.wait_for_log(r"http://localhost:(\d+)/beast")[1]
+        self.address = f"http://localhost:{self.port}"
+
+    def _read_log(self, process: subprocess.Popen[str]) -> None:
+        assert process.stderr
+        for line in process.stderr:
+            self._log.put(line)
+
+    def wait_for_log(self, pattern: str) -> re.Match[str]:
+        """Wait for the next line of the log that matches."""
+        while True:
+            if found := re.search(pattern, self._log.get(timeout=20)):
+                return found
+
+    def dummy_bot(self, *arguments: str) -> str:
+        """Run the dummy bot and return what it printed."""
+        command = [sys.executable, str(DUMMY_BOT), "--port", self.port, *arguments]
+        done = subprocess.run(command, capture_output=True, text=True, timeout=20, check=False)
+        assert done.stderr == ""
+        return done.stdout
+
 
 @pytest.fixture
 def folder(tmp_path: Path) -> Path:
-    """A copy of the sample beast. Tests may change it before they ask for the address."""
+    """A copy of the sample beast. Tests that change it must ask for it before the program."""
     folder = tmp_path / "beast"
     copy_sample(folder)
     return folder
 
 
 @pytest.fixture
-def address(folder: Path) -> Iterator[str]:
-    """The address of a running Chat Beast, on a free port."""
+def program(folder: Path) -> Iterator[Program]:
     command = [sys.executable, "-m", "chat_beast", "--beast", str(folder), "--port", "0"]
-    with subprocess.Popen(command, stderr=subprocess.PIPE, text=True) as program:
+    with subprocess.Popen(command, stderr=subprocess.PIPE, text=True) as process:
         try:
-            assert program.stderr
-            for line in program.stderr:
-                if found := re.search(r"(http://localhost:\d+)/beast", line):
-                    yield found[1]
-                    break
-            else:
-                pytest.fail("Chat Beast didn't start")
+            yield Program(process)
         finally:
-            program.terminate()
+            process.terminate()
 
 
 @pytest.fixture(scope="module")  # Not longer: it keeps an event loop running meanwhile.
@@ -46,7 +71,7 @@ def chromium_page() -> Iterator[Page]:
 
 
 @pytest.fixture
-def page(chromium_page: Page, address: str) -> Page:
+def page(chromium_page: Page, program: Program) -> Page:
     """The overlay."""
-    chromium_page.goto(f"{address}/beast")
+    chromium_page.goto(f"{program.address}/beast")
     return chromium_page

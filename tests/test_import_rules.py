@@ -29,3 +29,7 @@ def test_core_uses_only_the_standard_library_and_pydantic() -> None:
     allowed = sys.stdlib_module_names | {"pydantic", "chat_beast"}
     for file in CORE.rglob("*.py"):
         assert imported_packages(file) <= allowed, file
+
+
+def test_the_dummy_bot_uses_only_the_standard_library() -> None:
+    assert imported_packages(ROOT / "tools" / "dummy_bot.py") <= sys.stdlib_module_names

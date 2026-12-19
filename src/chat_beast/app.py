@@ -12,6 +12,7 @@ from pathlib import Path
 import uvicorn
 from platformdirs import user_data_path
 
+from chat_beast.adapters.dummy import DummyAdapter
 from chat_beast.config import IMAGES_FOLDER, ConfigError, copy_sample, load_beast
 from chat_beast.server import create_app
 
@@ -35,7 +36,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     port = sockets[0].getsockname()[1]
     logger.info("Using the beast in %s", folder)
     logger.info("Add this to OBS as a Browser Source: http://localhost:%d/beast", port)
-    app = create_app(settings, folder / IMAGES_FOLDER)
+    app = create_app(settings, folder / IMAGES_FOLDER, outputs=[DummyAdapter().send])
     server = uvicorn.Server(uvicorn.Config(app, log_level="warning", timeout_graceful_shutdown=3))
     with contextlib.suppress(KeyboardInterrupt):
         server.run(sockets=sockets)

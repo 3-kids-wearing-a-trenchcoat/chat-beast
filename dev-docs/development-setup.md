@@ -35,10 +35,17 @@ After `environment.yml` changes, update the environment with `conda env update -
 ```bash
 chat-beast                                  # the beast in your app data folder; at first, a copy of the sample
 chat-beast --beast path/to/folder           # another beast
-curl "http://localhost:8420/event?kind=redeem&user=Ann&reward=Make+it+angry"
 ```
 
-The overlay is at <http://localhost:8420/beast>. The sample beast is in `src/chat_beast/config/sample/`.
+The overlay is at <http://localhost:8420/beast>. The dummy bot sends it fake events, one at a time or as scenarios:
+
+```bash
+python tools/dummy_bot.py event kind=redeem user=Ann "reward=Make it angry"
+python tools/dummy_bot.py emote-spam --chatters 20 --seconds 30
+python tools/dummy_bot.py --help            # all scenarios
+```
+
+The sample beast is in `src/chat_beast/config/sample/`.
 
 ## Building the docs
 
@@ -74,7 +81,7 @@ From [ADR 0004](decisions/0004-python-stack.md):
 
 * **Playwright with Chromium**, to load the overlay and admin pages headlessly and take screenshots. OBS's
   Browser Source is Chromium, so this matches what streamers see.
-* **curl** or test scripts, to send fake events to the event intake.
+* **The dummy bot** (`tools/dummy_bot.py`), to send fake events to the event intake.
 * **OBS Studio**, for checks in the real environment. Its built-in obs-websocket server lets scripts add sources
   and take source screenshots. On Arch, the Flatpak (`com.obsproject.Studio`) includes Browser Source; check
   whether the repository package does before relying on it.

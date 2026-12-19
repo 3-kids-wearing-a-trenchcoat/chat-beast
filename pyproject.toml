@@ -30,7 +30,7 @@ markers = ["browser: opens the overlay in Chromium; skip with -m 'not browser'"]
 
 [tool.ruff]
 line-length = 100
-src = ["src", "tests"]
+src = ["src", "tests", "tests/browser", "tools"]
 extend-exclude = ["*.md"]  # code examples in the docs are formatted by hand
 
 [tool.ruff.lint]
@@ -38,7 +38,7 @@ select = ["B", "E", "F", "I", "RUF", "SIM", "UP", "W"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "tools"]
 plugins = ["pydantic.mypy"]
 
 # The import rules from ADR 0008. Higher layers may import lower ones; parts separated by "|" may not
