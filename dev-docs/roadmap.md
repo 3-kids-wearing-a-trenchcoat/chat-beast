@@ -12,7 +12,8 @@ Before implementation starts:
 - [x] Decide what the first end-to-end version includes ([below](#first-end-to-end-version))
 - [x] Decide the code layout and dependency rules, and how they're enforced
   ([ADR 0008](decisions/0008-one-package-with-checked-import-rules.md))
-- [ ] Decide how the core runs and keeps time: how requests expire, and how tests control the clock
+- [x] Decide how the core runs and keeps time: how requests expire, and how tests control the clock
+  ([ADR 0009](decisions/0009-synchronous-core-driven-by-a-fixed-tick.md))
 - [ ] Finalize standard event schema v1: fields, types, validation rules ([Standard events](standard-events.md))
 - [ ] Define config schema v1 (moods, triggers, behaviors, settings) and how migrations work
 - [ ] Define the beast's local HTTP/WebSocket API: event intake, overlay state stream, admin endpoints

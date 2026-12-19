@@ -88,6 +88,18 @@ may offer its own display as an optional overlay, such as the vote mode's vote m
 The overlay pages are "dumb": they render whatever state they're sent. The admin GUI is served by the same local
 process ([ADR 0004](decisions/0004-python-stack.md)).
 
+### Running and timekeeping
+
+The core is plain, synchronous Python that never reads the clock: every call into it includes the current time, and it
+returns what changed. A runner outside the core calls it in two cases
+([ADR 0009](decisions/0009-synchronous-core-driven-by-a-fixed-tick.md)):
+
+* **when an event arrives**, immediately;
+* **on a fixed tick**, 10 times a second, so requests expire on time even when chat is silent.
+
+The runner handles these one at a time, in order. Overlay updates and calls to the bot are sent separately, and only
+when something changed, so slow output never holds up the beast.
+
 ## Code layout
 
 One package, `src/chat_beast/`, divided into parts with strict rules about what may import what
