@@ -1,0 +1,52 @@
+"""What decision modes have in common."""
+
+from typing import Protocol
+
+from chat_beast.core.requests import Priority, Request
+
+
+class DecisionMode(Protocol):
+    """Turns the requests for one trait into its value. Keeps its own state.
+
+    Modes use the time they're given and never count ticks, so a late tick changes nothing.
+    """
+
+    def request(self, request: Request, now: float) -> None:
+        """A trigger sent a request."""
+
+    def tick(self, now: float) -> None:
+        """Time passed."""
+
+    def value(self) -> str | None:
+        """The chosen value, or None if nothing is active."""
+
+    def display(self) -> dict[str, object] | None:
+        """Data for the mode's own overlay, or None if it has none."""
+
+
+class HeldValue:
+    """Keeps a mode's value for a minimum time, so that the beast doesn't switch too rapidly.
+
+    The minimum time doesn't apply when there's no value, or against a higher priority level.
+    """
+
+    def __init__(self, minimum_seconds: float) -> None:
+        self._minimum_seconds = minimum_seconds
+        self._priority = Priority.LOW
+        self._since = 0.0
+        self.value: str | None = None
+
+    def update(self, value: str | None, priority: Priority, now: float) -> None:
+        """Switch to the value the mode wants now, unless the current one must stay longer."""
+        if value is not None and value == self.value:
+            self._priority = priority
+            return
+        may_switch = (
+            self.value is None
+            or now - self._since >= self._minimum_seconds
+            or (value is not None and priority > self._priority)
+        )
+        if may_switch:
+            self.value = value
+            self._priority = priority
+            self._since = now
