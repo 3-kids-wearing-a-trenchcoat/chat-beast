@@ -26,8 +26,8 @@ Before implementation starts:
   ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md))
 - [x] Specify the decision mode interface: what a mode receives, what it reports, what its display gets
   ([ADR 0010](decisions/0010-decision-modes-keep-their-own-state.md))
-- [ ] Specify the instant and vote modes precisely: hold times, weights, expiry, the per-chatter rule,
-  tie-breaking, hysteresis
+- [x] Specify the instant and vote modes precisely: minimum time, priority levels, expiry, the per-chatter rule,
+  tie-breaking, margin ([ADR 0014](decisions/0014-priority-levels-and-the-starter-mode-rules.md))
 - [ ] Specify overrides: duration, and what happens when two overlap
 - [ ] Verify the open Mix It Up details (see [Open questions](#open-questions))
 - [ ] Talk to streamers: the events, emotes and moods they want, and whether they're Affiliate/Partner
@@ -76,11 +76,11 @@ The first features, built as vertical slices. Each one brings its streamer guide
 |---|---|
 | **User-defined moods** | A mood is a name and an image, defined by the streamer. Animated GIF/WebP/APNG works for free. |
 | **Default mood** | Required; the beast falls back to it when nothing else is active. |
-| **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests with a weight and a lifetime, or overrides. |
-| **Emote requests** | Emotes in chat count as mood requests. An emote repeated within one message counts once. |
+| **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests with a priority level and a lifetime, or overrides. |
+| **Emote requests** | Emotes in chat count as mood requests. In each message, the last emote linked to a mood counts. |
 | **Mood as the first trait** | The mood is decided by a decision mode the streamer chooses ([Architecture](architecture.md#traits-and-decision-modes)). |
-| **Instant mode** | The latest request wins at once, optionally held for a minimum time. |
-| **Vote mode** | One active request per chatter; their newest replaces the old one. Requests expire. The value is the highest live weighted tally, with hysteresis against flicker. |
+| **Instant mode** | The newest live request wins at once, and stays for a minimum time. |
+| **Vote mode** | One active request per chatter and priority level; their newest replaces the old one. Requests expire. The value with the most votes wins, with a margin against flicker. |
 | **Overrides** | A trigger can set a trait's value for N seconds, whatever its mode says, e.g. surprised on a raid or ecstatic on a big donation. |
 | **Vote meter overlay** | The vote mode's display: an optional second Browser Source showing the current tallies. |
 | **Beast events to the bot** | A fixed set (at minimum "mood changed"), always emitted ([Standard events](standard-events.md#beast-events)). |
@@ -107,14 +107,12 @@ The first features, built as vertical slices. Each one brings its streamer guide
 
 ## Open questions
 
-* **Vote mode:** how do weights combine with one request per chatter (e.g. a redeem and an emote from the same
-  chatter)? How are ties broken, and how strong is the hysteresis?
 * **Overrides:** when two overlap, does the latest win, or does each have a priority?
 * **Mix It Up details to verify:**
     * what a Web Request sends for a special identifier that has no value;
     * whether Web Request actions may target `localhost`, and that they send no browser headers the beast refuses;
     * whether commands can be exported and imported, to ship a ready-made setup;
-    * whether `$messageemotes` includes BTTV, 7TV and FFZ emotes.
+    * whether `$messageemotes` includes BTTV, 7TV and FFZ emotes, and lists emotes in message order.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel
   points and Bits need it).
 * **Local port:** which one, and what happens when it's taken.

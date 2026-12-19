@@ -7,10 +7,10 @@
 | **Mood** | One state the beast can be in, such as "happy" or "angry". You name it and give it an image. |
 | **Default mood** | The mood the beast shows when nothing else is active. |
 | **Request** | Something chat asks of the beast, such as "be angry", sent by a redeem, a cheer, an emote in chat and so on. Each request lasts a set time, then expires. |
-| **Weight** | How much a request counts. A Bits cheer can be set to count more than an emote in chat. |
+| **Priority level** | Which requests come first. While any high-level request is active, lower ones wait. By default, redeems, Bits and the like come before chat. |
 | **Decision mode** | How a trait turns chat's requests into what the beast shows. You choose one for each trait. |
 | **Instant mode** | A decision mode where the latest request wins at once. |
-| **Vote mode** | A decision mode where requests count as votes: the value with the most live votes, by weight, wins. Each chatter has one vote at a time. |
+| **Vote mode** | A decision mode where requests count as votes: the value with the most live votes wins. Each chatter has one vote at a time on each priority level. |
 | **Vote** | A request, under the vote mode. |
 | **Override** | A value shown for a set time regardless of the decision mode, e.g. "surprised" on a raid. |
 | **Current mood** | The mood the beast shows: the active override's if there is one, otherwise the one its decision mode picks. |

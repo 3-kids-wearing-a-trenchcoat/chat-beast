@@ -1,7 +1,8 @@
 # 0007. State is decided by pluggable decision modes
 
 **Status:** Accepted (2026-12-17). Amends [ADR 0001](0001-run-alongside-an-existing-stream-bot.md): voting and
-forced moods become one decision mode and overrides.
+forced moods become one decision mode and overrides. Amended by [ADR 0014](0014-priority-levels-and-the-starter-mode-rules.md): requests carry a
+priority level instead of a weight.
 
 ## Context
 

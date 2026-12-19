@@ -14,7 +14,7 @@ does to it.
 
 * A character overlay in OBS (Browser Source) whose state chat drives through redeems, Bits, subs, raids,
   donations and the content of chat messages, including emotes.
-* Everything is streamer-defined: moods, images, triggers, weights and how chat's requests are decided. Nothing is
+* Everything is streamer-defined: moods, images, triggers, priorities and how chat's requests are decided. Nothing is
   pre-baked.
 * Live next to existing stream bots instead of replacing them.
 * Easy setup: run one executable, paste a few URLs into the bot, add a Browser Source.
@@ -61,7 +61,7 @@ flowchart TB
 1. **Event in.** An adapter delivers a [standard event](standard-events.md).
 2. **Trigger match.** Every configured trigger whose conditions match the event fires.
 3. **Behavior.** Each fired trigger runs its behaviors. A behavior sends a **request** to a trait (e.g. "mood =
-   angry, weight W, lifetime T") or an **override** (e.g. "mood = surprised for 5 seconds, whatever the mode
+   angry, priority P, lifetime T") or an **override** (e.g. "mood = surprised for 5 seconds, whatever the mode
    says").
 4. **Decision.** Each trait's **decision mode** turns its live requests into the trait's current value; an active
    override takes precedence ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md)).
@@ -75,14 +75,19 @@ traits later. Each trait has exactly one decision mode, chosen and configured by
 
 | Mode | How it decides | Status |
 |---|---|---|
-| **Instant** | The latest request wins at once, optionally held for a minimum time | Starter set |
-| **Vote** | Weighted tally of live requests, one per chatter; requests expire | Starter set |
+| **Instant** | The newest live request wins at once | Starter set |
+| **Vote** | The value with the most live requests wins, one per chatter | Starter set |
 | **Charge meter** | Requests fill a draining bar; when it's full, the value switches for a while | Later |
 | **Queue** | Each request gets its turn for a set time, in order | Later |
 | **Lottery** | A random pick, with chances in proportion to the requests | Later |
 
-Settings are split: a request's **weight** and **lifetime** are set on the trigger that sends it, while
-mode-specific settings (the vote mode's hysteresis, the instant mode's minimum hold time) belong to the mode. A mode
+Requests have a **priority level**, and only the highest level with live requests counts. By default, redeems, Bits and
+the like beat chat. Lower levels are still collected, so when the higher one runs out, the beast goes straight to what
+they're asking for. The exact rules are in
+[ADR 0014](decisions/0014-priority-levels-and-the-starter-mode-rules.md).
+
+Settings are split: a request's **priority level** and **lifetime** are set on the trigger that sends it, while
+the mode's settings (the minimum time a value stays, the vote mode's margin) belong to the mode. A mode
 may offer its own display as an optional overlay, such as the vote mode's vote meter.
 
 A decision mode is an object that keeps its own state

@@ -90,7 +90,7 @@ Streamer-facing terms are defined in `docs/glossary.md`. Developer terms:
 | Trigger | A rule matching standard events |
 | Behavior | What a fired trigger does: send a request or an override to a trait |
 | Trait | A piece of beast state chat can influence (the mood first; accessories later) |
-| Request | Asks for a trait value; carries requester, weight and lifetime (set on the trigger) |
+| Request | Asks for a trait value; carries requester, priority level and lifetime (set on the trigger; ADR 0014) |
 | Decision mode | Per-trait, pluggable rule turning live requests into the trait's value (instant, vote; later charge meter, queue, lottery). Code may call it a resolver; docs say "decision mode" (ADR 0007) |
 | Override | Sets a trait's value for a set time regardless of its decision mode |
 | Beast pack | Exportable bundle of a beast's config and images |
