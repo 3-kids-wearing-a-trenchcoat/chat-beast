@@ -18,7 +18,8 @@ Before implementation starts:
   [ADR 0011](decisions/0011-events-arrive-as-get-requests.md))
 - [ ] Define config schema v1 (moods, triggers, behaviors, settings) and how migrations work
 - [ ] Define the beast's local HTTP/WebSocket API: overlay state stream, admin endpoints
-- [ ] Decide how the local endpoints are protected: any website the streamer visits can send requests to localhost
+- [x] Decide how the local endpoints are protected: any website the streamer visits can send requests to localhost
+  ([ADR 0012](decisions/0012-refuse-requests-from-other-websites.md))
 - [ ] Decide the testing strategy: which kinds of tests, and what every change needs
 - [x] Make how chat's requests are decided pluggable
   ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md))
@@ -110,7 +111,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 * **Overrides:** when two overlap, does the latest win, or does each have a priority?
 * **Mix It Up details to verify:**
     * what a Web Request sends for a special identifier that has no value;
-    * whether Web Request actions may target `localhost`;
+    * whether Web Request actions may target `localhost`, and that they send no browser headers the beast refuses;
     * whether commands can be exported and imported, to ship a ready-made setup;
     * whether `$messageemotes` includes BTTV, 7TV and FFZ emotes.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel

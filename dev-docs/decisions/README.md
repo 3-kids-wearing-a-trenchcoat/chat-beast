@@ -38,3 +38,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0009](0009-synchronous-core-driven-by-a-fixed-tick.md) | A synchronous core driven by a fixed tick | Accepted |
 | [0010](0010-decision-modes-keep-their-own-state.md) | Decision modes keep their own state behind a small interface | Accepted |
 | [0011](0011-events-arrive-as-get-requests.md) | Events arrive as GET requests with everything in the URL | Accepted |
+| [0012](0012-refuse-requests-from-other-websites.md) | Local endpoints refuse requests from other websites | Accepted |

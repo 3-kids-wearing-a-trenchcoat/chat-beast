@@ -146,4 +146,5 @@ cheap without over-engineering up front.
 7. **Testable without a stream.** A simulate panel and plain HTTP endpoints let any event be faked, so
    development needs no live stream, Windows machine or running bot.
 8. **Local endpoints bind to localhost only.** Neither our event intake nor Mix It Up's Developer API
-   authenticates callers.
+   authenticates callers. Ours also refuse requests that a browser sends on behalf of another website
+   ([ADR 0012](decisions/0012-refuse-requests-from-other-websites.md)).
