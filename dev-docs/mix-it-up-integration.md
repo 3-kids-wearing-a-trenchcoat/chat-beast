@@ -27,6 +27,8 @@ http://localhost:<port>/event?kind=chat&platform=twitch&user_id=$userid&user=$us
 | Subs, follows, raids | `$usersubmonths`, `$subsgiftedamount`, `$raidviewercount`, … |
 | Generic Donation (and per-service donation events) | `$donationsource`, `$donationamount` |
 
+`$userid` is Mix It Up's own id for the user, not the platform's. That's enough to tell chatters apart.
+
 The recommended setup is **forward events, map in the beast**: about six generic forwarding actions, set up once,
 with all mapping done in the beast's GUI. The beast's API also accepts direct calls (e.g. `/request?trait=mood&value=angry`) for
 streamers who prefer to keep their logic in Mix It Up.
@@ -53,5 +55,6 @@ Still to verify: see [Open questions](roadmap.md#open-questions).
 
 [Developer API](https://mixitup.bot/docs/reference/developer-api) ·
 [Web Request action](https://mixitup.bot/docs/actions/web-request-action) ·
+[Special identifiers](https://mixitup.bot/docs/reference/special-identifiers) ·
 [Events](https://mixitup.bot/docs/events) · [Chat](https://mixitup.bot/docs/chat) ·
 [Webhooks](https://mixitup.bot/docs/webhooks)

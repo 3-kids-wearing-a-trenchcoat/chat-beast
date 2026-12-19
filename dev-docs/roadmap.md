@@ -14,9 +14,10 @@ Before implementation starts:
   ([ADR 0008](decisions/0008-one-package-with-checked-import-rules.md))
 - [x] Decide how the core runs and keeps time: how requests expire, and how tests control the clock
   ([ADR 0009](decisions/0009-synchronous-core-driven-by-a-fixed-tick.md))
-- [ ] Finalize standard event schema v1: fields, types, validation rules ([Standard events](standard-events.md))
+- [x] Finalize standard event schema v1 and how bots send events ([Standard events](standard-events.md),
+  [ADR 0011](decisions/0011-events-arrive-as-get-requests.md))
 - [ ] Define config schema v1 (moods, triggers, behaviors, settings) and how migrations work
-- [ ] Define the beast's local HTTP/WebSocket API: event intake, overlay state stream, admin endpoints
+- [ ] Define the beast's local HTTP/WebSocket API: overlay state stream, admin endpoints
 - [ ] Decide how the local endpoints are protected: any website the streamer visits can send requests to localhost
 - [ ] Decide the testing strategy: which kinds of tests, and what every change needs
 - [x] Make how chat's requests are decided pluggable
@@ -108,7 +109,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
   chatter)? How are ties broken, and how strong is the hysteresis?
 * **Overrides:** when two overlap, does the latest win, or does each have a priority?
 * **Mix It Up details to verify:**
-    * the exact name of the user id special identifier (`$userid`?);
+    * what a Web Request sends for a special identifier that has no value;
     * whether Web Request actions may target `localhost`;
     * whether commands can be exported and imported, to ship a ready-made setup;
     * whether `$messageemotes` includes BTTV, 7TV and FFZ emotes.

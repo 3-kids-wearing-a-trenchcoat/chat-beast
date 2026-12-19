@@ -13,7 +13,9 @@ Mix It Up, Streamer.bot, Firebot and similar bots don't invent events: they repa
 bots differ only in naming, field detail and delivery. The beast also needs only a small slice of what they
 provide: who, what kind, text, emotes, amount and reward name.
 
-## Standard event (schema v1, draft)
+## Standard event (schema v1)
+
+Inside the beast, an event looks like this:
 
 ```json
 {
@@ -31,10 +33,33 @@ provide: who, what kind, text, emotes, amount and reward name.
 
 * `kind` is the only required field: `chat`, `redeem`, `cheer`, `sub`, `raid`, `follow`, `donation` or `custom`.
 * Every other field is optional. That is what absorbs differences between bots.
-* `custom` events carry a name chosen by the streamer, so anything we never modeled can still drive the beast.
+* `custom` events carry a `name` chosen by the streamer, so anything we never modeled can still drive the beast.
 * `extras` is a flat string-to-string map. The core never interprets it, though a generic trigger condition ("field
   X contains Y") may check it. Fields that prove generally useful are promoted into the schema, with a schema
   version bump.
+
+## Sending an event
+
+Bots send an event as a GET request to the beast's local `/event` endpoint, with every field in the URL query
+([ADR 0011](decisions/0011-events-arrive-as-get-requests.md)):
+
+```
+/event?kind=redeem&platform=twitch&user_id=12345&user=SomeViewer&reward=Make+it+angry&amount=500&unit=points
+```
+
+| Query field | Event field |
+|---|---|
+| `kind`, `platform`, `text`, `reward`, `name` | The same name |
+| `user_id`, `user` | `user.id`, `user.name` |
+| `emotes` | `emotes`, as a comma-separated list of names |
+| `amount`, `unit` | `amount.value`, `amount.unit` |
+| Anything else | `extras` (and logged, to help spot typos) |
+
+* Empty values count as missing.
+* An invalid event, e.g. with an unknown `kind` or an amount that isn't a number, is rejected whole, with a clear
+  reason.
+* A valid event gets an "accepted" reply immediately, before it's processed.
+* Text length and the queue of waiting events are capped.
 
 ## Normalization rules
 
@@ -51,7 +76,7 @@ Differences between bots are resolved in the adapters, never in the core:
 
 ## Plugin model
 
-The beast's local HTTP intake accepts the standard format directly. That gives two kinds of plugin:
+The beast's local HTTP intake accepts standard events directly, as URLs. That gives two kinds of plugin:
 
 * **Template plugins**, for bots that can make web requests (Mix It Up, Streamer.bot, Firebot, SAMMI, scripts):
   documentation and URL templates the bot fills in. The beast needs no bot-specific code for inbound events.
