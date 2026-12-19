@@ -1,7 +1,7 @@
 # Standard events
 
-> [!WARNING]
-> **Not yet implemented.** This describes the planned design.
+> [!IMPORTANT]
+> **Partially implemented.** The beast accepts standard events. Beast events and the adapters don't exist yet.
 
 Every bot integration translates its events into one **standard event** format, so the core never knows which bot
 an event came from ([ADR 0002](decisions/0002-source-agnostic-core-fed-by-standard-events.md)).

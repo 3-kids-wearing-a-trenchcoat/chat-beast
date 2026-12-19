@@ -31,12 +31,12 @@ Pages describing behavior start with an alert giving their implementation status
 
 | Component | Status |
 |---|---|
-| Standard event intake | Not yet implemented |
-| Triggers and behaviors | Partially implemented: emote and redeem triggers that send requests, in the core |
-| Moods (the first trait) | Partially implemented: in the core, not yet shown |
+| Standard event intake | Implemented |
+| Triggers and behaviors | Partially implemented: emote and redeem triggers that send requests |
+| Moods (the first trait) | Implemented |
 | Decision modes (instant, vote) and overrides | Partially implemented: instant mode |
-| Layers and images | Partially implemented: image rules, in the core |
-| Overlay (beast, vote meter) | Not yet implemented |
+| Layers and images | Partially implemented: image rules, no attachment points |
+| Overlay (beast, vote meter) | Partially implemented: the beast |
 | Admin GUI | Not yet implemented |
 | Mix It Up integration | Not yet implemented |
 | Beast packs | Not yet implemented |

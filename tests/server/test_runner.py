@@ -1,0 +1,110 @@
+"""The runner, with real but short times. Tests wait for a change, not for a fixed time."""
+
+import asyncio
+from collections.abc import Awaitable, Callable
+
+from chat_beast.core.beast import Beast, BeastSettings, TraitChange
+from chat_beast.core.events import StandardEvent
+from chat_beast.server import runner as runner_module
+from chat_beast.server.runner import Output, Runner
+
+EVENT = StandardEvent(kind="chat", emotes=("PogChamp",))
+HAPPY = TraitChange("mood", "neutral", "happy")
+NEUTRAL = TraitChange("mood", "happy", "neutral")
+
+
+def make_beast(lasts_seconds: float = 0.2) -> Beast:
+    trigger = {"type": "emotes", "trait": "mood", "emotes": {"PogChamp": "happy"}}
+    return Beast(
+        BeastSettings.model_validate(
+            {
+                "traits": {
+                    "mood": {
+                        "values": ["neutral", "happy"],
+                        "default": "neutral",
+                        "mode": {"type": "instant", "minimum_seconds": 0},
+                    }
+                },
+                "layers": [
+                    {
+                        "name": "beast",
+                        "images": [
+                            {"show": "neutral.png"},
+                            {"show": "happy.png", "when": {"mood": "happy"}},
+                        ],
+                    }
+                ],
+                "triggers": [{**trigger, "lasts_seconds": lasts_seconds}],
+            }
+        )
+    )
+
+
+def run(runner: Runner, test: Callable[[], Awaitable[None]]) -> None:
+    async def main() -> None:
+        running = asyncio.create_task(runner.run())
+        try:
+            async with asyncio.timeout(10):
+                await test()
+        finally:
+            running.cancel()
+
+    asyncio.run(main())
+
+
+def collect(changes: asyncio.Queue[TraitChange]) -> Output:
+    async def output(change: TraitChange) -> None:
+        changes.put_nowait(change)
+
+    return output
+
+
+def test_requests_expire_when_no_events_arrive() -> None:
+    changes: asyncio.Queue[TraitChange] = asyncio.Queue()
+    runner = Runner(make_beast(), [collect(changes)])
+
+    async def test() -> None:
+        assert runner.submit(EVENT)
+        assert await changes.get() == HAPPY
+        assert await changes.get() == NEUTRAL
+
+    run(runner, test)
+
+
+def test_the_picture_follows_the_beast() -> None:
+    runner = Runner(make_beast())
+
+    async def test() -> None:
+        pictures = runner.picture.follow()
+        assert await anext(pictures) == ["neutral.png"]
+        runner.submit(EVENT)
+        assert await anext(pictures) == ["happy.png"]
+        assert await anext(pictures) == ["neutral.png"]
+
+    run(runner, test)
+
+
+def test_slow_and_failing_outputs_hold_nothing_up() -> None:
+    changes: asyncio.Queue[TraitChange] = asyncio.Queue()
+
+    async def stuck(_: TraitChange) -> None:
+        await asyncio.Event().wait()
+
+    async def failing(_: TraitChange) -> None:
+        raise RuntimeError("the bot isn't running")
+
+    runner = Runner(make_beast(), [stuck, failing, collect(changes)])
+
+    async def test() -> None:
+        for _ in range(2):
+            runner.submit(EVENT)
+            assert await changes.get() == HAPPY
+            assert await changes.get() == NEUTRAL
+
+    run(runner, test)
+
+
+def test_too_many_waiting_events_are_refused() -> None:
+    runner = Runner(make_beast())
+    accepted = [runner.submit(EVENT) for _ in range(runner_module.MAX_WAITING_EVENTS + 1)]
+    assert accepted.count(False) == 1

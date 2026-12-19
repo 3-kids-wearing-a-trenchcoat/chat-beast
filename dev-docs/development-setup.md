@@ -1,7 +1,7 @@
 # Development setup
 
 > [!IMPORTANT]
-> **Partially implemented.** The environment, the docs build and the checks work; there's no program to run yet.
+> **Partially implemented.** Everything works except testing with Mix It Up, which isn't set up yet.
 
 ## Requirements
 
@@ -23,7 +23,22 @@
    pip install --no-build-isolation --no-deps -e .
    ```
 
+4. Download the headless Chromium used by the browser tests:
+   ```bash
+   playwright install chromium --only-shell
+   ```
+
 After `environment.yml` changes, update the environment with `conda env update -f environment.yml --prune`.
+
+## Running Chat Beast
+
+```bash
+chat-beast                                  # the beast in your app data folder; at first, a copy of the sample
+chat-beast --beast path/to/folder           # another beast
+curl "http://localhost:8420/event?kind=redeem&user=Ann&reward=Make+it+angry"
+```
+
+The overlay is at <http://localhost:8420/beast>. The sample beast is in `src/chat_beast/config/sample/`.
 
 ## Building the docs
 
@@ -48,13 +63,14 @@ The rules, from [ADR 0013](decisions/0013-test-every-behavior-mostly-with-fast-t
 
 ```bash
 pytest                              # all tests, including the import rules
+pytest -m 'not browser'             # without the slower browser tests
 ruff check . && ruff format --check .
 mypy
 ```
 
 ## Testing tools
 
-Planned, as described in [ADR 0004](decisions/0004-python-stack.md):
+From [ADR 0004](decisions/0004-python-stack.md):
 
 * **Playwright with Chromium**, to load the overlay and admin pages headlessly and take screenshots. OBS's
   Browser Source is Chromium, so this matches what streamers see.

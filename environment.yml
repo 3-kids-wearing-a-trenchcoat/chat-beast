@@ -9,12 +9,18 @@ dependencies:
   # Libraries are added as the code first needs them (ADR 0004).
 
   # Used by the program itself (also listed in pyproject.toml)
+  - fastapi=0.168.3
+  - platformdirs=4.16.0    # where the user's app data folder is
   - pydantic=2.14.4
+  - uvicorn=0.58.0
+  - websockets=17.4        # WebSocket support for uvicorn
 
   # Development only, not used by the program itself
   - hatchling=1.33.0       # builds the package for `pip install -e .`
+  - httpx=0.29.0           # used by FastAPI's test client
   - import-linter=2.17     # checks the import rules (ADR 0008)
   - mypy=2.5.0
+  - playwright-python=1.66.1
   - pytest=9.0.3
   - ruff=0.17.8
 

@@ -22,5 +22,5 @@ Source.
 conda env create -f environment.yml
 conda activate chat-beast
 pip install --no-build-isolation --no-deps -e .
-pytest
+chat-beast
 ```

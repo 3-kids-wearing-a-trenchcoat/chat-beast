@@ -1,8 +1,8 @@
 # Architecture
 
 > [!IMPORTANT]
-> **Partially implemented.** The core works with the instant mode and simple triggers; nothing connects to it yet. See
-> the [status table](README.md#implementation-status).
+> **Partially implemented.** Events change the beast's mood with the instant mode and simple triggers, and the overlay
+> shows it. Nothing is sent to bots yet, and there's no admin GUI. See the [status table](README.md#implementation-status).
 
 Chat Beast is an on-stream mascot whose state is controlled collectively by a streamer's chat. It runs
 **alongside** the streamer's existing automation bot (Mix It Up, Streamer.bot, …) and implements only what those
