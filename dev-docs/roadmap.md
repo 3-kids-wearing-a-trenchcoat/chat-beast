@@ -21,7 +21,8 @@ Before implementation starts:
 - [ ] Decide the testing strategy: which kinds of tests, and what every change needs
 - [x] Make how chat's requests are decided pluggable
   ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md))
-- [ ] Specify the decision mode interface: what a mode receives, what it reports, what its display gets
+- [x] Specify the decision mode interface: what a mode receives, what it reports, what its display gets
+  ([ADR 0010](decisions/0010-decision-modes-keep-their-own-state.md))
 - [ ] Specify the instant and vote modes precisely: hold times, weights, expiry, the per-chatter rule,
   tie-breaking, hysteresis
 - [ ] Specify overrides: duration, and what happens when two overlap
@@ -103,12 +104,9 @@ The first features, built as vertical slices. Each one brings its streamer guide
 
 ## Open questions
 
-* **Decision mode interface:** what a mode receives (requests, the passage of time), what it reports (the current
-  value, data for its display), and whether modes keep their state when the streamer switches a trait's mode.
 * **Vote mode:** how do weights combine with one request per chatter (e.g. a redeem and an emote from the same
   chatter)? How are ties broken, and how strong is the hysteresis?
-* **Overrides:** when two overlap, does the latest win, or does each have a priority? Do requests that arrive
-  during an override count once it ends?
+* **Overrides:** when two overlap, does the latest win, or does each have a priority?
 * **Mix It Up details to verify:**
     * the exact name of the user id special identifier (`$userid`?);
     * whether Web Request actions may target `localhost`;

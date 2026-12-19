@@ -85,6 +85,12 @@ Settings are split: a request's **weight** and **lifetime** are set on the trigg
 mode-specific settings (the vote mode's hysteresis, the instant mode's minimum hold time) belong to the mode. A mode
 may offer its own display as an optional overlay, such as the vote mode's vote meter.
 
+A decision mode is an object that keeps its own state
+([ADR 0010](decisions/0010-decision-modes-keep-their-own-state.md)). It receives requests and the passage of time, and
+reports its value and the data for its display. The trait around it does the rest: it filters out invalid requests,
+falls back to the default value when the mode has none, and applies overrides. The mode keeps running during an
+override, so requests made meanwhile still count when it ends. Switching a trait's mode starts fresh.
+
 The overlay pages are "dumb": they render whatever state they're sent. The admin GUI is served by the same local
 process ([ADR 0004](decisions/0004-python-stack.md)).
 

@@ -36,3 +36,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0007](0007-state-decided-by-pluggable-decision-modes.md) | State is decided by pluggable decision modes | Accepted |
 | [0008](0008-one-package-with-checked-import-rules.md) | One package with checked import rules | Accepted |
 | [0009](0009-synchronous-core-driven-by-a-fixed-tick.md) | A synchronous core driven by a fixed tick | Accepted |
+| [0010](0010-decision-modes-keep-their-own-state.md) | Decision modes keep their own state behind a small interface | Accepted |
