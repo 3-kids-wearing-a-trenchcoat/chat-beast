@@ -33,6 +33,15 @@ mkdocs build --strict  # build into site/, failing on any warning
 
 The developer docs in `dev-docs/` aren't part of the site; GitHub and PyCharm display them as they are.
 
+## Testing
+
+The rules, from [ADR 0013](decisions/0013-test-every-behavior-mostly-with-fast-tests.md):
+
+* New behavior comes with tests in the same commit, and a bug fix starts with a test that fails because of the bug.
+* All tests, `ruff` and `mypy` pass before a commit. The slower browser tests can be skipped while working, but not
+  before committing.
+* Tests never need the internet, a real bot or Windows, and they wait for a result rather than a fixed time.
+
 ## Testing tools
 
 Planned, as described in [ADR 0004](decisions/0004-python-stack.md):

@@ -20,7 +20,8 @@ Before implementation starts:
 - [ ] Define the beast's local HTTP/WebSocket API: overlay state stream, admin endpoints
 - [x] Decide how the local endpoints are protected: any website the streamer visits can send requests to localhost
   ([ADR 0012](decisions/0012-refuse-requests-from-other-websites.md))
-- [ ] Decide the testing strategy: which kinds of tests, and what every change needs
+- [x] Decide the testing strategy: which kinds of tests, and what every change needs
+  ([ADR 0013](decisions/0013-test-every-behavior-mostly-with-fast-tests.md))
 - [x] Make how chat's requests are decided pluggable
   ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md))
 - [x] Specify the decision mode interface: what a mode receives, what it reports, what its display gets
