@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "traits": {
+    "mood": {
+      "values": ["neutral", "happy", "angry", "sleepy"],
+      "default": "neutral",
+      "mode": { "type": "instant", "minimum_seconds": 3 }
+    }
+  },
+  "layers": [
+    {
+      "name": "beast",
+      "images": [
+        { "show": "neutral.svg" },
+        { "when": { "mood": "happy" }, "show": "happy.svg" },
+        { "when": { "mood": "angry" }, "show": "angry.svg" },
+        { "when": { "mood": "sleepy" }, "show": "sleepy.svg" }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "type": "emotes",
+      "trait": "mood",
+      "priority": "low",
+      "lasts_seconds": 30,
+      "emotes": {
+        "PogChamp": "happy",
+        "SeemsGood": "happy",
+        "BabyRage": "angry",
+        "SwiftRage": "angry",
+        "ResidentSleeper": "sleepy"
+      }
+    },
+    {
+      "type": "redeem",
+      "reward": "Make it angry",
+      "trait": "mood",
+      "value": "angry",
+      "priority": "high",
+      "lasts_seconds": 120
+    },
+    {
+      "type": "redeem",
+      "reward": "Put it to sleep",
+      "trait": "mood",
+      "value": "sleepy",
+      "priority": "high",
+      "lasts_seconds": 120
+    }
+  ]
+}

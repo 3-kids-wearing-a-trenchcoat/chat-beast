@@ -10,7 +10,8 @@ from chat_beast.core.settings import Settings
 class ImageRule(Settings):
     """Shows an image when the traits have the given values. Without any, it always matches."""
 
-    show: str = Field(min_length=1)
+    show: str = Field(pattern=r"^[^/\\]+$")
+    """The name of a file in the beast's images folder."""
     when: dict[str, str] = Field(default_factory=dict)
     """Trait names and the values they must have."""
 
