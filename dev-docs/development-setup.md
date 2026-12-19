@@ -1,7 +1,7 @@
 # Development setup
 
 > [!IMPORTANT]
-> **Partially implemented.** The environment and the docs build work; there's no code to run or test yet.
+> **Partially implemented.** The environment, the docs build and the checks work; there's no program to run yet.
 
 ## Requirements
 
@@ -17,6 +17,10 @@
 2. Activate it:
    ```bash
    conda activate chat-beast
+   ```
+3. Install Chat Beast itself, from the repository root, so that changes to the code take effect at once:
+   ```bash
+   pip install --no-build-isolation --no-deps -e .
    ```
 
 After `environment.yml` changes, update the environment with `conda env update -f environment.yml --prune`.
@@ -41,6 +45,12 @@ The rules, from [ADR 0013](decisions/0013-test-every-behavior-mostly-with-fast-t
 * All tests, `ruff` and `mypy` pass before a commit. The slower browser tests can be skipped while working, but not
   before committing.
 * Tests never need the internet, a real bot or Windows, and they wait for a result rather than a fixed time.
+
+```bash
+pytest                              # all tests, including the import rules
+ruff check . && ruff format --check .
+mypy
+```
 
 ## Testing tools
 

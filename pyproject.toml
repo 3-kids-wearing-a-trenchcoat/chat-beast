@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chat-beast"
+version = "0.1.0"
+description = "An on-stream mascot that a streamer's chat controls together"
+readme = "README.md"
+requires-python = ">=3.13"
+# Exact versions are pinned in environment.yml.
+dependencies = [
+    "pydantic>=2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chat_beast"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["*.md"]  # code examples in the docs are formatted by hand
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "SIM", "UP", "W"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+# The import rules from ADR 0008. Higher layers may import lower ones; parts separated by "|" may not
+# import each other. Parentheses mark parts that don't exist yet.
+[tool.importlinter]
+root_package = "chat_beast"
+
+[[tool.importlinter.contracts]]
+name = "Only the app connects the parts, and the core imports none of them"
+type = "layers"
+containers = ["chat_beast"]
+layers = [
+    "(__main__)",
+    "(app)",
+    "config | adapters | server | (gui)",
+    "core",
+]
+exhaustive = true

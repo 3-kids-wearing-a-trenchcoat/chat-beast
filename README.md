@@ -8,7 +8,7 @@ Source.
 ## Status
 
 > [!WARNING]
-> **Design phase.** There's no code yet. See the [roadmap](dev-docs/roadmap.md) for what's planned.
+> **Not usable yet.** The first version is being built. See the [roadmap](dev-docs/roadmap.md) for what's planned.
 
 ## Documentation
 
@@ -21,5 +21,6 @@ Source.
 ```bash
 conda env create -f environment.yml
 conda activate chat-beast
-mkdocs serve
+pip install --no-build-isolation --no-deps -e .
+pytest
 ```

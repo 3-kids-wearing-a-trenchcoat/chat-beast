@@ -6,10 +6,17 @@ channels:
 dependencies:
   - python=3.13
 
-  # Runtime and development libraries are added as the code first needs them (ADR 0004).
+  # Libraries are added as the code first needs them (ADR 0004).
 
-  # Testing (development only, not used by the program itself)
+  # Used by the program itself (also listed in pyproject.toml)
+  - pydantic=2.14.4
+
+  # Development only, not used by the program itself
+  - hatchling=1.33.0       # builds the package for `pip install -e .`
+  - import-linter=2.17     # checks the import rules (ADR 0008)
+  - mypy=2.5.0
   - pytest=9.0.3
+  - ruff=0.17.8
 
   - pip
   - pip:

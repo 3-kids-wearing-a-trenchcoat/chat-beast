@@ -9,10 +9,10 @@ The developer docs in `dev-docs/` are the source of truth for scope, architectur
 
 ## Current phase
 
-Pre-implementation groundwork (see `dev-docs/roadmap.md`). There is no code yet.
+Building the first end-to-end version (see `dev-docs/roadmap.md`), driven by a dummy bot instead of a real one.
 
 - Treat discussion as hypothetical unless asked to commit to a decision.
-- Don't start implementing (scaffolding, dependencies, code) until explicitly asked.
+- Don't build anything beyond the first end-to-end version until explicitly asked.
 
 ## Working style
 
