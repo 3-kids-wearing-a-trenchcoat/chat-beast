@@ -71,7 +71,8 @@ flowchart TB
 ### Traits and decision modes
 
 A **trait** is a piece of the beast's state that chat can influence. The mood is the first; poses and accessories
-follow later. Traits change independently of each other. Each trait has exactly one decision mode, chosen and configured by the streamer:
+follow later. Traits change independently of each other. Each trait has exactly one decision mode, chosen and
+configured by the streamer:
 
 | Mode | How it decides | Status |
 |---|---|---|
@@ -106,6 +107,12 @@ The beast's picture is a stack of **layers**, each with a list of rules such as 
 a layer without a match shows nothing. A streamer can use a single layer with an image for every combination, or
 separate layers for the body, face and accessories. Images can have **attachment points**, so that a face or a hat
 follows the body when the pose changes.
+
+### Config
+
+Each beast has one folder in the user's app data folder, with its traits, layers and triggers in `beast.json` and its
+images beside it ([ADR 0016](decisions/0016-config-as-json-in-one-folder-per-beast.md)). App settings, such as the port, are
+kept separately. The config is checked when the beast starts, and files from older versions are upgraded after a backup.
 
 ### Running and timekeeping
 

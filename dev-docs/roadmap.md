@@ -16,7 +16,8 @@ Before implementation starts:
   ([ADR 0009](decisions/0009-synchronous-core-driven-by-a-fixed-tick.md))
 - [x] Finalize standard event schema v1 and how bots send events ([Standard events](standard-events.md),
   [ADR 0011](decisions/0011-events-arrive-as-get-requests.md))
-- [ ] Define config schema v1 (moods, triggers, behaviors, settings) and how migrations work
+- [x] Define config schema v1 (traits, layers, triggers) and how migrations work
+  ([ADR 0016](decisions/0016-config-as-json-in-one-folder-per-beast.md))
 - [ ] Define the beast's local HTTP/WebSocket API: overlay state stream, admin endpoints
 - [x] Decide how the local endpoints are protected: any website the streamer visits can send requests to localhost
   ([ADR 0012](decisions/0012-refuse-requests-from-other-websites.md))
