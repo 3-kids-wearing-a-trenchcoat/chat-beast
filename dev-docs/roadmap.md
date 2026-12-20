@@ -34,6 +34,8 @@ Before implementation starts:
   ([ADR 0017](decisions/0017-triggers-are-ranked-by-their-order.md))
 - [x] Specify how overrides are set up on a trigger, including their duration
   ([ADR 0018](decisions/0018-one-action-per-trigger.md))
+- [x] Decide which trigger types there are, and their conditions
+  ([ADR 0019](decisions/0019-one-trigger-type-per-kind-of-event.md))
 - [ ] Verify the open Mix It Up details (see [Open questions](#open-questions))
 - [ ] Talk to streamers: the events, emotes and moods they want, and whether they're Affiliate/Partner
 - [ ] Set up a Windows test environment for end-to-end tests with Mix It Up, and check the overlay in OBS there

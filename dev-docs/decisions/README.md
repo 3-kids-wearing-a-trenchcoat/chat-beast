@@ -45,3 +45,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0016](0016-config-as-json-in-one-folder-per-beast.md) | The config is JSON, in one folder per beast | Accepted |
 | [0017](0017-triggers-are-ranked-by-their-order.md) | Triggers are ranked by their order in the list | Accepted |
 | [0018](0018-one-action-per-trigger.md) | A trigger has one action: a request or an override | Accepted |
+| [0019](0019-one-trigger-type-per-kind-of-event.md) | One trigger type for each kind of event | Accepted |

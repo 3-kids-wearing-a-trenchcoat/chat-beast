@@ -33,6 +33,8 @@ Inside the beast, an event looks like this:
 
 * `kind` is the only required field: `chat`, `redeem`, `cheer`, `sub`, `raid`, `follow`, `donation` or `custom`.
 * Every other field is optional. That is what absorbs differences between bots.
+* An `amount` has the `unit` triggers expect: `bits` for a cheer, `viewers` for a raid, `points` for a redeem, and a
+  currency code such as `USD` for a donation.
 * `custom` events carry a `name` chosen by the streamer, so anything we never modeled can still drive the beast.
 * `extras` is a flat string-to-string map. The core never interprets it, though a generic trigger condition ("field
   X contains Y") may check it. Fields that prove generally useful are promoted into the schema, with a schema
