@@ -62,9 +62,9 @@ flowchart TB
 
 1. **Event in.** An adapter delivers a [standard event](standard-events.md).
 2. **Trigger match.** Every configured trigger whose conditions match the event fires.
-3. **Behavior.** Each fired trigger runs its behaviors. A behavior sends a **request** to a trait (e.g. "mood =
-   angry, priority P, lifetime T") or an **override** (e.g. "mood = surprised for 5 seconds, whatever the mode
-   says").
+3. **Behavior.** Each trigger does one thing ([ADR 0018](decisions/0018-one-action-per-trigger.md)): it sends a
+   **request** to a trait (e.g. "mood = angry, priority P, lifetime T") or an **override** (e.g. "mood = surprised for
+   5 seconds, whatever the mode says").
 4. **Decision.** Each trait's **decision mode** turns its live requests into the trait's current value; an active
    override takes precedence ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md)).
 5. **Render and notify.** The overlay gets the new state over a WebSocket, and a state change emits a beast

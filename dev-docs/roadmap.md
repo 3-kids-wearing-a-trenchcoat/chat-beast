@@ -32,7 +32,8 @@ Before implementation starts:
 - [x] Decide how the beast's images are chosen ([ADR 0015](decisions/0015-images-chosen-by-layers-with-rules.md))
 - [x] Decide what happens when overrides overlap, or one event fires several triggers
   ([ADR 0017](decisions/0017-triggers-are-ranked-by-their-order.md))
-- [ ] Specify how overrides are set up on a trigger, including their duration
+- [x] Specify how overrides are set up on a trigger, including their duration
+  ([ADR 0018](decisions/0018-one-action-per-trigger.md))
 - [ ] Verify the open Mix It Up details (see [Open questions](#open-questions))
 - [ ] Talk to streamers: the events, emotes and moods they want, and whether they're Affiliate/Partner
 - [ ] Set up a Windows test environment for end-to-end tests with Mix It Up, and check the overlay in OBS there
