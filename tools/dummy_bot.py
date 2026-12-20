@@ -23,6 +23,7 @@ type Step = tuple[float, Fields]
 """Seconds to wait, and then the event to send."""
 
 EMOTES = ("PogChamp", "SeemsGood", "BabyRage", "SwiftRage", "ResidentSleeper", "Kappa")
+REWARDS = ("Make it angry", "Put it to sleep")
 
 
 def chat(chatter: int, *emotes: str) -> Fields:
@@ -101,8 +102,8 @@ class Bot:
         self._address = f"http://localhost:{port}/event"
         self._opener = build_opener(ProxyHandler({}))  # Never through a proxy.
 
-    def send(self, fields: Fields) -> bool:
-        """Send an event and print the reply. False if it wasn't accepted."""
+    def send(self, fields: Fields) -> tuple[bool, str]:
+        """Send an event. Returns whether it was accepted, and a line describing the reply."""
         url = f"{self._address}?{urlencode(fields, quote_via=quote)}"
         try:
             with self._opener.open(url, timeout=10) as response:
@@ -110,8 +111,12 @@ class Bot:
         except HTTPError as error:
             reply = json.load(error)
         shown = " ".join(f"{field}={value[:40]!r}" for field, value in fields.items())
-        print(f"{reply['status']}: {shown}", f"({reply['reason']})" if "reason" in reply else "")
-        return bool(reply["status"] == "accepted")
+        reason = f" ({reply['reason']})" if "reason" in reply else ""
+        return reply["status"] == "accepted", f"{reply['status']}: {shown}{reason}"
+
+
+def unreachable(error: URLError) -> str:
+    return f"Chat Beast can't be reached: {error.reason}"
 
 
 def field(text: str) -> tuple[str, str]:
@@ -136,12 +141,14 @@ def main() -> int:
     bot = Bot(options.port)
     try:
         if options.command == "event":
-            return 0 if bot.send(dict(options.fields)) else 1
+            accepted, reply = bot.send(dict(options.fields))
+            print(reply)
+            return 0 if accepted else 1
         for wait, fields in SCENARIOS[options.command](options.chatters, options.seconds):
             time.sleep(wait)
-            bot.send(fields)
+            print(bot.send(fields)[1])
     except URLError as error:
-        print(f"Chat Beast can't be reached: {error.reason}", file=sys.stderr)
+        print(unreachable(error), file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         pass

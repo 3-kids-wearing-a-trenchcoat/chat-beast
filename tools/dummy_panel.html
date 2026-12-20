@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Dummy bot</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+      body { max-width: 44rem; margin: 1.5rem auto; padding: 0 1rem; }
+      h1 { margin: 0; font-size: 1.4rem; }
+      h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+      section { margin-top: 1rem; padding: 0.9rem 1rem; border: 1px solid #8886; border-radius: 8px; }
+      .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+      .row + .row { margin-top: 0.6rem; }
+      button, input, textarea { font: inherit; padding: 0.3rem 0.7rem; }
+      input[type="number"] { width: 5rem; }
+      textarea { box-sizing: border-box; width: 100%; margin-bottom: 0.5rem; font-family: monospace; }
+      code { user-select: all; }
+      #log { margin: 0; padding: 0; list-style: none; font: 13px/1.6 monospace; overflow-wrap: anywhere; }
+      #log .accepted { color: light-dark(#17692f, #7fd699); }
+      #log .problem { color: light-dark(#a8201a, #ff9d94); }
+    </style>
+  </head>
+  <body>
+    <h1>Dummy bot</h1>
+    <div>Overlay (paste into another tab): <code id="overlay"></code></div>
+
+    <section>
+      <h2>As one chatter</h2>
+      <div class="row">
+        <label>Name <input id="user" value="Ann" list="users" /></label>
+        <datalist id="users"><option>Ann</option><option>Bob</option><option>Cat</option></datalist>
+      </div>
+      <div class="row" id="emotes">Emotes</div>
+      <div class="row" id="rewards">Redeems</div>
+    </section>
+
+    <section>
+      <h2>Scenarios</h2>
+      <form id="scenarios">
+        <div class="row">
+          <label>Chatters <input id="chatters" type="number" min="1" value="20" required /></label>
+          <label>Seconds <input id="seconds" type="number" min="0" step="any" value="10" required /></label>
+        </div>
+        <div class="row" id="scenario-buttons"></div>
+      </form>
+    </section>
+
+    <section>
+      <h2>Any event</h2>
+      <form id="custom">
+        <textarea id="fields" rows="4" aria-label="Fields, one name=value per line">
+kind=redeem
+user=Ann
+reward=Make it angry</textarea>
+        <button>Send</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Replies, newest first</h2>
+      <ul id="log"></ul>
+    </section>
+
+    <script type="application/json" id="options">{{options}}</script>
+    <script type="module">
+      const LOG_LENGTH = 200;
+      const byId = (id) => document.getElementById(id);
+      const options = JSON.parse(byId("options").textContent);
+
+      function log(line) {
+        const item = document.createElement("li");
+        item.textContent = line;
+        item.className = line.startsWith("accepted") ? "accepted" : "problem";
+        byId("log").prepend(item);
+        while (byId("log").children.length > LOG_LENGTH) byId("log").lastChild.remove();
+      }
+
+      // Sends an event or a scenario, and logs the replies as they come in.
+      async function send(order, signal) {
+        try {
+          const response = await fetch("/", { method: "POST", body: JSON.stringify(order), signal });
+          if (!response.ok) throw new Error(`the panel answered ${response.status}`);
+          let rest = "";
+          for await (const text of response.body.pipeThrough(new TextDecoderStream())) {
+            const lines = (rest + text).split("\n");
+            rest = lines.pop();
+            lines.forEach(log);
+          }
+        } catch (error) {
+          log(signal?.aborted ? "stopped" : `not sent: ${error.message}`);
+        }
+      }
+
+      function addButton(row, text, onclick) {
+        const button = Object.assign(document.createElement("button"), { type: "button", textContent: text, onclick });
+        byId(row).append(button);
+        return button;
+      }
+
+      byId("overlay").textContent = options.overlay;
+      const user = () => `user=${byId("user").value}`;
+      for (const emote of options.emotes) {
+        addButton("emotes", emote, () => send({ event: ["kind=chat", user(), `text=${emote}`, `emotes=${emote}`] }));
+      }
+      for (const reward of options.rewards) {
+        addButton("rewards", reward, () => send({ event: ["kind=redeem", user(), `reward=${reward}`] }));
+      }
+
+      byId("custom").onsubmit = (event) => {
+        event.preventDefault();
+        send({ event: byId("fields").value.split("\n").filter((line) => line.trim()) });
+      };
+
+      // One scenario at a time. Single events can be sent meanwhile.
+      let running;
+      const scenarioButtons = Object.entries(options.scenarios).map(([name, description]) => {
+        const button = addButton("scenario-buttons", name, () => run(name));
+        button.title = description;
+        return button;
+      });
+      const stop = addButton("scenario-buttons", "Stop", () => running.abort());
+      stop.disabled = true;
+
+      function setRunning(isRunning) {
+        for (const button of scenarioButtons) button.disabled = isRunning;
+        stop.disabled = !isRunning;
+      }
+
+      async function run(scenario) {
+        if (!byId("scenarios").reportValidity()) return;
+        running = new AbortController();
+        setRunning(true);
+        const chatters = byId("chatters").valueAsNumber;
+        const seconds = byId("seconds").valueAsNumber;
+        await send({ scenario, chatters, seconds }, running.signal);
+        setRunning(false);
+      }
+      byId("scenarios").onsubmit = (event) => event.preventDefault();
+    </script>
+  </body>
+</html>

@@ -45,6 +45,12 @@ python tools/dummy_bot.py emote-spam --chatters 20 --seconds 30
 python tools/dummy_bot.py --help            # all scenarios
 ```
 
+To click buttons instead, run the dummy bot's control panel next to Chat Beast and open <http://localhost:8421>:
+
+```bash
+python tools/dummy_panel.py
+```
+
 The sample beast is in `src/chat_beast/config/sample/`.
 
 ## Building the docs
@@ -81,7 +87,8 @@ From [ADR 0004](decisions/0004-python-stack.md):
 
 * **Playwright with Chromium**, to load the overlay and admin pages headlessly and take screenshots. OBS's
   Browser Source is Chromium, so this matches what streamers see.
-* **The dummy bot** (`tools/dummy_bot.py`), to send fake events to the event intake.
+* **The dummy bot** (`tools/dummy_bot.py`) and its control panel (`tools/dummy_panel.py`), to send fake events to the
+  event intake.
 * **OBS Studio**, for checks in the real environment. Its built-in obs-websocket server lets scripts add sources
   and take source screenshots. On Arch, the Flatpak (`com.obsproject.Studio`) includes Browser Source; check
   whether the repository package does before relying on it.
