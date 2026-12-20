@@ -69,6 +69,31 @@ def test_an_event_without_a_matching_trigger_changes_nothing() -> None:
     assert beast.handle(StandardEvent(kind="raid"), 0) == []
 
 
+def redeem(value: str, **fields: object) -> dict[str, Any]:
+    """A trigger for the same reward as the others, asking for this value."""
+    trigger = {"type": "redeem", "reward": "Make it angry", "trait": "mood", "value": value}
+    return {**trigger, "lasts_seconds": 30, **fields}
+
+
+def beast_with(*triggers: dict[str, Any], mode: str = "instant") -> Beast:
+    settings: Any = deepcopy(SETTINGS)
+    settings["traits"]["mood"]["mode"]["type"] = mode
+    settings["triggers"] = triggers
+    return Beast(BeastSettings.model_validate(settings))
+
+
+@pytest.mark.parametrize("mode", ["instant", "vote"])
+class TestOneEventFiresSeveralTriggers:
+    def test_only_the_first_one_listed_counts(self, mode: str) -> None:
+        beast = beast_with(redeem("happy"), redeem("angry", lasts_seconds=60), mode=mode)
+        assert beast.handle(REDEEM, 0) == [TraitChange("mood", "neutral", "happy")]
+        assert beast.tick(30) == [TraitChange("mood", "happy", "neutral")]
+
+    def test_a_higher_priority_level_beats_the_order(self, mode: str) -> None:
+        beast = beast_with(redeem("happy", priority="low"), redeem("angry"), mode=mode)
+        assert beast.handle(REDEEM, 0) == [TraitChange("mood", "neutral", "angry")]
+
+
 @pytest.mark.parametrize(
     ("path", "value", "message"),
     [

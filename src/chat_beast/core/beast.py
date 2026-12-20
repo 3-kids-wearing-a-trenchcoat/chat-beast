@@ -7,6 +7,7 @@ from pydantic import Field, model_validator
 
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.layers import Layer
+from chat_beast.core.requests import Request
 from chat_beast.core.settings import Settings
 from chat_beast.core.traits import Trait, TraitSettings
 from chat_beast.core.triggers import TriggerSettings
@@ -77,11 +78,22 @@ class Beast:
         for trait in self._traits.values():
             trait.tick(now)
         if event:
-            for trigger in self._settings.triggers:
-                if request := trigger.match(event):
-                    self._traits[trigger.trait].request(request, now)
+            self._fire_triggers(event, now)
         return [
             TraitChange(name, before[name], new)
             for name, new in self.values.items()
             if new != before[name]
         ]
+
+    def _fire_triggers(self, event: StandardEvent, now: float) -> None:
+        """Give each trait at most one request: the highest level's, then the first one listed."""
+        requests: dict[str, Request] = {}
+        for trigger in self._settings.triggers:
+            request = trigger.match(event)
+            if request is None:
+                continue
+            best = requests.get(trigger.trait)
+            if best is None or request.priority > best.priority:
+                requests[trigger.trait] = request
+        for trait, request in requests.items():
+            self._traits[trait].request(request, now)
