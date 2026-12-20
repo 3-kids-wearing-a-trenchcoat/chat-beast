@@ -33,12 +33,13 @@ Before implementation starts:
 - [ ] Specify overrides: duration, and what happens when two overlap
 - [ ] Verify the open Mix It Up details (see [Open questions](#open-questions))
 - [ ] Talk to streamers: the events, emotes and moods they want, and whether they're Affiliate/Partner
-- [ ] Set up a Windows test environment for end-to-end tests with Mix It Up
+- [ ] Set up a Windows test environment for end-to-end tests with Mix It Up, and check the overlay in OBS there
+  ([why it can wait](#first-end-to-end-version))
 
 ## First end-to-end version
 
 > [!NOTE]
-> **Built, with one check left.** Items 1 to 8 of the list below are done; item 9, seeing it in OBS, is still open.
+> **Built.** Everything in the list below is done.
 
 The first thing to build: the core, driven by a **dummy bot** instead of a real one, so it can be developed and
 tested locally without other programs. The Mix It Up integration is the next slice and plugs into the same places.
@@ -71,7 +72,11 @@ build.
 6. Changing modes takes only a config edit and a restart.
 7. An invalid event gets a clear error and doesn't affect the beast.
 8. Automated tests cover all of the above, including a Chromium check of the displayed image.
-9. It has been seen working once in OBS on Linux.
+
+**Checked later:** the overlay in OBS itself. OBS's Browser Source is Chromium, which the automated tests already use,
+so this waits for the Windows test environment, which needs OBS anyway. It must happen before a streamer uses the
+beast, and earlier if the overlay gets animations. To check: transparency, hiding and refreshing the source, newer
+CSS in OBS's Chromium version, and performance with large animated images.
 
 ## Starter set
 
