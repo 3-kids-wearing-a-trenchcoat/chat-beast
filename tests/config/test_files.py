@@ -37,7 +37,7 @@ def test_saving_and_loading_gives_the_same_beast(folder: Path) -> None:
 
 
 def test_an_override_can_be_saved(folder: Path) -> None:
-    trigger = {**read(folder)["triggers"][1], "action": "override"}
+    trigger = {**read(folder)["triggers"][-1], "action": "override"}
     del trigger["priority"]
     change(folder, triggers=[trigger])
     settings = load_beast(folder)
@@ -94,7 +94,7 @@ def test_every_mistake_is_listed(folder: Path) -> None:
 
 
 def test_a_mood_that_does_not_exist_is_explained(folder: Path) -> None:
-    trigger = {**read(folder)["triggers"][1], "value": "hungry"}
+    trigger = {**read(folder)["triggers"][-1], "value": "hungry"}
     change(folder, triggers=[trigger])
     with pytest.raises(ConfigError, match=r'trigger 1.*no value called "hungry"'):
         load_beast(folder)

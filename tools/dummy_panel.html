@@ -34,6 +34,7 @@
       </div>
       <div class="row" id="emotes">Emotes</div>
       <div class="row" id="rewards">Redeems</div>
+      <div class="row" id="others">Others</div>
     </section>
 
     <section>
@@ -106,6 +107,11 @@ reward=Make it angry</textarea>
       }
       for (const reward of options.rewards) {
         addButton("rewards", reward, () => send({ event: ["kind=redeem", user(), `reward=${reward}`] }));
+      }
+
+      for (const [label, fields] of Object.entries(options.others)) {
+        const event = Object.entries(fields).map(([name, value]) => `${name}=${value}`);
+        addButton("others", label, () => send({ event: [...event, user()] }));
       }
 
       byId("custom").onsubmit = (event) => {

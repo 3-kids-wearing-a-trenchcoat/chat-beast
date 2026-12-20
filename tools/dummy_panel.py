@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 from urllib.error import URLError
 
-from dummy_bot import EMOTES, REWARDS, SCENARIOS, Bot, Step, field, unreachable
+from dummy_bot import EMOTES, OTHER_EVENTS, REWARDS, SCENARIOS, Bot, Step, field, unreachable
 
 PAGE = Path(__file__).with_name("dummy_panel.html")
 
@@ -32,6 +32,7 @@ class Panel(ThreadingHTTPServer):
             "overlay": f"http://localhost:{beast_port}/beast",
             "emotes": EMOTES,
             "rewards": REWARDS,
+            "others": OTHER_EVENTS,
             "scenarios": {name: scenario.__doc__ for name, scenario in SCENARIOS.items()},
         }
         page = PAGE.read_text(encoding="utf-8").replace("{{options}}", json.dumps(options))

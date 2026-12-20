@@ -2,7 +2,7 @@
   "version": 1,
   "traits": {
     "mood": {
-      "values": ["neutral", "happy", "angry", "sleepy"],
+      "values": ["neutral", "happy", "angry", "sleepy", "surprised"],
       "default": "neutral",
       "mode": { "type": "instant", "minimum_seconds": 3 }
     }
@@ -14,11 +14,20 @@
         { "show": "neutral.svg" },
         { "when": { "mood": "happy" }, "show": "happy.svg" },
         { "when": { "mood": "angry" }, "show": "angry.svg" },
-        { "when": { "mood": "sleepy" }, "show": "sleepy.svg" }
+        { "when": { "mood": "sleepy" }, "show": "sleepy.svg" },
+        { "when": { "mood": "surprised" }, "show": "surprised.svg" }
       ]
     }
   ],
   "triggers": [
+    {
+      "type": "raid",
+      "minimum_viewers": 10,
+      "trait": "mood",
+      "value": "surprised",
+      "action": "override",
+      "lasts_seconds": 5
+    },
     {
       "type": "emotes",
       "trait": "mood",

@@ -51,7 +51,8 @@ To click buttons instead, run the dummy bot's control panel next to Chat Beast a
 python tools/dummy_panel.py
 ```
 
-The sample beast is in `src/chat_beast/config/sample/`.
+The sample beast is in `src/chat_beast/config/sample/`. Your own copy isn't updated when it changes; to run the latest
+sample, use `chat-beast --beast src/chat_beast/config/sample`.
 
 ## Building the docs
 

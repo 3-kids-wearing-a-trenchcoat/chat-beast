@@ -24,6 +24,15 @@ type Step = tuple[float, Fields]
 
 EMOTES = ("PogChamp", "SeemsGood", "BabyRage", "SwiftRage", "ResidentSleeper", "Kappa")
 REWARDS = ("Make it angry", "Put it to sleep")
+OTHER_EVENTS: dict[str, Fields] = {
+    "Raid: 250 viewers": {"kind": "raid", "amount": "250", "unit": "viewers"},
+    "Raid: 5 viewers": {"kind": "raid", "amount": "5", "unit": "viewers"},
+    "Cheer: 500 Bits": {"kind": "cheer", "amount": "500", "unit": "bits"},
+    "Donation: 50 USD": {"kind": "donation", "amount": "50", "unit": "USD"},
+    "Sub": {"kind": "sub"},
+    "Follow": {"kind": "follow"},
+    "Custom: dance": {"kind": "custom", "name": "dance"},
+}
 
 
 def chat(chatter: int, *emotes: str) -> Fields:

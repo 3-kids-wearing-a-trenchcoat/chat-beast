@@ -70,7 +70,8 @@ def use_vote_mode(folder: Path, emotes_last_seconds: float) -> Path:
     file = folder / "beast.json"
     data: Any = json.loads(file.read_text(encoding="utf-8"))
     data["traits"]["mood"]["mode"] = {"type": "vote", "minimum_seconds": 0}
-    data["triggers"][0]["lasts_seconds"] = emotes_last_seconds
+    emotes = next(trigger for trigger in data["triggers"] if trigger["type"] == "emotes")
+    emotes["lasts_seconds"] = emotes_last_seconds
     file.write_text(json.dumps(data), encoding="utf-8")
     return folder
 

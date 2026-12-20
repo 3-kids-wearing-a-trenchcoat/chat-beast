@@ -46,6 +46,14 @@ def test_buttons_send_emotes_and_redeems(panel: Page, program: Program) -> None:
     expect(panel.locator("#log .accepted")).to_have_count(2)
 
 
+def test_a_big_raid_surprises_the_beast(panel: Page, program: Program) -> None:
+    panel.get_by_role("button", name="Raid: 5 viewers").click()
+    panel.get_by_role("button", name="BabyRage").click()
+    program.wait_for_log("mood changed: neutral -> angry")
+    panel.get_by_role("button", name="Raid: 250 viewers").click()
+    program.wait_for_log("mood changed: angry -> surprised")
+
+
 def test_any_event_can_be_sent_and_the_reply_is_shown(panel: Page) -> None:
     fields = panel.get_by_label("Fields")
     send = panel.get_by_role("button", name="Send")
