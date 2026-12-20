@@ -1,5 +1,6 @@
 """The whole way from a bot's event to the image that's really shown."""
 
+import base64
 import json
 import re
 from pathlib import Path
@@ -29,6 +30,29 @@ def test_an_event_changes_the_image_without_a_reload(page: Page, program: Progra
     expect_image(page, "angry.svg")
     assert page.evaluate("window.notReloaded") is True
     program.wait_for_log("mood changed: neutral -> angry")
+
+
+def opacity(page: Page, x: int, y: int) -> int:
+    """How opaque the page is at a point, from 0 (the stream shows through) to 255."""
+    screenshot = base64.b64encode(page.screenshot(omit_background=True)).decode()
+    alpha: int = page.evaluate(
+        """async ([screenshot, x, y]) => {
+            const image = new Image();
+            image.src = `data:image/png;base64,${screenshot}`;
+            await image.decode();
+            const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
+            context.drawImage(image, 0, 0);
+            return context.getImageData(x, y, 1, 1).data[3];
+        }""",
+        [screenshot, x, y],
+    )
+    return alpha
+
+
+def test_the_stream_shows_through_around_the_beast(page: Page) -> None:
+    expect_image(page, "neutral.svg")
+    assert opacity(page, 200, 215) == 255  # The middle of its face.
+    assert opacity(page, 5, 5) == 0
 
 
 def test_the_overlay_reconnects_after_a_restart(chromium_page: Page, folder: Path) -> None:
