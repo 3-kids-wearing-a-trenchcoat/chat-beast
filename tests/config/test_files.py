@@ -36,6 +36,15 @@ def test_saving_and_loading_gives_the_same_beast(folder: Path) -> None:
     assert sorted(file.name for file in folder.iterdir()) == ["beast.json", "images"]
 
 
+def test_an_override_can_be_saved(folder: Path) -> None:
+    trigger = {**read(folder)["triggers"][1], "action": "override"}
+    del trigger["priority"]
+    change(folder, triggers=[trigger])
+    settings = load_beast(folder)
+    save_beast(settings, folder)
+    assert read(folder)["triggers"] == [trigger]
+
+
 def test_a_failed_save_keeps_the_old_file(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     settings = load_beast(folder)
     before = (folder / "beast.json").read_bytes()

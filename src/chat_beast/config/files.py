@@ -37,7 +37,7 @@ def load_beast(folder: Path) -> BeastSettings:
 
 def save_beast(settings: BeastSettings, folder: Path) -> None:
     """Save the beast, replacing its file only once the new one is completely written."""
-    data = settings.model_dump(mode="json")
+    data = settings.model_dump(mode="json", exclude_none=True)
     _write({"version": CURRENT_VERSION, **data}, folder / BEAST_FILE)
 
 

@@ -7,6 +7,7 @@ from pydantic import Field, model_validator
 
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.layers import Layer
+from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Request
 from chat_beast.core.settings import Settings
 from chat_beast.core.traits import Trait, TraitSettings
@@ -86,14 +87,21 @@ class Beast:
         ]
 
     def _fire_triggers(self, event: StandardEvent, now: float) -> None:
-        """Give each trait at most one request: the highest level's, then the first one listed."""
+        """Give each trait at most one override and one request (ADR 0017).
+
+        The trigger listed first wins, except that a request on a higher level beats it.
+        """
+        overrides: dict[str, tuple[Override, int]] = {}
         requests: dict[str, Request] = {}
-        for trigger in self._settings.triggers:
-            request = trigger.match(event)
-            if request is None:
-                continue
-            best = requests.get(trigger.trait)
-            if best is None or request.priority > best.priority:
-                requests[trigger.trait] = request
+        for rank, trigger in enumerate(self._settings.triggers):
+            action = trigger.match(event)
+            if isinstance(action, Override):
+                overrides.setdefault(trigger.trait, (action, rank))
+            elif action is not None:
+                best = requests.get(trigger.trait)
+                if best is None or action.priority > best.priority:
+                    requests[trigger.trait] = action
+        for trait, (override, rank) in overrides.items():
+            self._traits[trait].override(override, rank, now)
         for trait, request in requests.items():
             self._traits[trait].request(request, now)

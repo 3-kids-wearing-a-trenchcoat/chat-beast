@@ -5,6 +5,7 @@ from typing import Self
 from pydantic import Field, model_validator
 
 from chat_beast.core.modes import ModeSettings
+from chat_beast.core.overrides import LiveOverrides, Override
 from chat_beast.core.requests import Request
 from chat_beast.core.settings import Settings
 
@@ -24,20 +25,31 @@ class TraitSettings(Settings):
 
 
 class Trait:
-    """Wraps a decision mode: ignores invalid requests and falls back to the default value."""
+    """Wraps a decision mode: ignores invalid requests, applies overrides and falls back to the
+    default value.
+
+    The mode keeps running during an override, so requests made meanwhile count when it ends.
+    """
 
     def __init__(self, settings: TraitSettings) -> None:
         self._settings = settings
         self._mode = settings.mode.create()
+        self._overrides = LiveOverrides()
 
     def request(self, request: Request, now: float) -> None:
         if request.value in self._settings.values:
             self._mode.request(request, now)
 
+    def override(self, override: Override, rank: int, now: float) -> None:
+        self._overrides.set(override, rank, now)
+
     def tick(self, now: float) -> None:
         self._mode.tick(now)
+        self._overrides.drop_expired(now)
 
     @property
     def value(self) -> str:
-        value = self._mode.value()
-        return self._settings.default if value is None else value
+        for value in (self._overrides.value(), self._mode.value()):
+            if value is not None:
+                return value
+        return self._settings.default

@@ -16,7 +16,9 @@ class Priority(IntEnum):
     HIGH = 2
 
 
-def _priority_from_name(value: object) -> Priority:
+def _priority_from_name(value: object) -> Priority | None:
+    if value is None:
+        return None
     for priority in Priority:
         if value is priority or value == priority.name.lower():
             return priority
@@ -25,11 +27,11 @@ def _priority_from_name(value: object) -> Priority:
 
 
 PrioritySetting = Annotated[
-    Priority,
+    Priority | None,
     BeforeValidator(_priority_from_name),
-    PlainSerializer(lambda priority: priority.name.lower(), return_type=str),
+    PlainSerializer(lambda level: None if level is None else level.name.lower()),
 ]
-"""A priority level, written as its name in the config."""
+"""A priority level, written as its name in the config. None if it isn't set."""
 
 
 @dataclass(frozen=True)

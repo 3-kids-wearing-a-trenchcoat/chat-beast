@@ -1,5 +1,6 @@
 from chat_beast.core.events import StandardEvent, User
-from chat_beast.core.requests import Priority
+from chat_beast.core.overrides import Override
+from chat_beast.core.requests import Priority, Request
 from chat_beast.core.triggers import EmotesTrigger, RedeemTrigger
 
 ANN = User(id="1", name="Ann")
@@ -19,8 +20,8 @@ def chat(text: str | None = None, emotes: tuple[str, ...] = ()) -> StandardEvent
 
 
 def asked_value(event: StandardEvent) -> str | None:
-    request = EMOTES.match(event)
-    return request.value if request else None
+    action = EMOTES.match(event)
+    return action.value if action else None
 
 
 def test_the_last_linked_emote_counts() -> None:
@@ -45,15 +46,17 @@ def test_emotes_only_count_in_chat() -> None:
 
 def test_a_request_carries_what_the_trigger_sets() -> None:
     request = EMOTES.match(chat(emotes=("PogChamp",)))
-    assert request is not None
-    assert (request.priority, request.lifetime) == (Priority.LOW, 30)
-    assert request.requester == ("twitch", "id", "1")
+    assert request == Request("happy", Priority.LOW, 30, ("twitch", "id", "1"))
+
+
+def test_any_trigger_can_send_an_override_instead() -> None:
+    trigger = EMOTES.model_copy(update={"action": "override"})
+    assert trigger.match(chat(emotes=("PogChamp",))) == Override("happy", 30)
 
 
 def test_a_redeem_matches_by_reward_name() -> None:
-    request = REDEEM.match(StandardEvent(kind="redeem", user=ANN, reward=" make it ANGRY "))
-    assert request is not None
-    assert (request.value, request.priority) == ("angry", Priority.HIGH)
+    request = REDEEM.match(StandardEvent(kind="redeem", reward=" make it ANGRY "))
+    assert request == Request("angry", Priority.HIGH, 120)
 
 
 def test_other_events_do_not_match_a_redeem() -> None:
