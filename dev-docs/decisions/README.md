@@ -43,3 +43,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0014](0014-priority-levels-and-the-starter-mode-rules.md) | Priority levels replace weights, and the rules of the starter modes | Accepted |
 | [0015](0015-images-chosen-by-layers-with-rules.md) | Images are chosen by layers with rules | Accepted |
 | [0016](0016-config-as-json-in-one-folder-per-beast.md) | The config is JSON, in one folder per beast | Accepted |
+| [0017](0017-triggers-are-ranked-by-their-order.md) | Triggers are ranked by their order in the list | Accepted |

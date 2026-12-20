@@ -2,7 +2,8 @@
 
 > [!IMPORTANT]
 > **Partially implemented.** Events change the beast's mood with simple triggers and the instant or vote mode, and the overlay
-> shows it. Beast events are only logged, not sent to a bot, and there's no admin GUI. See the [status table](README.md#implementation-status).
+> shows it. Overrides and trigger ranks don't exist yet, beast events are only logged, not sent to a bot, and there's no
+> admin GUI. See the [status table](README.md#implementation-status).
 
 Chat Beast is an on-stream mascot whose state is controlled collectively by a streamer's chat. It runs
 **alongside** the streamer's existing automation bot (Mix It Up, Streamer.bot, …) and implements only what those
@@ -87,6 +88,11 @@ Requests have a **priority level**, and only the highest level with live request
 the like beat chat. Lower levels are still collected, so when the higher one runs out, the beast goes straight to what
 they're asking for. The exact rules are in
 [ADR 0014](decisions/0014-priority-levels-and-the-starter-mode-rules.md).
+
+Triggers are **ranked** by their order in the list, so two can't tie
+([ADR 0017](decisions/0017-triggers-are-ranked-by-their-order.md)). Overrides beat requests, and between overrides the
+higher rank wins. Between requests from different events, the decision mode decides; rank only matters when one event
+fires several triggers for the same trait, where only the highest counts.
 
 Settings are split: a request's **priority level** and **lifetime** are set on the trigger that sends it, while
 the mode's settings (the minimum time a value stays, the vote mode's margin) belong to the mode. A mode

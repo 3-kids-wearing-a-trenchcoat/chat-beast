@@ -17,6 +17,7 @@
 | **Override** | A value shown for a set time regardless of the decision mode, e.g. "surprised" on a raid. |
 | **Current mood** | The mood the beast shows: the active override's if there is one, otherwise the one its decision mode picks. |
 | **Trigger** | A rule you set up: "when *this* happens on stream, do *that* to the beast". |
+| **Rank** | A trigger's position in your list of triggers. When two overrides overlap, or one event sets off several triggers, the one higher in the list wins. |
 | **Behavior** | What a trigger does to the beast: send a request, set an override, and so on. |
 | **Stream bot** | The automation program you already use, such as Mix It Up. It tells the beast what happens on stream. |
 | **Beast event** | Something the beast tells your stream bot, such as "my mood changed", so the bot can react. |

@@ -30,7 +30,9 @@ Before implementation starts:
 - [x] Specify the instant and vote modes precisely: minimum time, priority levels, expiry, the per-chatter rule,
   tie-breaking, margin ([ADR 0014](decisions/0014-priority-levels-and-the-starter-mode-rules.md))
 - [x] Decide how the beast's images are chosen ([ADR 0015](decisions/0015-images-chosen-by-layers-with-rules.md))
-- [ ] Specify overrides: duration, and what happens when two overlap
+- [x] Decide what happens when overrides overlap, or one event fires several triggers
+  ([ADR 0017](decisions/0017-triggers-are-ranked-by-their-order.md))
+- [ ] Specify how overrides are set up on a trigger, including their duration
 - [ ] Verify the open Mix It Up details (see [Open questions](#open-questions))
 - [ ] Talk to streamers: the events, emotes and moods they want, and whether they're Affiliate/Partner
 - [ ] Set up a Windows test environment for end-to-end tests with Mix It Up, and check the overlay in OBS there
@@ -86,7 +88,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 |---|---|
 | **User-defined moods** | A mood is a name and an image, defined by the streamer. Animated GIF/WebP/APNG works for free. |
 | **Default mood** | Required; the beast falls back to it when nothing else is active. |
-| **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests with a priority level and a lifetime, or overrides. |
+| **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests with a priority level and a lifetime, or overrides. Their order in the list is their rank ([ADR 0017](decisions/0017-triggers-are-ranked-by-their-order.md)). |
 | **Emote requests** | Emotes in chat count as mood requests. In each message, the last emote linked to a mood counts. |
 | **Mood as the first trait** | The mood is decided by a decision mode the streamer chooses ([Architecture](architecture.md#traits-and-decision-modes)). |
 | **Instant mode** | The newest live request wins at once, and stays for a minimum time. |
@@ -119,7 +121,6 @@ The first features, built as vertical slices. Each one brings its streamer guide
 
 ## Open questions
 
-* **Overrides:** when two overlap, does the latest win, or does each have a priority?
 * **Mix It Up details to verify:**
     * what a Web Request sends for a special identifier that has no value;
     * whether Web Request actions may target `localhost`, and that they send no browser headers the beast refuses;
