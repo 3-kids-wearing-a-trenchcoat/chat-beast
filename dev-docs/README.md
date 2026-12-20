@@ -32,7 +32,7 @@ Pages describing behavior start with an alert giving their implementation status
 | Component | Status |
 |---|---|
 | Standard event intake | Implemented |
-| Triggers and behaviors | Partially implemented: emote and redeem triggers |
+| Triggers and behaviors | Partially implemented: no conditions on subs or extra fields |
 | Moods (the first trait) | Implemented |
 | Decision modes (instant, vote) and overrides | Implemented |
 | Layers and images | Partially implemented: image rules, no attachment points |

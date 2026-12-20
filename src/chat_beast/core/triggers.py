@@ -12,6 +12,9 @@ from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Priority, PrioritySetting, Request
 from chat_beast.core.settings import Settings
 
+Minimum = Annotated[float | None, Field(gt=0, allow_inf_nan=False)]
+"""The least an event's amount must be. None if every event counts."""
+
 
 class _Trigger(Settings):
     trait: str
@@ -69,23 +72,113 @@ class EmotesTrigger(_Trigger):
         return None
 
 
-class RedeemTrigger(_Trigger):
-    """A channel point reward, matched by its name."""
+class _SingleValueTrigger(_Trigger):
+    """A trigger that always asks for the same value."""
 
-    type: Literal["redeem"]
-    reward: str = Field(min_length=1)
     value: str
 
     def possible_values(self) -> set[str]:
         return {self.value}
 
     def _wanted_value(self, event: StandardEvent) -> str | None:
-        if event.kind != "redeem" or event.reward is None:
-            return None
-        if event.reward.strip().casefold() != self.reward.strip().casefold():
-            return None
-        return self.value
+        return self.value if self._matches(event) else None
+
+    def _matches(self, event: StandardEvent) -> bool:
+        raise NotImplementedError
 
 
-TriggerSettings = Annotated[EmotesTrigger | RedeemTrigger, Field(discriminator="type")]
+class RedeemTrigger(_SingleValueTrigger):
+    """A channel point reward, matched by its name."""
+
+    type: Literal["redeem"]
+    reward: str = Field(min_length=1)
+
+    def _matches(self, event: StandardEvent) -> bool:
+        return event.kind == "redeem" and _same_name(event.reward, self.reward)
+
+
+class CheerTrigger(_SingleValueTrigger):
+    type: Literal["cheer"]
+    minimum_bits: Minimum = None
+
+    def _matches(self, event: StandardEvent) -> bool:
+        return event.kind == "cheer" and _reaches(event, self.minimum_bits, "bits")
+
+
+class RaidTrigger(_SingleValueTrigger):
+    type: Literal["raid"]
+    minimum_viewers: Minimum = None
+
+    def _matches(self, event: StandardEvent) -> bool:
+        return event.kind == "raid" and _reaches(event, self.minimum_viewers, "viewers")
+
+
+class DonationTrigger(_SingleValueTrigger):
+    """A donation. Currencies aren't converted, so a minimum only counts for its own currency."""
+
+    type: Literal["donation"]
+    minimum_amount: Minimum = None
+    currency: str | None = Field(default=None, min_length=1)
+    """The currency's code, such as USD."""
+
+    @model_validator(mode="after")
+    def _check_currency(self) -> Self:
+        if (self.minimum_amount is None) != (self.currency is None):
+            raise ValueError("minimum_amount and currency need each other")
+        return self
+
+    def _matches(self, event: StandardEvent) -> bool:
+        return event.kind == "donation" and _reaches(event, self.minimum_amount, self.currency)
+
+
+class SubTrigger(_SingleValueTrigger):
+    type: Literal["sub"]
+
+    def _matches(self, event: StandardEvent) -> bool:
+        return event.kind == "sub"
+
+
+class FollowTrigger(_SingleValueTrigger):
+    type: Literal["follow"]
+
+    def _matches(self, event: StandardEvent) -> bool:
+        return event.kind == "follow"
+
+
+class CustomTrigger(_SingleValueTrigger):
+    """An event of the streamer's own, matched by its name."""
+
+    type: Literal["custom"]
+    name: str = Field(min_length=1)
+
+    def _matches(self, event: StandardEvent) -> bool:
+        return event.kind == "custom" and _same_name(event.name, self.name)
+
+
+def _same_name(given: str | None, wanted: str | None) -> bool:
+    """Whether two names are the same, apart from upper and lower case and spaces around them."""
+    if given is None or wanted is None:
+        return False
+    return given.strip().casefold() == wanted.strip().casefold()
+
+
+def _reaches(event: StandardEvent, minimum: float | None, unit: str | None) -> bool:
+    """Whether the event's amount is at least the minimum, if there is one, in the same unit."""
+    if minimum is None:
+        return True
+    amount = event.amount
+    return amount is not None and _same_name(amount.unit, unit) and amount.value >= minimum
+
+
+TriggerSettings = Annotated[
+    EmotesTrigger
+    | RedeemTrigger
+    | CheerTrigger
+    | RaidTrigger
+    | DonationTrigger
+    | SubTrigger
+    | FollowTrigger
+    | CustomTrigger,
+    Field(discriminator="type"),
+]
 """Any type of trigger."""

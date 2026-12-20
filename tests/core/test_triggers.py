@@ -1,7 +1,10 @@
-from chat_beast.core.events import StandardEvent, User
+import pytest
+from pydantic import TypeAdapter, ValidationError
+
+from chat_beast.core.events import Amount, EventKind, StandardEvent, User
 from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Priority, Request
-from chat_beast.core.triggers import EmotesTrigger, RedeemTrigger
+from chat_beast.core.triggers import EmotesTrigger, RedeemTrigger, TriggerSettings
 
 ANN = User(id="1", name="Ann")
 EMOTES = EmotesTrigger(
@@ -63,3 +66,49 @@ def test_other_events_do_not_match_a_redeem() -> None:
     assert REDEEM.match(StandardEvent(kind="redeem", reward="Hydrate")) is None
     assert REDEEM.match(StandardEvent(kind="redeem")) is None
     assert REDEEM.match(StandardEvent(kind="chat", reward="Make it angry")) is None
+
+
+def fires(event: StandardEvent, type: str, **conditions: object) -> bool:
+    fields = {"type": type, "trait": "mood", "value": "happy", "lasts_seconds": 5, **conditions}
+    trigger: TriggerSettings = TypeAdapter(TriggerSettings).validate_python(fields)
+    return trigger.match(event) == Request("happy", Priority.HIGH, 5)
+
+
+def with_amount(kind: EventKind, value: float, unit: str) -> StandardEvent:
+    return StandardEvent(kind=kind, amount=Amount(value=value, unit=unit))
+
+
+@pytest.mark.parametrize("kind", ["cheer", "raid", "donation", "sub", "follow"])
+def test_without_conditions_every_event_of_the_kind_counts(kind: EventKind) -> None:
+    assert fires(StandardEvent(kind=kind), kind)
+    assert fires(with_amount(kind, 1, "anything"), kind)
+    assert not fires(StandardEvent(kind="chat"), kind)
+
+
+@pytest.mark.parametrize(
+    ("kind", "unit", "conditions"),
+    [
+        ("cheer", "bits", {"minimum_bits": 100}),
+        ("raid", "viewers", {"minimum_viewers": 100}),
+        ("donation", "USD", {"minimum_amount": 100, "currency": "usd"}),
+    ],
+)
+def test_a_minimum_needs_enough_of_the_right_unit(
+    kind: EventKind, unit: str, conditions: dict[str, object]
+) -> None:
+    assert fires(with_amount(kind, 100, unit), kind, **conditions)
+    assert not fires(with_amount(kind, 99.9, unit), kind, **conditions)
+    assert not fires(with_amount(kind, 100, "EUR"), kind, **conditions)
+    assert not fires(StandardEvent(kind=kind), kind, **conditions)
+
+
+def test_a_custom_event_matches_by_name() -> None:
+    assert fires(StandardEvent(kind="custom", name=" DANCE "), "custom", name="Dance")
+    assert not fires(StandardEvent(kind="custom", name="sing"), "custom", name="Dance")
+    assert not fires(StandardEvent(kind="custom"), "custom", name="Dance")
+
+
+@pytest.mark.parametrize("conditions", [{"minimum_amount": 5}, {"currency": "USD"}])
+def test_a_donations_minimum_and_currency_need_each_other(conditions: dict[str, object]) -> None:
+    with pytest.raises(ValidationError, match="minimum_amount and currency need each other"):
+        fires(StandardEvent(kind="donation"), "donation", **conditions)
