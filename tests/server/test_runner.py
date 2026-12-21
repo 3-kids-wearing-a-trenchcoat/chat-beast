@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 
 from chat_beast.core.beast import Beast, BeastSettings, TraitChange
+from chat_beast.core.editing import change_value, place
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.history import AcceptedEvent
 from chat_beast.server import runner as runner_module
@@ -14,31 +15,33 @@ HAPPY = TraitChange("mood", "neutral", "happy")
 NEUTRAL = TraitChange("mood", "happy", "neutral")
 
 
-def make_beast(lasts_seconds: float = 0.2) -> Beast:
+def make_settings(lasts_seconds: float) -> BeastSettings:
     trigger = {"type": "emotes", "trait": "mood", "emotes": {"PogChamp": "happy"}}
-    return Beast(
-        BeastSettings.model_validate(
-            {
-                "traits": {
-                    "mood": {
-                        "values": ["neutral", "happy"],
-                        "default": "neutral",
-                        "mode": {"type": "instant", "minimum_seconds": 0},
-                    }
-                },
-                "layers": [
-                    {
-                        "name": "beast",
-                        "images": [
-                            {"show": "neutral.png"},
-                            {"show": "happy.png", "when": {"mood": "happy"}},
-                        ],
-                    }
-                ],
-                "triggers": [{**trigger, "lasts_seconds": lasts_seconds}],
-            }
-        )
+    return BeastSettings.model_validate(
+        {
+            "traits": {
+                "mood": {
+                    "values": ["neutral", "happy"],
+                    "default": "neutral",
+                    "mode": {"type": "instant", "minimum_seconds": 0},
+                }
+            },
+            "layers": [
+                {
+                    "name": "beast",
+                    "images": [
+                        {"show": "neutral.png"},
+                        {"show": "happy.png", "when": {"mood": "happy"}},
+                    ],
+                }
+            ],
+            "triggers": [{**trigger, "lasts_seconds": lasts_seconds}],
+        }
     )
+
+
+def make_beast(lasts_seconds: float = 0.2) -> Beast:
+    return Beast(make_settings(lasts_seconds))
 
 
 def run(runner: Runner, test: Callable[[], Awaitable[None]]) -> None:
@@ -77,10 +80,10 @@ def test_the_picture_follows_the_beast() -> None:
 
     async def test() -> None:
         pictures = runner.picture.follow()
-        assert await anext(pictures) == ["neutral.png"]
+        assert (await anext(pictures)).images == ["neutral.png"]
         runner.submit(EVENT)
-        assert await anext(pictures) == ["happy.png"]
-        assert await anext(pictures) == ["neutral.png"]
+        assert (await anext(pictures)).images == ["happy.png"]
+        assert (await anext(pictures)).images == ["neutral.png"]
 
     run(runner, test)
 
@@ -116,7 +119,27 @@ def test_back_to_default_is_announced_and_shown() -> None:
         runner.back_to_default()
         assert runner.values == {"mood": "neutral"}
         assert await changes.get() == NEUTRAL
-        assert await anext(runner.picture.follow()) == ["neutral.png"]
+        assert (await anext(runner.picture.follow())).images == ["neutral.png"]
+
+    run(runner, test)
+
+
+def test_an_edit_changes_the_running_beast_at_once() -> None:
+    changes: asyncio.Queue[TraitChange] = asyncio.Queue()
+    beast = make_beast(lasts_seconds=600)
+    runner = Runner(beast, [collect(changes)])
+    settings = make_settings(lasts_seconds=600)
+
+    async def test() -> None:
+        runner.submit(EVENT)
+        assert await changes.get() == HAPPY
+        renamed = change_value(settings, "mood", "happy", "joyful", "joy.png", default=False)
+        runner.apply(renamed)
+        assert runner.values == {"mood": "joyful"}
+        assert (await anext(runner.picture.follow())).images == ["joy.png"]
+        runner.apply(place(renamed.settings, {"height_percent": 50}))
+        assert (await anext(runner.picture.follow())).placement.height_percent == 50
+        assert changes.empty()  # A new name isn't a new mood.
 
     run(runner, test)
 

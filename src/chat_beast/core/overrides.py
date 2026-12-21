@@ -1,5 +1,6 @@
 """Overrides: values that a trait shows for a set time, whatever its decision mode says."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 
@@ -21,6 +22,14 @@ class LiveOverrides:
         """Add an override. The trigger with this rank can only have one, so it replaces any earlier
         one."""
         self._entries[rank] = (now + override.lifetime, override.value)
+
+    def change(self, new_names: Mapping[str, str], new_ranks: Mapping[int, int]) -> None:
+        """Rename the values, dropping those without a new name, and follow the triggers' ranks."""
+        self._entries = {
+            new_ranks[rank]: (expires, new_names[value])
+            for rank, (expires, value) in self._entries.items()
+            if value in new_names
+        }
 
     def drop_expired(self, now: float) -> None:
         self._entries = {rank: entry for rank, entry in self._entries.items() if now < entry[0]}

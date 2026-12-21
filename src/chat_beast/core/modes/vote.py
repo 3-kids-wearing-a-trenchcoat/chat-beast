@@ -1,5 +1,6 @@
 """The vote mode: the value with the most live votes wins."""
 
+from collections.abc import Mapping
 from typing import Literal
 
 from pydantic import Field
@@ -42,6 +43,10 @@ class VoteMode:
 
     def value(self) -> str | None:
         return self._held.value
+
+    def change_values(self, new_names: Mapping[str, str]) -> None:
+        self._requests.change_values(new_names)
+        self._held.change_values(new_names)
 
     def display(self) -> dict[str, object]:
         return {"votes": _count(self._requests.highest_level())}

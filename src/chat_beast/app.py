@@ -44,7 +44,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     )
     logger.info("Open this in your browser to manage it: http://localhost:%d/admin", port)
     runner = Runner(Beast(settings), outputs=[DummyAdapter().send])
-    app = create_app(settings, folder / IMAGES_FOLDER, runner)
+    app = create_app(folder / IMAGES_FOLDER, runner)
     add_admin(app, settings, runner)
     server = uvicorn.Server(uvicorn.Config(app, log_level="warning", timeout_graceful_shutdown=3))
     with contextlib.suppress(KeyboardInterrupt):

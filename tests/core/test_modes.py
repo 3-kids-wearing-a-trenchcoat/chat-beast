@@ -75,6 +75,24 @@ class TestEveryMode:
         mode.tick(10)
         assert mode.value() is None
 
+    def test_requests_follow_a_renamed_value(self, settings: ModeSettings) -> None:
+        mode = settings.create()
+        mode.request(ask("happy", 30), 0)
+        mode.change_values({"happy": "joyful", "angry": "angry"})
+        assert mode.value() == "joyful"
+        mode.tick(29)
+        assert mode.value() == "joyful"
+        mode.tick(33)
+        assert mode.value() is None
+
+    def test_requests_for_a_deleted_value_are_dropped(self, settings: ModeSettings) -> None:
+        mode = settings.create()
+        mode.request(ask("happy", 60, who="ann"), 0)
+        mode.request(ask("angry", 60, HIGH, who="bob"), 1)
+        mode.change_values({"happy": "happy"})
+        mode.tick(1)
+        assert mode.value() == "happy"
+
 
 class TestInstant:
     def test_the_newest_request_wins(self) -> None:

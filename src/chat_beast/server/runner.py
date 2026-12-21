@@ -4,11 +4,14 @@ import asyncio
 import logging
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 
 from chat_beast.core.beast import Beast, TraitChange
+from chat_beast.core.editing import Edit
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.history import History
+from chat_beast.core.placement import Placement
 
 TICK_SECONDS = 0.1
 MAX_WAITING_EVENTS = 1000
@@ -20,24 +23,33 @@ type Output = Callable[[TraitChange], Awaitable[None]]
 """Something that's told about every change, such as a bot's adapter."""
 
 
-class Picture:
-    """The images to show now. Whoever follows it gets the latest, however slow they are."""
+@dataclass(frozen=True)
+class Scene:
+    """What the overlay shows."""
 
-    def __init__(self, images: list[str]) -> None:
-        self._images = images
+    images: list[str]
+    """From the bottom layer to the top."""
+    placement: Placement
+
+
+class Picture:
+    """The scene to show now. Whoever follows it gets the latest, however slow they are."""
+
+    def __init__(self, scene: Scene) -> None:
+        self._scene = scene
         self._changed = asyncio.Event()
 
-    def show(self, images: list[str]) -> None:
-        if images != self._images:
-            self._images = images
+    def show(self, scene: Scene) -> None:
+        if scene != self._scene:
+            self._scene = scene
             self._changed.set()
             self._changed = asyncio.Event()
 
-    async def follow(self) -> AsyncIterator[list[str]]:
-        """The current images, and then the new ones whenever they change."""
+    async def follow(self) -> AsyncIterator[Scene]:
+        """The current scene, and then the new ones whenever it changes."""
         while True:
             changed = self._changed
-            yield self._images
+            yield self._scene
             await changed.wait()
 
 
@@ -48,7 +60,7 @@ class Runner:
     """
 
     def __init__(self, beast: Beast, outputs: Sequence[Output] = ()) -> None:
-        self.picture = Picture(beast.images())
+        self.picture = Picture(Scene(beast.images(), beast.placement))
         self.history = History()
         self._beast = beast
         self._events: asyncio.Queue[tuple[StandardEvent, bool]] = asyncio.Queue(MAX_WAITING_EVENTS)
@@ -61,6 +73,11 @@ class Runner:
         """Each trait's current value."""
         return self._beast.values
 
+    @property
+    def image_names(self) -> set[str]:
+        """Every image the beast can show."""
+        return self._beast.image_names
+
     def submit(self, event: StandardEvent, simulated: bool = False) -> bool:
         """Queue an event for the beast. False if too many are already waiting."""
         try:
@@ -72,6 +89,11 @@ class Runner:
     def back_to_default(self) -> None:
         """Drop all of the beast's requests and overrides at once, ahead of any waiting events."""
         self._announce(self._beast.reset())
+
+    def apply(self, edit: Edit) -> None:
+        """Change the beast's settings at once, keeping what chat asked for."""
+        now = time.monotonic()
+        self._announce(self._beast.change(edit.settings, edit.renamed, edit.moved, now))
 
     async def run(self) -> None:
         """Run until cancelled."""
@@ -102,7 +124,7 @@ class Runner:
         self._announce(self._beast.handle(event, now) if event else self._beast.tick(now))
 
     def _announce(self, changes: list[TraitChange]) -> None:
-        self.picture.show(self._beast.images())
+        self.picture.show(Scene(self._beast.images(), self._beast.placement))
         for change in changes:
             for _, waiting in self._outputs:
                 try:

@@ -1,5 +1,7 @@
 """Requests: what chat asks of a trait."""
 
+import dataclasses
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import IntEnum
 from typing import Annotated
@@ -67,6 +69,14 @@ class LiveRequests:
                 if (other.requester, other.priority) != (request.requester, request.priority)
             ]
         self.add(request, now)
+
+    def change_values(self, new_names: Mapping[str, str]) -> None:
+        """Rename the requested values, dropping requests for values without a new name."""
+        self._entries = [
+            (expires, dataclasses.replace(request, value=new_names[request.value]))
+            for expires, request in self._entries
+            if request.value in new_names
+        ]
 
     def drop_expired(self, now: float) -> None:
         self._entries = [entry for entry in self._entries if now < entry[0]]

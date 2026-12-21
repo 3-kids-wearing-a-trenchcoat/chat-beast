@@ -29,7 +29,7 @@ def runner(folder: Path) -> Runner:
 
 @pytest.fixture
 def client(folder: Path, runner: Runner) -> Iterator[TestClient]:
-    app = create_app(load_beast(folder), folder / IMAGES_FOLDER, runner)
+    app = create_app(folder / IMAGES_FOLDER, runner)
     with TestClient(app, base_url=ADDRESS) as client:
         yield client
 

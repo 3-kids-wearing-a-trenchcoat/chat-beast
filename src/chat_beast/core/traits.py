@@ -1,5 +1,6 @@
 """Traits: the pieces of the beast's state that chat can influence, such as its mood."""
 
+from collections.abc import Mapping
 from typing import Self
 
 from pydantic import Field, model_validator
@@ -42,6 +43,17 @@ class Trait:
 
     def override(self, override: Override, rank: int, now: float) -> None:
         self._overrides.set(override, rank, now)
+
+    def change(
+        self, settings: TraitSettings, new_names: Mapping[str, str], new_ranks: Mapping[int, int]
+    ) -> None:
+        """Take on edited settings, keeping requests and overrides for values that still exist."""
+        if settings.mode == self._settings.mode:
+            self._mode.change_values(new_names)
+        else:
+            self._mode = settings.mode.create()
+        self._overrides.change(new_names, new_ranks)
+        self._settings = settings
 
     def reset(self) -> None:
         """Drop all requests and overrides, so the trait returns to its default value."""

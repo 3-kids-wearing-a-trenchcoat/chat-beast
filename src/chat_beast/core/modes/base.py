@@ -1,5 +1,6 @@
 """What decision modes have in common."""
 
+from collections.abc import Mapping
 from typing import Protocol
 
 from chat_beast.core.requests import Priority, Request
@@ -20,6 +21,9 @@ class DecisionMode(Protocol):
     def value(self) -> str | None:
         """The chosen value, or None if nothing is active."""
 
+    def change_values(self, new_names: Mapping[str, str]) -> None:
+        """The trait's values were edited. Drop whatever belongs to a value without a new name."""
+
     def display(self) -> dict[str, object] | None:
         """Data for the mode's own overlay, or None if it has none."""
 
@@ -35,6 +39,10 @@ class HeldValue:
         self.priority = Priority.LOW
         self._since = 0.0
         self.value: str | None = None
+
+    def change_values(self, new_names: Mapping[str, str]) -> None:
+        if self.value is not None:
+            self.value = new_names.get(self.value)
 
     def update(self, value: str | None, priority: Priority, now: float) -> None:
         """Switch to the value the mode wants now, unless the current one must stay longer."""

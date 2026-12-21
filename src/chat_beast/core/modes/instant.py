@@ -1,5 +1,6 @@
 """The instant mode: the newest live request wins."""
 
+from collections.abc import Mapping
 from typing import Literal
 
 from pydantic import Field
@@ -38,6 +39,10 @@ class InstantMode:
 
     def value(self) -> str | None:
         return self._held.value
+
+    def change_values(self, new_names: Mapping[str, str]) -> None:
+        self._requests.change_values(new_names)
+        self._held.change_values(new_names)
 
     def display(self) -> None:
         return None

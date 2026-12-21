@@ -100,10 +100,10 @@ may offer its own display as an optional overlay, such as the vote mode's vote m
 
 A decision mode is an object that keeps its own state
 ([ADR 0010](decisions/0010-decision-modes-keep-their-own-state.md)). It receives requests and the passage of time, and
-reports its value and the data for its display, and it follows values that are
-renamed or deleted while it runs ([ADR 0026](decisions/0026-decision-modes-follow-edited-values.md)). The trait around it does the rest: it filters out invalid requests,
-falls back to the default value when the mode has none, and applies overrides. The mode keeps running during an
-override, so requests made meanwhile still count when it ends. Switching a trait's mode starts fresh.
+reports its value and the data for its display. When the trait's values are edited, it follows the ones that are renamed
+and drops the ones that are deleted ([ADR 0026](decisions/0026-decision-modes-follow-edited-values.md)). The trait around
+it does the rest: it filters out invalid requests, falls back to the default value when the mode has none, and applies
+overrides. The mode keeps running during an override, so requests made meanwhile still count when it ends. Switching a trait's mode starts fresh.
 
 The overlay pages are "dumb": they render whatever state they're sent. The admin GUI is served by the same local
 process ([ADR 0004](decisions/0004-python-stack.md)). It always shows the live beast in a side panel, with everything
@@ -149,7 +149,7 @@ One package, `src/chat_beast/`, divided into parts with strict rules about what 
 
 | Part | Contains | May import from Chat Beast |
 |---|---|---|
-| `core` | Events, triggers, traits, decision modes, the history of received events | Nothing |
+| `core` | Events, triggers, traits, decision modes, edits, the history of received events | Nothing |
 | `config` | Loading, validating and migrating the config file | `core` |
 | `adapters` | Bot-specific code, one module per bot | `core` |
 | `server` | Event intake, overlay WebSocket | `core` |

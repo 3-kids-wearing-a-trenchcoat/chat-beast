@@ -1,5 +1,6 @@
 """The beast: takes standard events and the time, and reports what changed."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Self
 
@@ -69,9 +70,18 @@ class Beast:
         self._traits = {name: Trait(trait) for name, trait in settings.traits.items()}
 
     @property
+    def placement(self) -> Placement:
+        return self._settings.placement
+
+    @property
     def values(self) -> dict[str, str]:
         """Each trait's current value."""
         return {name: trait.value for name, trait in self._traits.items()}
+
+    @property
+    def image_names(self) -> set[str]:
+        """Every image it can show."""
+        return {rule.show for layer in self._settings.layers for rule in layer.images}
 
     def images(self) -> list[str]:
         """The images to show, from the bottom layer to the top."""
@@ -91,6 +101,25 @@ class Beast:
         before = self.values
         for trait in self._traits.values():
             trait.reset()
+        return self._changes_since(before)
+
+    def change(
+        self,
+        settings: BeastSettings,
+        new_names: Mapping[str, Mapping[str, str]],
+        new_ranks: Mapping[int, int],
+        now: float,
+    ) -> list[TraitChange]:
+        """Take on edited settings for the same traits, keeping what chat asked for.
+
+        `new_names` has the values that still exist for each trait, and `new_ranks` the triggers.
+        """
+        # A value that only got a new name hasn't changed.
+        before = {name: new_names[name].get(value, value) for name, value in self.values.items()}
+        self._settings = settings
+        for name, trait in self._traits.items():
+            trait.change(settings.traits[name], new_names[name], new_ranks)
+            trait.tick(now)
         return self._changes_since(before)
 
     def fired(self, event: StandardEvent) -> tuple[Fired, ...]:
