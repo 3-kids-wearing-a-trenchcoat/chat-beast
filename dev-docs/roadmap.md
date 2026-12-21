@@ -96,6 +96,10 @@ that the effect of each editing feature is visible as it's added:
 
 Until a step is built, its part of the config is edited by hand.
 
+The live beast stays visible beside the tabs that hold everything else
+([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). Decided when step 2 starts, since step 1 edits
+nothing: how edits reach the running beast, how moods and images are edited, and how the trigger list is edited.
+
 ## Starter set
 
 The first features, built as vertical slices. Each one brings its streamer guide in [`docs/`](../docs/index.md).
