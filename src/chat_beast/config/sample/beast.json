@@ -19,6 +19,7 @@
       ]
     }
   ],
+  "placement": { "height_percent": 35, "x_percent": 100, "y_percent": 100 },
   "triggers": [
     {
       "type": "raid",

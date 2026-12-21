@@ -6,11 +6,22 @@ body {
   background: transparent;
 }
 
-/* Each layer's image fills the page, stacked on the ones before it. */
-#beast img {
+/* The page covers the whole stream, and the beast stands somewhere on it. beast.js sets --height,
+   --x and --y, all in percent. Shifting it back by its own share of x and y keeps it inside. */
+#beast {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  translate: calc(var(--x) * -1%) calc(var(--y) * -1%);
+  display: grid;
+  justify-items: center;
+  width: max-content;
+}
+
+/* Each layer's image is stacked on the ones before it. */
+#beast img {
+  grid-area: 1 / 1;
+  height: calc(var(--height) * 1vh);
+  max-width: 100vw;
   object-fit: contain;
 }

@@ -41,13 +41,13 @@ def test_a_valid_event_is_accepted(client: TestClient) -> None:
 
 def test_an_invalid_event_gets_a_reason_and_changes_nothing(client: TestClient) -> None:
     with client.websocket_connect(STATE) as socket:
-        assert socket.receive_json() == {"images": ["/images/neutral.svg"]}
+        assert socket.receive_json()["images"] == ["/images/neutral.svg"]
         response = client.get("/event", params={**REDEEM, "amount": "lots", "unit": "points"})
         assert response.status_code == 400
         assert response.json()["status"] == "rejected"
         assert "amount" in response.json()["reason"]
         client.get("/event", params={"kind": "redeem", "reward": "Put it to sleep"})
-        assert socket.receive_json() == {"images": ["/images/sleepy.svg"]}
+        assert socket.receive_json()["images"] == ["/images/sleepy.svg"]
 
 
 def test_rejected_events_are_remembered(client: TestClient, runner: Runner) -> None:
@@ -59,11 +59,17 @@ def test_rejected_events_are_remembered(client: TestClient, runner: Runner) -> N
 
 def test_the_overlay_gets_the_current_picture_and_every_change(client: TestClient) -> None:
     with client.websocket_connect(STATE) as socket:
-        assert socket.receive_json() == {"images": ["/images/neutral.svg"]}
+        assert socket.receive_json()["images"] == ["/images/neutral.svg"]
         client.get("/event", params=REDEEM)
-        assert socket.receive_json() == {"images": ["/images/angry.svg"]}
+        assert socket.receive_json()["images"] == ["/images/angry.svg"]
     with client.websocket_connect(STATE) as socket:
-        assert socket.receive_json() == {"images": ["/images/angry.svg"]}
+        assert socket.receive_json()["images"] == ["/images/angry.svg"]
+
+
+def test_the_overlay_is_told_where_the_beast_stands(client: TestClient) -> None:
+    with client.websocket_connect(STATE) as socket:
+        placement = {"height_percent": 35, "x_percent": 100, "y_percent": 100}
+        assert socket.receive_json()["placement"] == placement
 
 
 def test_only_the_images_of_the_beast_are_served(client: TestClient) -> None:

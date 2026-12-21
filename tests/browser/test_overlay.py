@@ -3,6 +3,7 @@
 import base64
 import json
 import re
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -51,8 +52,41 @@ def opacity(page: Page, x: int, y: int) -> int:
 
 def test_the_stream_shows_through_around_the_beast(page: Page) -> None:
     expect_image(page, "neutral.svg")
-    assert opacity(page, 200, 215) == 255  # The middle of its face.
+    assert opacity(page, 330, 335) == 255  # The middle of its face.
+    assert opacity(page, 262, 262) == 0  # Beside its ear.
     assert opacity(page, 5, 5) == 0
+
+
+@pytest.fixture
+def widescreen_page(chromium_page: Page) -> Iterator[Page]:
+    before = chromium_page.viewport_size
+    assert before
+    chromium_page.set_viewport_size({"width": 1600, "height": 900})
+    yield chromium_page
+    chromium_page.set_viewport_size(before)
+
+
+@pytest.mark.parametrize(
+    ("placement", "box"),
+    [
+        ((50, 100, 100), {"x": 1150, "y": 450, "width": 450, "height": 450}),
+        ((50, 0, 0), {"x": 0, "y": 0, "width": 450, "height": 450}),
+        ((20, 50, 100), {"x": 710, "y": 720, "width": 180, "height": 180}),
+        ((100, 50, 100), {"x": 350, "y": 0, "width": 900, "height": 900}),
+    ],
+)
+def test_the_beast_stands_where_its_placement_says(
+    widescreen_page: Page, folder: Path, placement: tuple[int, int, int], box: dict[str, int]
+) -> None:
+    file = folder / "beast.json"
+    data: Any = json.loads(file.read_text(encoding="utf-8"))
+    names = ("height_percent", "x_percent", "y_percent")
+    data["placement"] = dict(zip(names, placement, strict=True))
+    file.write_text(json.dumps(data), encoding="utf-8")
+    with run_program(folder) as program:
+        widescreen_page.goto(f"{program.address}/beast")
+        expect_image(widescreen_page, "neutral.svg")
+        assert widescreen_page.locator("#beast img").bounding_box() == pytest.approx(box, abs=1)
 
 
 def test_the_overlay_reconnects_after_a_restart(chromium_page: Page, folder: Path) -> None:

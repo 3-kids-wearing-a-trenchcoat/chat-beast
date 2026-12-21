@@ -56,7 +56,13 @@ def add_admin(app: FastAPI, settings: BeastSettings, beast: LiveBeast) -> None:
 
 
 def _live_beast(beast: LiveBeast) -> None:
-    ui.element("iframe").props('src="/beast" title="Live preview"')
+    preview = ui.element("iframe").props('src="/beast?closeup" title="Live preview"')
+
+    def show_whole_screen(whole: bool) -> None:
+        preview.props(f'src="{"/beast" if whole else "/beast?closeup"}"')
+        preview.classes(add="screen") if whole else preview.classes(remove="screen")
+
+    ui.switch("Show the whole screen", on_change=lambda change: show_whole_screen(change.value))
     values = {trait: ui.label().classes("value") for trait in beast.values}
 
     def update() -> None:

@@ -31,6 +31,10 @@
   color-scheme: normal; /* Otherwise the browser fills it in when the page is dark. */
 }
 
+.admin iframe.screen {
+  aspect-ratio: 16 / 9;
+}
+
 .admin .q-tab-panel {
   display: block; /* So that rows fill the width. */
 }
@@ -110,7 +114,7 @@
   }
 
   .admin aside iframe {
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 4;
   }
 
   .admin aside .q-btn {

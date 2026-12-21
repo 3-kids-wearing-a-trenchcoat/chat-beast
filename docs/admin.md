@@ -8,8 +8,9 @@ doing, and lets you test it without a stream.
 
 ## The live beast
 
-The side panel shows your beast exactly as it appears on stream, with its [current mood](glossary.md) below. The
-checkerboard marks the parts where your stream shows through. In a narrow window, the panel moves to the top.
+The side panel shows a close-up of your beast as it is on stream, with its [current mood](glossary.md) below. Switch on
+**Show the whole screen** to see where on your stream it stands. The checkerboard marks the parts where your stream shows
+through. In a narrow window, the panel moves to the top.
 
 **Back to default** clears all requests and overrides at once, so the beast returns to its default mood. Use it after
 testing, or during a stream when the beast is in a mood you don't want. Chat can change the mood again right away.

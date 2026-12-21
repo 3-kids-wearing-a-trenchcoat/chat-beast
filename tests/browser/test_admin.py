@@ -33,6 +33,22 @@ def test_simulated_events_act_on_the_real_beast(admin: Page, program: Program) -
     expect(event).to_contain_text("Trigger 3: angry for 2 min (high priority)")
 
 
+def test_the_preview_is_a_close_up_or_the_whole_screen(admin: Page) -> None:
+    preview = admin.locator("iframe")
+    beast = admin.frame_locator("iframe").locator("#beast img")
+
+    def share_of_the_preview() -> float:
+        expect_preview(admin, "neutral.svg")
+        whole, part = preview.bounding_box(), beast.bounding_box()
+        assert whole and part
+        return part["height"] / whole["height"]
+
+    assert share_of_the_preview() == pytest.approx(1, abs=0.03)
+    admin.get_by_role("switch", name="Show the whole screen").click()
+    expect(preview).to_have_attribute("src", "/beast")
+    assert share_of_the_preview() == pytest.approx(0.35, abs=0.03)
+
+
 def test_back_to_default_clears_what_chat_asked_for(admin: Page, program: Program) -> None:
     program.dummy_bot("event", "kind=redeem", "user=Ann", "reward=Make it angry")
     expect(admin.get_by_text("Mood: angry")).to_be_visible()
@@ -56,7 +72,7 @@ def test_chat_that_fires_nothing_is_shown_on_request(admin: Page, program: Progr
     program.dummy_bot("event", "kind=follow", "user=Bob")
     program.dummy_bot("event", "kind=chat", "user=Cat", "text=hi there")
     expect(newest).to_contain_text("Follow by Bob")
-    admin.get_by_role("switch").click()
+    admin.get_by_role("switch", name="Show chat messages").click()
     expect(newest).to_contain_text("Chat: hi there by Cat")
 
 

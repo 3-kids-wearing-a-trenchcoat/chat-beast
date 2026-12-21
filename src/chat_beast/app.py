@@ -37,7 +37,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
     port = sockets[0].getsockname()[1]
     logger.info("Using the beast in %s", folder)
-    logger.info("Add this to OBS as a Browser Source: http://localhost:%d/beast", port)
+    logger.info(
+        "Add this to OBS as a Browser Source, as large as your stream (such as 1920 x 1080): "
+        "http://localhost:%d/beast",
+        port,
+    )
     logger.info("Open this in your browser to manage it: http://localhost:%d/admin", port)
     runner = Runner(Beast(settings), outputs=[DummyAdapter().send])
     app = create_app(settings, folder / IMAGES_FOLDER, runner)

@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 def create_app(settings: BeastSettings, images_folder: Path, runner: Runner) -> FastAPI:
     """The web app for one beast. The runner runs for as long as the app does."""
     image_names = {rule.show for layer in settings.layers for rule in layer.images}
+    placement = settings.placement.model_dump()
     known_extras: set[str] = set()
 
     @asynccontextmanager
@@ -78,8 +79,9 @@ def create_app(settings: BeastSettings, images_folder: Path, runner: Runner) -> 
 
         async def send_pictures() -> None:
             async for images in runner.picture.follow():
+                urls = [f"/images/{quote(image)}" for image in images]
                 try:
-                    await socket.send_json({"images": [f"/images/{quote(i)}" for i in images]})
+                    await socket.send_json({"images": urls, "placement": placement})
                 except WebSocketDisconnect:
                     return
 

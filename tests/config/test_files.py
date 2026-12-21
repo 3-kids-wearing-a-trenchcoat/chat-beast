@@ -6,6 +6,7 @@ import pytest
 
 from chat_beast.config import ConfigError, copy_sample, files, load_beast, save_beast
 from chat_beast.config.migrations import upgrade
+from chat_beast.core.placement import Placement
 
 
 @pytest.fixture
@@ -34,6 +35,22 @@ def test_saving_and_loading_gives_the_same_beast(folder: Path) -> None:
     assert load_beast(folder) == settings
     assert read(folder)["version"] == 1
     assert sorted(file.name for file in folder.iterdir()) == ["beast.json", "images"]
+
+
+def test_a_beast_without_a_placement_gets_the_default(folder: Path) -> None:
+    data = read(folder)
+    del data["placement"]
+    (folder / "beast.json").write_text(json.dumps(data), encoding="utf-8")
+    assert load_beast(folder).placement == Placement(
+        height_percent=35, x_percent=100, y_percent=100
+    )
+
+
+@pytest.mark.parametrize("field", [{"height_percent": 0}, {"x_percent": 101}, {"y_percent": -1}])
+def test_a_placement_outside_the_screen_is_a_mistake(folder: Path, field: dict[str, int]) -> None:
+    change(folder, placement=field)
+    with pytest.raises(ConfigError, match=f"placement.{next(iter(field))}"):
+        load_beast(folder)
 
 
 def test_an_override_can_be_saved(folder: Path) -> None:

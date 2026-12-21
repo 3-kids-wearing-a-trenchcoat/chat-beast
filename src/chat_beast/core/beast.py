@@ -8,6 +8,7 @@ from pydantic import Field, model_validator
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.layers import Layer
 from chat_beast.core.overrides import Override
+from chat_beast.core.placement import Placement
 from chat_beast.core.requests import Priority, Request
 from chat_beast.core.settings import Settings
 from chat_beast.core.traits import Trait, TraitSettings
@@ -20,6 +21,7 @@ class BeastSettings(Settings):
     traits: dict[str, TraitSettings] = Field(min_length=1)
     layers: tuple[Layer, ...] = Field(min_length=1)
     triggers: tuple[TriggerSettings, ...] = ()
+    placement: Placement = Placement()
 
     @model_validator(mode="after")
     def _check_references(self) -> Self:
