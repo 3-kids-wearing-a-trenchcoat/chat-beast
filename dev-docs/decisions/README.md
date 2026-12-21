@@ -48,3 +48,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0019](0019-one-trigger-type-per-kind-of-event.md) | One trigger type for each kind of event | Accepted |
 | [0020](0020-admin-gui-in-tabs-beside-the-live-beast.md) | The admin GUI has tabs beside an always visible beast | Accepted |
 | [0021](0021-simulated-events-act-on-the-real-beast.md) | Simulated events act on the real beast | Accepted |
+| [0022](0022-the-overlay-covers-the-whole-stream.md) | The overlay covers the whole stream, with the beast placed on it | Accepted |

@@ -118,6 +118,10 @@ a layer without a match shows nothing. A streamer can use a single layer with an
 separate layers for the body, face and accessories. Images can have **attachment points**, so that a face or a hat
 follows the body when the pose changes.
 
+The overlay is a transparent page that covers the whole stream, with the beast drawn on it at a size and position from
+its config ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)). This leaves room for the beast to move
+later.
+
 ### Config
 
 Each beast has one folder in the user's app data folder, with its traits, layers and triggers in `beast.json` and its

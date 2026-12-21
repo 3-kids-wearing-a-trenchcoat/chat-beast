@@ -81,7 +81,8 @@ build.
 **Checked later:** the overlay in OBS itself. OBS's Browser Source is Chromium, which the automated tests already use,
 so this waits for the Windows test environment, which needs OBS anyway. It must happen before a streamer uses the
 beast, and earlier if the overlay gets animations. To check: transparency, hiding and refreshing the source, newer
-CSS in OBS's Chromium version, and performance with large animated images.
+CSS in OBS's Chromium version, performance with large animated images, and the cost of a page that covers the whole
+stream ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)).
 
 ## Admin GUI
 
@@ -91,7 +92,7 @@ that the effect of each editing feature is visible as it's added:
 1. **Watch and test (built):** the live preview, the current mood, simulate buttons made from the beast's own triggers,
    and the recently received events with the trigger each one fired. Simulated events act on the real beast, and a "Back
    to default" button clears their effect ([ADR 0021](decisions/0021-simulated-events-act-on-the-real-beast.md)).
-2. **Moods and images.**
+2. **Moods and images**, and the beast's size and position.
 3. **The ranked trigger list.**
 4. **The decision mode and its settings.**
 
@@ -137,6 +138,8 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Several layers and attachment points ([ADR 0015](decisions/0015-images-chosen-by-layers-with-rules.md)) | The format supports them from the start; built once moods are solid. |
 | Further traits: poses and toggleable accessories | Most useful with several layers. |
 | Requests that last until changed, e.g. "sit" | Needed for poses, not for moods. Must not block lower priority levels forever. |
+| Waypoints: spots on the screen the streamer defines, which triggers or votes send the beast to | Needs the overlay to cover the stream first ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)). |
+| Wandering: the beast strolls around by itself, between waypoints or within an area | After waypoints. |
 | Integrations beyond Mix It Up (Streamer.bot first) | After the Mix It Up path works end to end. |
 | A built-in platform connection, for streamers without a bot | Only if streamers ask for it. |
 
