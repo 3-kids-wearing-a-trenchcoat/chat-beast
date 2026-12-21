@@ -99,8 +99,9 @@ that the effect of each editing feature is visible as it's added:
 Until a step is built, its part of the config is edited by hand.
 
 The live beast stays visible beside the tabs that hold everything else
-([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). Decided when step 2 starts, since step 1 edits
-nothing: how edits reach the running beast, how moods and images are edited, and how the trigger list is edited.
+([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). Each item is saved on
+its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its-own.md)). Still to decide: how moods and
+images are edited, for step 2, and how the trigger list is edited, for step 3.
 
 ## Starter set
 

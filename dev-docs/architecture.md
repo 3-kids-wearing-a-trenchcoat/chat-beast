@@ -108,7 +108,8 @@ The overlay pages are "dumb": they render whatever state they're sent. The admin
 process ([ADR 0004](decisions/0004-python-stack.md)). It always shows the live beast in a side panel, with everything
 else in tabs next to it ([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). The events it simulates
 act on the real beast, and a "Back to default" button clears all live requests and overrides
-([ADR 0021](decisions/0021-simulated-events-act-on-the-real-beast.md)).
+([ADR 0021](decisions/0021-simulated-events-act-on-the-real-beast.md)). Edits are saved one item at a time and change the
+running beast at once, without resetting it ([ADR 0023](decisions/0023-each-item-is-saved-on-its-own.md)).
 
 ### Layers and images
 
