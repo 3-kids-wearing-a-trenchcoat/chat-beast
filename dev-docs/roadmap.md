@@ -83,6 +83,19 @@ so this waits for the Windows test environment, which needs OBS anyway. It must 
 beast, and earlier if the overlay gets animations. To check: transparency, hiding and refreshing the source, newer
 CSS in OBS's Chromium version, and performance with large animated images.
 
+## Admin GUI
+
+The next slice, being designed. It's built in four steps, each usable on its own. Watching and testing comes first, so
+that the effect of each editing feature is visible as it's added:
+
+1. **Watch and test:** the live preview, the current mood, simulate buttons made from the beast's own triggers, and the
+   recently received events with the trigger each one fired.
+2. **Moods and images.**
+3. **The ranked trigger list.**
+4. **The decision mode and its settings.**
+
+Until a step is built, its part of the config is edited by hand.
+
 ## Starter set
 
 The first features, built as vertical slices. Each one brings its streamer guide in [`docs/`](../docs/index.md).
