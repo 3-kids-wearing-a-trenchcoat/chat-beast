@@ -37,7 +37,8 @@ chat-beast                                  # the beast in your app data folder;
 chat-beast --beast path/to/folder           # another beast
 ```
 
-The overlay is at <http://localhost:8420/beast>. The dummy bot sends it fake events, one at a time or as scenarios:
+The overlay is at <http://localhost:8420/beast>, and the admin GUI at <http://localhost:8420/admin>. The dummy bot sends
+it fake events, one at a time or as scenarios:
 
 ```bash
 python tools/dummy_bot.py event kind=redeem user=Ann "reward=Make it angry"

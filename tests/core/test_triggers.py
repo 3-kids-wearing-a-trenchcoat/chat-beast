@@ -112,3 +112,30 @@ def test_a_custom_event_matches_by_name() -> None:
 def test_a_donations_minimum_and_currency_need_each_other(conditions: dict[str, object]) -> None:
     with pytest.raises(ValidationError, match="minimum_amount and currency need each other"):
         fires(StandardEvent(kind="donation"), "donation", **conditions)
+
+
+@pytest.mark.parametrize(
+    "conditions",
+    [
+        {"type": "redeem", "reward": "Make it angry"},
+        {"type": "cheer"},
+        {"type": "cheer", "minimum_bits": 500},
+        {"type": "raid"},
+        {"type": "raid", "minimum_viewers": 50},
+        {"type": "donation"},
+        {"type": "donation", "minimum_amount": 7.5, "currency": "EUR"},
+        {"type": "sub"},
+        {"type": "follow"},
+        {"type": "custom", "name": "boss fight"},
+    ],
+)
+def test_an_example_fires_its_trigger(conditions: dict[str, object]) -> None:
+    settings = {"trait": "mood", "value": "happy", "lasts_seconds": 5, **conditions}
+    trigger = TypeAdapter[TriggerSettings](TriggerSettings).validate_python(settings)
+    [example] = trigger.examples()
+    assert trigger.match(example) == Request("happy", Priority.HIGH, 5)
+
+
+def test_there_is_an_example_for_each_emote() -> None:
+    actions = [EMOTES.match(example) for example in EMOTES.examples()]
+    assert actions == [Request("happy", Priority.LOW, 30), Request("angry", Priority.LOW, 30)]

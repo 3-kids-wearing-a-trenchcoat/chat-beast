@@ -6,7 +6,9 @@ from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from chat_beast.config import IMAGES_FOLDER, copy_sample, load_beast
-from chat_beast.server import create_app
+from chat_beast.core.beast import Beast
+from chat_beast.core.history import RejectedEvent
+from chat_beast.server import Runner, create_app
 
 ADDRESS = "http://localhost:8420"
 STATE = "ws://localhost:8420/beast/state"  # The test client ignores its base URL for WebSockets.
@@ -14,10 +16,20 @@ REDEEM = {"kind": "redeem", "user": "Ann", "reward": "Make it angry"}
 
 
 @pytest.fixture
-def client(tmp_path: Path) -> Iterator[TestClient]:
+def folder(tmp_path: Path) -> Path:
     folder = tmp_path / "beast"
     copy_sample(folder)
-    app = create_app(load_beast(folder), folder / IMAGES_FOLDER)
+    return folder
+
+
+@pytest.fixture
+def runner(folder: Path) -> Runner:
+    return Runner(Beast(load_beast(folder)))
+
+
+@pytest.fixture
+def client(folder: Path, runner: Runner) -> Iterator[TestClient]:
+    app = create_app(load_beast(folder), folder / IMAGES_FOLDER, runner)
     with TestClient(app, base_url=ADDRESS) as client:
         yield client
 
@@ -36,6 +48,13 @@ def test_an_invalid_event_gets_a_reason_and_changes_nothing(client: TestClient) 
         assert "amount" in response.json()["reason"]
         client.get("/event", params={"kind": "redeem", "reward": "Put it to sleep"})
         assert socket.receive_json() == {"images": ["/images/sleepy.svg"]}
+
+
+def test_rejected_events_are_remembered(client: TestClient, runner: Runner) -> None:
+    client.get("/event", params={"user": "Ann"})
+    [rejected] = runner.history.newest(idle_chat=False)
+    assert isinstance(rejected, RejectedEvent)
+    assert (rejected.received, rejected.reason) == ("user=Ann", "kind is missing")
 
 
 def test_the_overlay_gets_the_current_picture_and_every_change(client: TestClient) -> None:

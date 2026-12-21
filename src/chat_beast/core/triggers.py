@@ -7,7 +7,7 @@ from typing import Annotated, ClassVar, Literal, Self
 
 from pydantic import Field, model_validator
 
-from chat_beast.core.events import StandardEvent
+from chat_beast.core.events import Amount, StandardEvent
 from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Priority, PrioritySetting, Request
 from chat_beast.core.settings import Settings
@@ -36,6 +36,13 @@ class _Trigger(Settings):
         """Every value the trigger can ask for."""
         raise NotImplementedError
 
+    def examples(self) -> list[StandardEvent]:
+        """Events that fire the trigger, one for each thing it reacts to, for testing the beast.
+
+        They have no user, so in the vote mode each one is a vote of its own.
+        """
+        raise NotImplementedError
+
     def match(self, event: StandardEvent) -> Request | Override | None:
         """What the trigger does when this event arrives, or None if it doesn't fire."""
         value = self._wanted_value(event)
@@ -62,6 +69,9 @@ class EmotesTrigger(_Trigger):
     def possible_values(self) -> set[str]:
         return set(self.emotes.values())
 
+    def examples(self) -> list[StandardEvent]:
+        return [StandardEvent(kind="chat", text=emote, emotes=(emote,)) for emote in self.emotes]
+
     def _wanted_value(self, event: StandardEvent) -> str | None:
         if event.kind != "chat":
             return None
@@ -80,6 +90,12 @@ class _SingleValueTrigger(_Trigger):
     def possible_values(self) -> set[str]:
         return {self.value}
 
+    def examples(self) -> list[StandardEvent]:
+        return [self._example()]
+
+    def _example(self) -> StandardEvent:
+        raise NotImplementedError
+
     def _wanted_value(self, event: StandardEvent) -> str | None:
         return self.value if self._matches(event) else None
 
@@ -93,6 +109,9 @@ class RedeemTrigger(_SingleValueTrigger):
     type: Literal["redeem"]
     reward: str = Field(min_length=1)
 
+    def _example(self) -> StandardEvent:
+        return StandardEvent(kind="redeem", reward=self.reward)
+
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "redeem" and _same_name(event.reward, self.reward)
 
@@ -101,6 +120,10 @@ class CheerTrigger(_SingleValueTrigger):
     type: Literal["cheer"]
     minimum_bits: Minimum = None
 
+    def _example(self) -> StandardEvent:
+        amount = Amount(value=self.minimum_bits or 100, unit="bits")
+        return StandardEvent(kind="cheer", amount=amount)
+
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "cheer" and _reaches(event, self.minimum_bits, "bits")
 
@@ -108,6 +131,10 @@ class CheerTrigger(_SingleValueTrigger):
 class RaidTrigger(_SingleValueTrigger):
     type: Literal["raid"]
     minimum_viewers: Minimum = None
+
+    def _example(self) -> StandardEvent:
+        amount = Amount(value=self.minimum_viewers or 10, unit="viewers")
+        return StandardEvent(kind="raid", amount=amount)
 
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "raid" and _reaches(event, self.minimum_viewers, "viewers")
@@ -127,6 +154,10 @@ class DonationTrigger(_SingleValueTrigger):
             raise ValueError("minimum_amount and currency need each other")
         return self
 
+    def _example(self) -> StandardEvent:
+        amount = Amount(value=self.minimum_amount or 5, unit=self.currency or "USD")
+        return StandardEvent(kind="donation", amount=amount)
+
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "donation" and _reaches(event, self.minimum_amount, self.currency)
 
@@ -134,12 +165,18 @@ class DonationTrigger(_SingleValueTrigger):
 class SubTrigger(_SingleValueTrigger):
     type: Literal["sub"]
 
+    def _example(self) -> StandardEvent:
+        return StandardEvent(kind="sub")
+
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "sub"
 
 
 class FollowTrigger(_SingleValueTrigger):
     type: Literal["follow"]
+
+    def _example(self) -> StandardEvent:
+        return StandardEvent(kind="follow")
 
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "follow"
@@ -150,6 +187,9 @@ class CustomTrigger(_SingleValueTrigger):
 
     type: Literal["custom"]
     name: str = Field(min_length=1)
+
+    def _example(self) -> StandardEvent:
+        return StandardEvent(kind="custom", name=self.name)
 
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "custom" and _same_name(event.name, self.name)

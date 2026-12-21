@@ -10,6 +10,7 @@ dependencies:
 
   # Used by the program itself (also listed in pyproject.toml)
   - fastapi=0.168.3
+  - nicegui=4.2.0          # the admin GUI
   - platformdirs=4.16.0    # where the user's app data folder is
   - pydantic=2.14.4
   - uvicorn=0.58.0

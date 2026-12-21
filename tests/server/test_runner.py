@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 
 from chat_beast.core.beast import Beast, BeastSettings, TraitChange
 from chat_beast.core.events import StandardEvent
+from chat_beast.core.history import AcceptedEvent
 from chat_beast.server import runner as runner_module
 from chat_beast.server.runner import Output, Runner
 
@@ -100,6 +101,38 @@ def test_slow_and_failing_outputs_hold_nothing_up() -> None:
             runner.submit(EVENT)
             assert await changes.get() == HAPPY
             assert await changes.get() == NEUTRAL
+
+    run(runner, test)
+
+
+def test_back_to_default_is_announced_and_shown() -> None:
+    changes: asyncio.Queue[TraitChange] = asyncio.Queue()
+    runner = Runner(make_beast(lasts_seconds=600), [collect(changes)])
+
+    async def test() -> None:
+        runner.submit(EVENT)
+        assert await changes.get() == HAPPY
+        assert runner.values == {"mood": "happy"}
+        runner.back_to_default()
+        assert runner.values == {"mood": "neutral"}
+        assert await changes.get() == NEUTRAL
+        assert await anext(runner.picture.follow()) == ["neutral.png"]
+
+    run(runner, test)
+
+
+def test_events_are_remembered_with_what_they_did() -> None:
+    changes: asyncio.Queue[TraitChange] = asyncio.Queue()
+    runner = Runner(make_beast(), [collect(changes)])
+
+    async def test() -> None:
+        runner.submit(StandardEvent(kind="follow"))
+        runner.submit(EVENT, simulated=True)
+        await changes.get()
+        emote, follow = runner.history.newest(idle_chat=False)
+        assert isinstance(emote, AcceptedEvent) and isinstance(follow, AcceptedEvent)
+        assert (emote.event, emote.simulated, len(emote.fired)) == (EVENT, True, 1)
+        assert (follow.event.kind, follow.simulated, follow.fired) == ("follow", False, ())
 
     run(runner, test)
 

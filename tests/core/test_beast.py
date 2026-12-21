@@ -4,8 +4,10 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from chat_beast.core.beast import Beast, BeastSettings, TraitChange
+from chat_beast.core.beast import Beast, BeastSettings, Fired, TraitChange
 from chat_beast.core.events import StandardEvent, User
+from chat_beast.core.overrides import Override
+from chat_beast.core.requests import Priority, Request
 
 SETTINGS: dict[str, Any] = {
     "traits": {
@@ -187,3 +189,24 @@ def test_mistakes_in_the_settings_are_explained(
     with pytest.raises(ValidationError) as error:
         BeastSettings.model_validate(settings)
     assert message in str(error.value)
+
+
+@pytest.mark.parametrize("mode", ["instant", "vote"])
+def test_a_reset_drops_requests_and_overrides_at_once(mode: str) -> None:
+    beast = beast_with(redeem("happy", reward="A"), override("angry", 60, reward="B"), mode=mode)
+    beast.handle(reward("A"), 0)
+    beast.handle(reward("B"), 1)
+    assert beast.reset() == [TraitChange("mood", "angry", "neutral")]
+    assert beast.tick(2) == []
+    assert beast.reset() == []
+    assert beast.handle(reward("A"), 3) == [TraitChange("mood", "neutral", "happy")]
+
+
+def test_it_tells_which_triggers_an_event_fires() -> None:
+    beast = beast_with(redeem("happy", priority="low"), redeem("angry"), override("happy", 5))
+    assert beast.fired(REDEEM) == (
+        Fired(1, "mood", Request("angry", Priority.HIGH, 30, ("", "id", "2"))),
+        Fired(2, "mood", Override("happy", 5)),
+    )
+    assert beast.fired(POG) == ()
+    assert beast.values == {"mood": "neutral"}

@@ -1,0 +1,123 @@
+.nicegui-content {
+  padding: 0;
+}
+
+.admin {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.admin aside {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The checkerboard shows which parts of the overlay are transparent. */
+.admin iframe {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid #8886;
+  border-radius: 8px;
+  background: repeating-conic-gradient(#8883 0 25%, #8881 0 50%) 0 0 / 24px 24px;
+  color-scheme: normal; /* Otherwise the browser fills it in when the page is dark. */
+}
+
+.admin .q-tab-panel {
+  display: block; /* So that rows fill the width. */
+}
+
+.admin .value {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.admin .heading {
+  margin: 24px 0 8px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.admin .heading:first-child {
+  margin-top: 0;
+}
+
+.admin .hint {
+  opacity: 0.7;
+}
+
+.admin .warning {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-left: 4px solid #e69500;
+  background: #e6950022;
+}
+
+.admin .trigger,
+.admin .event {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #8884;
+}
+
+.admin .event {
+  grid-template-columns: 5em minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.admin .example {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.admin .rejected {
+  color: #d32f2f;
+}
+
+.body--dark .admin .rejected {
+  color: #ff8a80;
+}
+
+/* Beside OBS there's little width, so the beast moves to the top and shrinks. */
+@media (max-width: 800px) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .admin aside {
+    top: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: center;
+    padding: 8px 0;
+    background: #fff;
+  }
+
+  .admin aside iframe {
+    grid-row: 1 / span 3;
+  }
+
+  .admin aside .q-btn {
+    justify-self: start;
+  }
+
+  .body--dark .admin aside {
+    background: var(--q-dark-page);
+  }
+}

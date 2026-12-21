@@ -26,6 +26,7 @@ theme:
 
 nav:
   - Home: index.md
+  - Watching and testing: admin.md
   - Glossary: glossary.md
 
 markdown_extensions:

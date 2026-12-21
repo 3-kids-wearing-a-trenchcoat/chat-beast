@@ -11,6 +11,7 @@ requires-python = ">=3.13"
 # Exact versions are pinned in environment.yml.
 dependencies = [
     "fastapi",
+    "nicegui",
     "platformdirs",
     "pydantic>=2",
     "uvicorn",
@@ -53,7 +54,7 @@ containers = ["chat_beast"]
 layers = [
     "(__main__)",
     "(app)",
-    "config | adapters | server | (gui)",
+    "config | adapters | server | gui",
     "core",
 ]
 exhaustive = true

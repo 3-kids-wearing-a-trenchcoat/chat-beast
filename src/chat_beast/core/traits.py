@@ -43,6 +43,11 @@ class Trait:
     def override(self, override: Override, rank: int, now: float) -> None:
         self._overrides.set(override, rank, now)
 
+    def reset(self) -> None:
+        """Drop all requests and overrides, so the trait returns to its default value."""
+        self._mode = self._settings.mode.create()
+        self._overrides = LiveOverrides()
+
     def tick(self, now: float) -> None:
         self._mode.tick(now)
         self._overrides.drop_expired(now)

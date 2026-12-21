@@ -2,8 +2,9 @@
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -11,10 +12,10 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from chat_beast.core.beast import Beast, BeastSettings
+from chat_beast.core.beast import BeastSettings
 from chat_beast.server.access import LocalOnly
 from chat_beast.server.intake import InvalidEvent, parse_event
-from chat_beast.server.runner import Output, Runner
+from chat_beast.server.runner import Runner
 
 OVERLAY = Path(__file__).parents[1] / "overlay"
 
@@ -28,11 +29,8 @@ IMAGE_HEADERS = {
 logger = logging.getLogger(__name__)
 
 
-def create_app(
-    settings: BeastSettings, images_folder: Path, outputs: Sequence[Output] = ()
-) -> FastAPI:
-    """The web app for one beast. The beast runs for as long as the app does."""
-    runner = Runner(Beast(settings), outputs)
+def create_app(settings: BeastSettings, images_folder: Path, runner: Runner) -> FastAPI:
+    """The web app for one beast. The runner runs for as long as the app does."""
     image_names = {rule.show for layer in settings.layers for rule in layer.images}
     known_extras: set[str] = set()
 
@@ -52,6 +50,8 @@ def create_app(
             event = parse_event(request.query_params)
         except InvalidEvent as error:
             logger.warning("Rejected an event: %s", error)
+            received = " ".join(f"{name}={value}" for name, value in request.query_params.items())
+            runner.history.reject(received[:200], str(error), datetime.now())
             return _reply(400, "rejected", str(error))
         for field in event.extras.keys() - known_extras:
             logger.info("Events have an extra field, %r. Is it a typo?", field[:100])

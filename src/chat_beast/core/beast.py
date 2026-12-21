@@ -8,7 +8,7 @@ from pydantic import Field, model_validator
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.layers import Layer
 from chat_beast.core.overrides import Override
-from chat_beast.core.requests import Request
+from chat_beast.core.requests import Priority, Request
 from chat_beast.core.settings import Settings
 from chat_beast.core.traits import Trait, TraitSettings
 from chat_beast.core.triggers import TriggerSettings
@@ -48,6 +48,16 @@ class TraitChange:
     new: str
 
 
+@dataclass(frozen=True)
+class Fired:
+    """A trigger that an event fired, and what it does."""
+
+    rank: int
+    """The trigger's position in the list, starting from 0."""
+    trait: str
+    action: Request | Override
+
+
 class Beast:
     """The beast's state. Every call includes the current time, in seconds, from any clock that
     never goes back."""
@@ -74,34 +84,49 @@ class Beast:
         """Time passed."""
         return self._update(None, now)
 
+    def reset(self) -> list[TraitChange]:
+        """Drop all requests and overrides, so every trait returns to its default value."""
+        before = self.values
+        for trait in self._traits.values():
+            trait.reset()
+        return self._changes_since(before)
+
+    def fired(self, event: StandardEvent) -> tuple[Fired, ...]:
+        """The triggers that this event fires, highest rank first.
+
+        Each trait gets at most one override and one request (ADR 0017). The trigger listed first
+        wins, except that a request on a higher level beats it.
+        """
+        overrides: dict[str, Fired] = {}
+        requests: dict[str, tuple[Priority, Fired]] = {}
+        for rank, trigger in enumerate(self._settings.triggers):
+            action = trigger.match(event)
+            if action is None:
+                continue
+            fired = Fired(rank, trigger.trait, action)
+            if isinstance(action, Override):
+                overrides.setdefault(trigger.trait, fired)
+            elif trigger.trait not in requests or action.priority > requests[trigger.trait][0]:
+                requests[trigger.trait] = (action.priority, fired)
+        winners = [*overrides.values(), *(fired for _, fired in requests.values())]
+        return tuple(sorted(winners, key=lambda fired: fired.rank))
+
     def _update(self, event: StandardEvent | None, now: float) -> list[TraitChange]:
         before = self.values
         for trait in self._traits.values():
             trait.tick(now)
         if event:
-            self._fire_triggers(event, now)
+            for fired in self.fired(event):
+                trait = self._traits[fired.trait]
+                if isinstance(fired.action, Override):
+                    trait.override(fired.action, fired.rank, now)
+                else:
+                    trait.request(fired.action, now)
+        return self._changes_since(before)
+
+    def _changes_since(self, before: dict[str, str]) -> list[TraitChange]:
         return [
             TraitChange(name, before[name], new)
             for name, new in self.values.items()
             if new != before[name]
         ]
-
-    def _fire_triggers(self, event: StandardEvent, now: float) -> None:
-        """Give each trait at most one override and one request (ADR 0017).
-
-        The trigger listed first wins, except that a request on a higher level beats it.
-        """
-        overrides: dict[str, tuple[Override, int]] = {}
-        requests: dict[str, Request] = {}
-        for rank, trigger in enumerate(self._settings.triggers):
-            action = trigger.match(event)
-            if isinstance(action, Override):
-                overrides.setdefault(trigger.trait, (action, rank))
-            elif action is not None:
-                best = requests.get(trigger.trait)
-                if best is None or action.priority > best.priority:
-                    requests[trigger.trait] = action
-        for trait, (override, rank) in overrides.items():
-            self._traits[trait].override(override, rank, now)
-        for trait, request in requests.items():
-            self._traits[trait].request(request, now)

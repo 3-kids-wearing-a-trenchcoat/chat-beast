@@ -2,7 +2,8 @@
 
 > [!IMPORTANT]
 > **Partially implemented.** Events change the beast's mood with triggers and the instant or vote mode, and the overlay
-> shows it. Beast events are only logged, not sent to a bot, and there's no admin GUI. See the [status table](README.md#implementation-status).
+> shows it. Beast events are only logged, not sent to a bot, and the admin GUI can't edit the beast yet. See the
+> [status table](README.md#implementation-status).
 
 Chat Beast is an on-stream mascot whose state is controlled collectively by a streamer's chat. It runs
 **alongside** the streamer's existing automation bot (Mix It Up, Streamer.bot, …) and implements only what those
@@ -142,7 +143,7 @@ One package, `src/chat_beast/`, divided into parts with strict rules about what 
 
 | Part | Contains | May import from Chat Beast |
 |---|---|---|
-| `core` | Events, triggers, traits, decision modes | Nothing |
+| `core` | Events, triggers, traits, decision modes, the history of received events | Nothing |
 | `config` | Loading, validating and migrating the config file | `core` |
 | `adapters` | Bot-specific code, one module per bot | `core` |
 | `server` | Event intake, overlay WebSocket | `core` |
