@@ -89,7 +89,8 @@ The next slice, being designed. It's built in four steps, each usable on its own
 that the effect of each editing feature is visible as it's added:
 
 1. **Watch and test:** the live preview, the current mood, simulate buttons made from the beast's own triggers, and the
-   recently received events with the trigger each one fired.
+   recently received events with the trigger each one fired. Simulated events act on the real beast, and a "Back to
+   default" button clears their effect ([ADR 0021](decisions/0021-simulated-events-act-on-the-real-beast.md)).
 2. **Moods and images.**
 3. **The ranked trigger list.**
 4. **The decision mode and its settings.**
@@ -117,7 +118,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | **Vote meter overlay** | The vote mode's display: an optional second Browser Source showing the current tallies. |
 | **Beast events to the bot** | A fixed set (at minimum "mood changed"), always emitted ([Standard events](standard-events.md#beast-events)). |
 | **Admin preview** | The live overlay embedded in the admin GUI. |
-| **Simulate panel** | Fire fake events of any kind from the GUI. |
+| **Simulate panel** | Fire fake events of any kind from the GUI, at the real beast. |
 | **Beast packs** | Export and import a beast's config and images as one file. |
 
 ## Later

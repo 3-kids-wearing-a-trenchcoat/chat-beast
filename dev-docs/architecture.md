@@ -105,7 +105,9 @@ override, so requests made meanwhile still count when it ends. Switching a trait
 
 The overlay pages are "dumb": they render whatever state they're sent. The admin GUI is served by the same local
 process ([ADR 0004](decisions/0004-python-stack.md)). It always shows the live beast in a side panel, with everything
-else in tabs next to it ([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)).
+else in tabs next to it ([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). The events it simulates
+act on the real beast, and a "Back to default" button clears all live requests and overrides
+([ADR 0021](decisions/0021-simulated-events-act-on-the-real-beast.md)).
 
 ### Layers and images
 
