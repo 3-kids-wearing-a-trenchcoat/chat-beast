@@ -92,8 +92,8 @@ that the effect of each editing feature is visible as it's added:
 1. **Watch and test (built):** the live preview, the current mood, simulate buttons made from the beast's own triggers,
    and the recently received events with the trigger each one fired. Simulated events act on the real beast, and a "Back
    to default" button clears their effect ([ADR 0021](decisions/0021-simulated-events-act-on-the-real-beast.md)).
-2. **Moods and images** ([ADR 0024](decisions/0024-deleting-a-mood-asks-about-its-uses.md)), and the beast's size and
-   position ([ADR 0025](decisions/0025-the-beast-is-placed-on-a-large-view.md)).
+2. **Moods and images (built)** ([ADR 0024](decisions/0024-deleting-a-mood-asks-about-its-uses.md)), and the beast's
+   size and position ([ADR 0025](decisions/0025-the-beast-is-placed-on-a-large-view.md)).
 3. **The ranked trigger list.**
 4. **The decision mode and its settings.**
 

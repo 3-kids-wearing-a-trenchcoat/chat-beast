@@ -13,7 +13,7 @@ import uvicorn
 from platformdirs import user_data_path
 
 from chat_beast.adapters.dummy import DummyAdapter
-from chat_beast.config import IMAGES_FOLDER, ConfigError, copy_sample, load_beast
+from chat_beast.config import IMAGES_FOLDER, BeastStore, ConfigError, copy_sample, load_beast
 from chat_beast.core.beast import Beast
 from chat_beast.gui import add_admin
 from chat_beast.server import Runner, create_app
@@ -45,7 +45,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     logger.info("Open this in your browser to manage it: http://localhost:%d/admin", port)
     runner = Runner(Beast(settings), outputs=[DummyAdapter().send])
     app = create_app(folder / IMAGES_FOLDER, runner)
-    add_admin(app, settings, runner)
+    add_admin(app, BeastStore(settings, folder, runner.apply), runner)
     server = uvicorn.Server(uvicorn.Config(app, log_level="warning", timeout_graceful_shutdown=3))
     with contextlib.suppress(KeyboardInterrupt):
         server.run(sockets=sockets)

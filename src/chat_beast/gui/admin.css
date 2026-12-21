@@ -22,7 +22,8 @@
 }
 
 /* The checkerboard shows which parts of the overlay are transparent. */
-.admin iframe {
+.admin iframe,
+.picture {
   width: 100%;
   aspect-ratio: 1;
   border: 1px solid #8886;
@@ -31,12 +32,23 @@
   color-scheme: normal; /* Otherwise the browser fills it in when the page is dark. */
 }
 
-.admin iframe.screen {
+.admin iframe.screen,
+.stage iframe {
   aspect-ratio: 16 / 9;
+}
+
+.picture {
+  object-fit: contain;
 }
 
 .admin .q-tab-panel {
   display: block; /* So that rows fill the width. */
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .admin .value {
@@ -44,17 +56,17 @@
   font-weight: 600;
 }
 
-.admin .heading {
+.heading {
   margin: 24px 0 8px;
   font-size: 1.25rem;
   font-weight: 600;
 }
 
-.admin .heading:first-child {
+.heading:first-child {
   margin-top: 0;
 }
 
-.admin .hint {
+.hint {
   opacity: 0.7;
 }
 
@@ -87,12 +99,101 @@
   gap: 4px 12px;
 }
 
-.admin .rejected {
+.rejected {
   color: #d32f2f;
 }
 
-.body--dark .admin .rejected {
+.body--dark .rejected {
   color: #ff8a80;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid #8886;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--q-primary);
+}
+
+.card .name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  width: 360px;
+  align-items: stretch;
+}
+
+.form .picture {
+  width: 200px;
+  align-self: center;
+}
+
+/* The button next to it opens the file picker instead. */
+.upload {
+  display: none;
+}
+
+.stage {
+  position: relative;
+  margin: 12px 0;
+  overflow: hidden;
+  border: 1px solid #8886;
+  border-radius: 8px;
+}
+
+.admin .stage iframe {
+  display: block;
+  border: none;
+  border-radius: 0;
+}
+
+.stage .cover {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.stage .cover.over {
+  cursor: grab;
+}
+
+.stage .cover.dragging {
+  cursor: grabbing;
+}
+
+.placing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.spots {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+}
+
+.size {
+  flex: 1 1 240px;
 }
 
 /* Beside OBS there's little width, so the beast moves to the top and shrinks. */
@@ -115,10 +216,6 @@
 
   .admin aside iframe {
     grid-row: 1 / span 4;
-  }
-
-  .admin aside .q-btn {
-    justify-self: start;
   }
 
   .body--dark .admin aside {
