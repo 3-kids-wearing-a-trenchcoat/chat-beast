@@ -50,3 +50,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0021](0021-simulated-events-act-on-the-real-beast.md) | Simulated events act on the real beast | Accepted |
 | [0022](0022-the-overlay-covers-the-whole-stream.md) | The overlay covers the whole stream, with the beast placed on it | Accepted |
 | [0023](0023-each-item-is-saved-on-its-own.md) | Each item is saved on its own, and applies at once | Accepted |
+| [0024](0024-deleting-a-mood-asks-about-its-uses.md) | Moods are edited as cards, and deleting one asks about its uses | Accepted |
