@@ -22,7 +22,9 @@ class Program:
 
     def __init__(self, process: subprocess.Popen[str]) -> None:
         self._log: queue.Queue[str] = queue.Queue()
-        threading.Thread(target=self._read_log, args=(process,), daemon=True).start()
+        self._process = process
+        self._reader = threading.Thread(target=self._read_log, args=(process,), daemon=True)
+        self._reader.start()
         self.port = self.wait_for_log(r"http://localhost:(\d+)/beast")[1]
         self.address = f"http://localhost:{self.port}"
 
@@ -30,6 +32,10 @@ class Program:
         assert process.stderr
         for line in process.stderr:
             self._log.put(line)
+
+    def wait_for_exit(self) -> None:
+        self._process.wait(timeout=20)
+        self._reader.join(timeout=20)  # It must finish before the log is closed.
 
     def wait_for_log(self, pattern: str) -> re.Match[str]:
         """Wait for the next line of the log that matches."""
@@ -59,7 +65,10 @@ def run_program(folder: Path, port: str = "0") -> Iterator[Program]:
     command = [sys.executable, "-m", "chat_beast", "--beast", str(folder), "--port", port]
     with subprocess.Popen(command, stderr=subprocess.PIPE, text=True) as process:
         try:
-            yield Program(process)
+            program = Program(process)
+            yield program
+            process.terminate()
+            program.wait_for_exit()
         finally:
             process.terminate()
 
