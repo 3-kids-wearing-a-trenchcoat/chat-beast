@@ -36,7 +36,7 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0007](0007-state-decided-by-pluggable-decision-modes.md) | State is decided by pluggable decision modes | Accepted, amended by [0014](0014-priority-levels-and-the-starter-mode-rules.md) |
 | [0008](0008-one-package-with-checked-import-rules.md) | One package with checked import rules | Accepted |
 | [0009](0009-synchronous-core-driven-by-a-fixed-tick.md) | A synchronous core driven by a fixed tick | Accepted |
-| [0010](0010-decision-modes-keep-their-own-state.md) | Decision modes keep their own state behind a small interface | Accepted |
+| [0010](0010-decision-modes-keep-their-own-state.md) | Decision modes keep their own state behind a small interface | Accepted, amended by [0026](0026-decision-modes-follow-edited-values.md) |
 | [0011](0011-events-arrive-as-get-requests.md) | Events arrive as GET requests with everything in the URL | Accepted |
 | [0012](0012-refuse-requests-from-other-websites.md) | Local endpoints refuse requests from other websites | Accepted |
 | [0013](0013-test-every-behavior-mostly-with-fast-tests.md) | Test every behavior, mostly with fast tests | Accepted |
@@ -51,3 +51,5 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0022](0022-the-overlay-covers-the-whole-stream.md) | The overlay covers the whole stream, with the beast placed on it | Accepted |
 | [0023](0023-each-item-is-saved-on-its-own.md) | Each item is saved on its own, and applies at once | Accepted |
 | [0024](0024-deleting-a-mood-asks-about-its-uses.md) | Moods are edited as cards, and deleting one asks about its uses | Accepted |
+| [0025](0025-the-beast-is-placed-on-a-large-view.md) | The beast is placed on a large view of the screen | Accepted |
+| [0026](0026-decision-modes-follow-edited-values.md) | Decision modes follow edited values | Accepted |

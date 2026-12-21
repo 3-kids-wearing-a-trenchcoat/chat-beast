@@ -100,7 +100,8 @@ may offer its own display as an optional overlay, such as the vote mode's vote m
 
 A decision mode is an object that keeps its own state
 ([ADR 0010](decisions/0010-decision-modes-keep-their-own-state.md)). It receives requests and the passage of time, and
-reports its value and the data for its display. The trait around it does the rest: it filters out invalid requests,
+reports its value and the data for its display, and it follows values that are
+renamed or deleted while it runs ([ADR 0026](decisions/0026-decision-modes-follow-edited-values.md)). The trait around it does the rest: it filters out invalid requests,
 falls back to the default value when the mode has none, and applies overrides. The mode keeps running during an
 override, so requests made meanwhile still count when it ends. Switching a trait's mode starts fresh.
 

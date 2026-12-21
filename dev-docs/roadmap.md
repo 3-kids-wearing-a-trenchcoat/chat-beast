@@ -93,7 +93,7 @@ that the effect of each editing feature is visible as it's added:
    and the recently received events with the trigger each one fired. Simulated events act on the real beast, and a "Back
    to default" button clears their effect ([ADR 0021](decisions/0021-simulated-events-act-on-the-real-beast.md)).
 2. **Moods and images** ([ADR 0024](decisions/0024-deleting-a-mood-asks-about-its-uses.md)), and the beast's size and
-   position.
+   position ([ADR 0025](decisions/0025-the-beast-is-placed-on-a-large-view.md)).
 3. **The ranked trigger list.**
 4. **The decision mode and its settings.**
 
@@ -101,8 +101,8 @@ Until a step is built, its part of the config is edited by hand.
 
 The live beast stays visible beside the tabs that hold everything else
 ([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). Each item is saved on
-its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its-own.md)). Still to decide: how the
-beast is placed on the screen, for step 2, and how the trigger list is edited, for step 3.
+its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its-own.md)). Still to decide, for step
+3: how the trigger list is edited.
 
 ## Starter set
 
