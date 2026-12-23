@@ -36,7 +36,7 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0007](0007-state-decided-by-pluggable-decision-modes.md) | State is decided by pluggable decision modes | Accepted, amended by [0014](0014-priority-levels-and-the-starter-mode-rules.md) |
 | [0008](0008-one-package-with-checked-import-rules.md) | One package with checked import rules | Accepted |
 | [0009](0009-synchronous-core-driven-by-a-fixed-tick.md) | A synchronous core driven by a fixed tick | Accepted |
-| [0010](0010-decision-modes-keep-their-own-state.md) | Decision modes keep their own state behind a small interface | Accepted, amended by [0026](0026-decision-modes-follow-edited-values.md) |
+| [0010](0010-decision-modes-keep-their-own-state.md) | Decision modes keep their own state behind a small interface | Accepted, amended by [0026](0026-decision-modes-follow-edited-values.md) and [0028](0028-switching-the-decision-mode-asks-first.md) |
 | [0011](0011-events-arrive-as-get-requests.md) | Events arrive as GET requests with everything in the URL | Accepted |
 | [0012](0012-refuse-requests-from-other-websites.md) | Local endpoints refuse requests from other websites | Accepted |
 | [0013](0013-test-every-behavior-mostly-with-fast-tests.md) | Test every behavior, mostly with fast tests | Accepted |
@@ -54,3 +54,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0025](0025-the-beast-is-placed-on-a-large-view.md) | The beast is placed on a large view of the screen | Accepted |
 | [0026](0026-decision-modes-follow-edited-values.md) | Decision modes follow edited values | Accepted |
 | [0027](0027-triggers-are-edited-in-one-ranked-list.md) | Triggers are edited in one ranked list | Accepted |
+| [0028](0028-switching-the-decision-mode-asks-first.md) | Switching the decision mode asks first | Accepted |

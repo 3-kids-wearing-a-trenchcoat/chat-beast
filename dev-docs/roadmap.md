@@ -95,7 +95,7 @@ that the effect of each editing feature is visible as it's added:
 2. **Moods and images (built)** ([ADR 0024](decisions/0024-deleting-a-mood-asks-about-its-uses.md)), and the beast's
    size and position ([ADR 0025](decisions/0025-the-beast-is-placed-on-a-large-view.md)).
 3. **The ranked trigger list (built)** ([ADR 0027](decisions/0027-triggers-are-edited-in-one-ranked-list.md)).
-4. **The decision mode and its settings.**
+4. **The decision mode and its settings** ([ADR 0028](decisions/0028-switching-the-decision-mode-asks-first.md)).
 
 Until a step is built, its part of the config is edited by hand.
 

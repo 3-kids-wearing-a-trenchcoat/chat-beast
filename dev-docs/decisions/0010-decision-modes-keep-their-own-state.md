@@ -1,7 +1,7 @@
 # 0010. Decision modes keep their own state behind a small interface
 
-**Status:** Accepted (2026-12-19). Amended by [ADR 0026](0026-decision-modes-follow-edited-values.md), which adds an
-operation to the interface.
+**Status:** Accepted (2026-12-19). Amended by [ADR 0026](0026-decision-modes-follow-edited-values.md) and
+[ADR 0028](0028-switching-the-decision-mode-asks-first.md), which each add an operation to the interface.
 
 ## Context
 
