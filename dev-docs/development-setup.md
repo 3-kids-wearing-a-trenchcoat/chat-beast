@@ -53,12 +53,14 @@ python tools/dummy_panel.py
 ```
 
 The sample beast is in `src/chat_beast/config/sample/`. Your own copy isn't updated when it changes. To try the
-latest sample, run a copy of it, since the admin GUI saves changes to the beast's folder:
+latest sample:
 
 ```bash
-cp -r src/chat_beast/config/sample /tmp/test-beast
-chat-beast --beast /tmp/test-beast
+python tools/try_sample.py
 ```
+
+It runs a fresh copy of the sample each time, because the admin GUI saves changes to the beast's folder. Stop it with
+Ctrl+C, which deletes the copy and any changes you made to it.
 
 ## Building the docs
 
