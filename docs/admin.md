@@ -1,7 +1,7 @@
 # The admin page
 
 > [!IMPORTANT]
-> **Partially implemented.** Everything on this page works. Editing triggers and the decision mode will follow.
+> **Partially implemented.** Everything on this page works. Editing the decision mode will follow.
 
 While Chat Beast is running, open <http://localhost:8420/admin> in your browser. The admin page shows what your beast is
 doing, and lets you test it and change it.
@@ -58,6 +58,32 @@ Click a mood to change it, or **Add mood** for a new one. A mood needs a name an
 
 To delete a mood, open it and click **Delete**. If triggers use it, you choose whether to switch them to another mood or
 delete them too. The default mood can't be deleted until you make another one the default.
+
+## What chat can do: the Triggers tab
+
+A [trigger](glossary.md) says what happens to the beast when something happens on your stream. The list shows all of
+them, in three groups:
+
+* **Overrides** always win while they last, such as "surprised" for 5 seconds on a raid.
+* **High priority** requests count before any with low priority.
+* **Low priority** requests count when there are none with high priority.
+
+Click a trigger to change it, or **Add trigger** for a new one. Choose what sets it off, the mood, how long it lasts, and
+whether it's an override or a request. For cheers, raids and donations, you can set a minimum, or leave it empty so that
+every one counts. In the form of a trigger, you can also duplicate or delete it. **Undo** brings a deleted trigger back.
+
+### Changing the order
+
+When one event sets off several triggers, or two overrides overlap, the one higher in the list wins. Drag a trigger by its
+handle to move it, or select the handle and use the up and down arrow keys. You can also move triggers between high and
+low priority. To make a trigger an override, or an override a request, open it.
+
+### Warnings
+
+* **"This never counts":** a trigger above it reacts to the same events, so it always wins. Move the more specific one up:
+  "Cheer of 1,000+ Bits" belongs above "Any cheer".
+* **"Any single chatter can set this off":** you made emotes an override, so one chatter can change the mood, even while
+  the others are voting.
 
 ## Size and place: the Position tab
 
