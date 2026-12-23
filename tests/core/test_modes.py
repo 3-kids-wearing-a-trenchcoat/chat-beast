@@ -93,6 +93,16 @@ class TestEveryMode:
         mode.tick(1)
         assert mode.value() == "happy"
 
+    def test_new_settings_keep_the_requests(self, settings: ModeSettings) -> None:
+        mode = settings.create()
+        mode.request(ask("happy", 30), 0)
+        mode.change_settings(settings.model_copy(update={"minimum_seconds": 40}))
+        assert mode.value() == "happy"
+        mode.tick(39)  # The request has expired, but the new minimum time holds the value.
+        assert mode.value() == "happy"
+        mode.tick(40)
+        assert mode.value() is None
+
 
 class TestInstant:
     def test_the_newest_request_wins(self) -> None:
@@ -241,4 +251,13 @@ class TestVote:
         votes(mode, "angry", 2, now=10)
         assert mode.value() == "happy"
         mode.tick(30)
+        assert mode.value() == "angry"
+
+    def test_a_new_margin_counts_for_the_votes_there_are(self) -> None:
+        mode = vote(margin_percent=100)
+        votes(mode, "happy", 2, now=0, group="a")
+        votes(mode, "angry", 3, now=1, group="b")
+        assert mode.value() == "happy"
+        mode.change_settings(VoteSettings(type="vote", margin_percent=10, minimum_seconds=0))
+        mode.tick(2)
         assert mode.value() == "angry"

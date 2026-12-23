@@ -8,6 +8,7 @@ from chat_beast.core.editing import (
     Edit,
     EditError,
     add_value,
+    change_mode,
     change_value,
     delete_value,
     image_of,
@@ -15,6 +16,7 @@ from chat_beast.core.editing import (
     uses,
 )
 from chat_beast.core.events import StandardEvent
+from chat_beast.core.modes import InstantSettings, VoteSettings
 
 DATA: dict[str, Any] = {
     "traits": {
@@ -205,14 +207,25 @@ class TestTheRunningBeast:
         assert apply(beast, place(SETTINGS, {"x_percent": 0})) == []
         assert beast.values == {"mood": "happy"}
 
-    def test_another_mode_starts_fresh(self) -> None:
+    def test_another_mode_drops_requests_but_not_overrides(self) -> None:
+        beast = Beast(SETTINGS)
+        beast.handle(RAID, 0)
+        beast.handle(FOLLOW, 0)
+        edit = change_mode(SETTINGS, "mood", VoteSettings(type="vote"))
+        assert edit.description == "Switched to the vote mode"
+        assert apply(beast, edit, now=30) == []
+        assert beast.values == {"mood": "happy"}
+        beast = Beast(SETTINGS)
+        beast.handle(RAID, 0)
+        assert apply(beast, edit) == [TraitChange("mood", "angry", "neutral")]
+
+    def test_other_settings_for_the_same_mode_keep_requests(self) -> None:
         beast = Beast(SETTINGS)
         beast.handle(POG, 0)
-        data = SETTINGS.model_dump()
-        data["traits"]["mood"]["mode"] = {"type": "vote"}
-        same = place(SETTINGS, {})
-        changes = beast.change(BeastSettings.model_validate(data), same.renamed, same.moved, 1)
-        assert changes == [TraitChange("mood", "happy", "neutral")]
+        edit = change_mode(SETTINGS, "mood", InstantSettings(type="instant", minimum_seconds=5))
+        assert edit.description == "Changed the instant mode"
+        assert apply(beast, edit) == []
+        assert beast.values == {"mood": "happy"}
 
     def test_undoing_brings_everything_back(self) -> None:
         beast = Beast(SETTINGS)

@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import Protocol
 
 from chat_beast.core.requests import Priority, Request
+from chat_beast.core.settings import Settings
 
 
 class DecisionMode(Protocol):
@@ -24,6 +25,9 @@ class DecisionMode(Protocol):
     def change_values(self, new_names: Mapping[str, str]) -> None:
         """The trait's values were edited. Drop whatever belongs to a value without a new name."""
 
+    def change_settings(self, settings: Settings) -> None:
+        """The streamer changed the settings of this same mode. Keep the requests."""
+
     def display(self) -> dict[str, object] | None:
         """Data for the mode's own overlay, or None if it has none."""
 
@@ -35,7 +39,7 @@ class HeldValue:
     """
 
     def __init__(self, minimum_seconds: float) -> None:
-        self._minimum_seconds = minimum_seconds
+        self.minimum_seconds = minimum_seconds
         self.priority = Priority.LOW
         self._since = 0.0
         self.value: str | None = None
@@ -51,7 +55,7 @@ class HeldValue:
             return
         may_switch = (
             self.value is None
-            or now - self._since >= self._minimum_seconds
+            or now - self._since >= self.minimum_seconds
             or (value is not None and priority > self.priority)
         )
         if may_switch:

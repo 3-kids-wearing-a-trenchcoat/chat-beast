@@ -44,5 +44,9 @@ class InstantMode:
         self._requests.change_values(new_names)
         self._held.change_values(new_names)
 
+    def change_settings(self, settings: Settings) -> None:
+        assert isinstance(settings, InstantSettings)
+        self._held.minimum_seconds = settings.minimum_seconds
+
     def display(self) -> None:
         return None

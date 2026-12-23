@@ -48,6 +48,11 @@ class VoteMode:
         self._requests.change_values(new_names)
         self._held.change_values(new_names)
 
+    def change_settings(self, settings: Settings) -> None:
+        assert isinstance(settings, VoteSettings)
+        self._margin_percent = settings.margin_percent
+        self._held.minimum_seconds = settings.minimum_seconds
+
     def display(self) -> dict[str, object]:
         return {"votes": _count(self._requests.highest_level())}
 

@@ -12,6 +12,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from chat_beast.core.beast import BeastSettings
 from chat_beast.core.events import StandardEvent
+from chat_beast.core.modes import ModeSettings
 from chat_beast.core.traits import TraitSettings
 from chat_beast.core.triggers import Group, TriggerSettings
 
@@ -141,6 +142,16 @@ def place(settings: BeastSettings, placement: Mapping[str, float]) -> Edit:
     data = settings.model_dump()
     data["placement"] = {**data["placement"], **placement}
     return _edit("Moved or resized the beast", settings, data)
+
+
+def change_mode(settings: BeastSettings, trait: str, mode: ModeSettings) -> Edit:
+    """Switch to another decision mode, which drops the live requests, or only change the settings
+    of the current one."""
+    data = settings.model_dump()
+    data["traits"][trait]["mode"] = mode.model_dump()
+    if mode.type == settings.traits[trait].mode.type:
+        return _edit(f"Changed the {mode.type} mode", settings, data)
+    return _edit(f"Switched to the {mode.type} mode", settings, data)
 
 
 def make_trigger(data: Mapping[str, Any]) -> TriggerSettings:

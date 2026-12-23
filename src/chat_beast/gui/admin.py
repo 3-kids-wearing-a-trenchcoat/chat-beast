@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from nicegui import ui
 
 from chat_beast.core.editing import EditError
+from chat_beast.gui.decision import decision_tab
 from chat_beast.gui.live import live_tab
 from chat_beast.gui.moods import moods_tab
 from chat_beast.gui.parts import MOOD, REFRESH_SECONDS, LiveBeast, Store
@@ -44,6 +45,7 @@ def _tabs(store: Store, beast: LiveBeast) -> None:
     if MOOD in store.settings.traits:
         contents["Moods"] = lambda: moods_tab(store)
         contents["Triggers"] = lambda: triggers_tab(store)
+        contents["Decision mode"] = lambda: decision_tab(store)
     contents["Position"] = lambda: position_tab(store)
     with ui.tabs().props("align=left no-caps") as tabs:
         for name in contents:

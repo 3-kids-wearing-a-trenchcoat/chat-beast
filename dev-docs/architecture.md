@@ -2,8 +2,7 @@
 
 > [!IMPORTANT]
 > **Partially implemented.** Events change the beast's mood with triggers and the instant or vote mode, and the overlay
-> shows it. Beast events are only logged, not sent to a bot, and the admin GUI can't edit the decision
-> mode yet. See the [status table](README.md#implementation-status).
+> shows it. Beast events are only logged, not sent to a bot yet. See the [status table](README.md#implementation-status).
 
 Chat Beast is an on-stream mascot whose state is controlled collectively by a streamer's chat. It runs
 **alongside** the streamer's existing automation bot (Mix It Up, Streamer.bot, …) and implements only what those
@@ -101,7 +100,8 @@ may offer its own display as an optional overlay, such as the vote mode's vote m
 A decision mode is an object that keeps its own state
 ([ADR 0010](decisions/0010-decision-modes-keep-their-own-state.md)). It receives requests and the passage of time, and
 reports its value and the data for its display. When the trait's values are edited, it follows the ones that are renamed
-and drops the ones that are deleted ([ADR 0026](decisions/0026-decision-modes-follow-edited-values.md)). The trait around
+and drops the ones that are deleted ([ADR 0026](decisions/0026-decision-modes-follow-edited-values.md)). It also takes on
+new settings without losing requests ([ADR 0028](decisions/0028-switching-the-decision-mode-asks-first.md)). The trait around
 it does the rest: it filters out invalid requests, falls back to the default value when the mode has none, and applies
 overrides. The mode keeps running during an override, so requests made meanwhile still count when it ends. Switching a trait's mode starts fresh.
 

@@ -48,8 +48,9 @@ class Trait:
         self, settings: TraitSettings, new_names: Mapping[str, str], new_ranks: Mapping[int, int]
     ) -> None:
         """Take on edited settings, keeping requests and overrides for values that still exist."""
-        if settings.mode == self._settings.mode:
+        if settings.mode.type == self._settings.mode.type:
             self._mode.change_values(new_names)
+            self._mode.change_settings(settings.mode)
         else:
             self._mode = settings.mode.create()
         self._overrides.change(new_names, new_ranks)

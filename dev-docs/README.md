@@ -37,6 +37,6 @@ Pages describing behavior start with an alert giving their implementation status
 | Decision modes (instant, vote) and overrides | Implemented |
 | Layers and images | Partially implemented: image rules, no attachment points |
 | Overlay (beast, vote meter) | Partially implemented: the beast |
-| Admin GUI | Partially implemented: no editing of the decision mode |
+| Admin GUI | Implemented |
 | Mix It Up integration | Not yet implemented |
 | Beast packs | Not yet implemented |

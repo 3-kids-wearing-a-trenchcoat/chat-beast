@@ -86,8 +86,11 @@ stream ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)).
 
 ## Admin GUI
 
-The current slice. It's built in four steps, each usable on its own. Watching and testing comes first, so
-that the effect of each editing feature is visible as it's added:
+> [!NOTE]
+> **Built.** All four steps below are done.
+
+Built in four steps, each usable on its own. Watching and testing came first, so that the effect of each editing feature
+was visible as it was added:
 
 1. **Watch and test (built):** the live preview, the current mood, simulate buttons made from the beast's own triggers,
    and the recently received events with the trigger each one fired. Simulated events act on the real beast, and a "Back
@@ -95,9 +98,7 @@ that the effect of each editing feature is visible as it's added:
 2. **Moods and images (built)** ([ADR 0024](decisions/0024-deleting-a-mood-asks-about-its-uses.md)), and the beast's
    size and position ([ADR 0025](decisions/0025-the-beast-is-placed-on-a-large-view.md)).
 3. **The ranked trigger list (built)** ([ADR 0027](decisions/0027-triggers-are-edited-in-one-ranked-list.md)).
-4. **The decision mode and its settings** ([ADR 0028](decisions/0028-switching-the-decision-mode-asks-first.md)).
-
-Until a step is built, its part of the config is edited by hand.
+4. **The decision mode and its settings (built)** ([ADR 0028](decisions/0028-switching-the-decision-mode-asks-first.md)).
 
 The live beast stays visible beside the tabs that hold everything else
 ([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). Each item is saved on
