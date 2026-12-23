@@ -53,3 +53,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0024](0024-deleting-a-mood-asks-about-its-uses.md) | Moods are edited as cards, and deleting one asks about its uses | Accepted |
 | [0025](0025-the-beast-is-placed-on-a-large-view.md) | The beast is placed on a large view of the screen | Accepted |
 | [0026](0026-decision-modes-follow-edited-values.md) | Decision modes follow edited values | Accepted |
+| [0027](0027-triggers-are-edited-in-one-ranked-list.md) | Triggers are edited in one ranked list | Accepted |
