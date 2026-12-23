@@ -102,14 +102,14 @@ class TestMoods:
             admin.get_by_role("button", name="angry").click()
             form.get_by_role("button", name="Delete").click()
             question = admin.get_by_role("dialog").filter(has_text="These triggers use it")
-            expect(question).to_contain_text("Trigger 2: Chat: BabyRage, Chat: SwiftRage")
-            expect(question).to_contain_text("Trigger 3: Redeem: Make it angry")
+            expect(question).to_contain_text("Trigger 4: Chat: BabyRage, Chat: SwiftRage")
+            expect(question).to_contain_text("Trigger 2: Redeem: Make it angry")
             return question
 
         delete_angry().get_by_role("button", name="Delete mood").click()
         expect(admin.get_by_text('Last change: Deleted "angry"')).to_be_visible()
         assert "angry" not in moods(folder)
-        assert saved(folder)["triggers"][2]["value"] == "neutral"
+        assert saved(folder)["triggers"][1]["value"] == "neutral"
         admin.get_by_role("button", name="Undo").click()
         expect(admin.get_by_text("Nothing to undo")).to_be_visible()
 

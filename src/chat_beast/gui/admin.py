@@ -11,6 +11,7 @@ from chat_beast.gui.live import live_tab
 from chat_beast.gui.moods import moods_tab
 from chat_beast.gui.parts import MOOD, REFRESH_SECONDS, LiveBeast, Store
 from chat_beast.gui.position import position_tab
+from chat_beast.gui.triggers import triggers_tab
 
 STYLE = Path(__file__).with_name("admin.css")
 
@@ -42,6 +43,7 @@ def _tabs(store: Store, beast: LiveBeast) -> None:
     contents: dict[str, Callable[[], None]] = {"Live": lambda: live_tab(store, beast)}
     if MOOD in store.settings.traits:
         contents["Moods"] = lambda: moods_tab(store)
+        contents["Triggers"] = lambda: triggers_tab(store)
     contents["Position"] = lambda: position_tab(store)
     with ui.tabs().props("align=left no-caps") as tabs:
         for name in contents:

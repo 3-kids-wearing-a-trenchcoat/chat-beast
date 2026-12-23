@@ -3,6 +3,17 @@
 from chat_beast.core.events import Amount, StandardEvent
 from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Request
+from chat_beast.core.triggers import (
+    CheerTrigger,
+    CustomTrigger,
+    DonationTrigger,
+    EmotesTrigger,
+    FollowTrigger,
+    RaidTrigger,
+    RedeemTrigger,
+    SubTrigger,
+    TriggerSettings,
+)
 
 
 def describe_event(event: StandardEvent) -> str:
@@ -24,6 +35,35 @@ def describe_action(action: Request | Override) -> str:
     else:
         note = f"{action.priority.name.lower()} priority"
     return f"{action.value} for {_duration(action.lifetime)} ({note})"
+
+
+def describe_trigger(trigger: TriggerSettings) -> str:
+    """The whole trigger as a sentence, e.g. "Raid of 10+ viewers → surprised for 5 s"."""
+    if isinstance(trigger, EmotesTrigger):
+        values = ", ".join(dict.fromkeys(trigger.emotes.values()))
+    else:
+        values = trigger.value
+    return f"{_condition(trigger)} → {values} for {_duration(trigger.lasts_seconds)}"
+
+
+def _condition(trigger: TriggerSettings) -> str:
+    match trigger:
+        case EmotesTrigger(emotes=emotes):
+            return f"{len(emotes)} emotes" if len(emotes) > 1 else f"Emote {next(iter(emotes))}"
+        case RedeemTrigger(reward=reward):
+            return f'Redeem "{reward}"'
+        case CheerTrigger(minimum_bits=minimum):
+            return f"Cheer of {_number(minimum)}+ Bits" if minimum else "Any cheer"
+        case RaidTrigger(minimum_viewers=minimum):
+            return f"Raid of {_number(minimum)}+ viewers" if minimum else "Any raid"
+        case DonationTrigger(minimum_amount=minimum, currency=currency):
+            return f"Donation of {_number(minimum)}+ {currency}" if minimum else "Any donation"
+        case SubTrigger():
+            return "Any sub"
+        case FollowTrigger():
+            return "Any follow"
+        case CustomTrigger(name=name):
+            return f'Custom event "{name}"'
 
 
 def _amount(amount: Amount) -> str:

@@ -1,4 +1,4 @@
-"""Edits to a beast's settings, such as renaming a mood.
+"""Edits to a beast's settings, such as renaming a mood or moving a trigger.
 
 An edit gives new settings and says how the old ones map to them, so that the running beast can take
 it on without losing what chat asked for (ADR 0023).
@@ -8,11 +8,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from chat_beast.core.beast import BeastSettings
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.traits import TraitSettings
+from chat_beast.core.triggers import Group, TriggerSettings
 
 MAX_NAME_LENGTH = 40
 
@@ -142,6 +143,112 @@ def place(settings: BeastSettings, placement: Mapping[str, float]) -> Edit:
     return _edit("Moved or resized the beast", settings, data)
 
 
+def make_trigger(data: Mapping[str, Any]) -> TriggerSettings:
+    """A trigger from its fields, as in the config file."""
+    try:
+        return _TRIGGER.validate_python(data)
+    except ValidationError as error:
+        raise _edit_error(error) from error
+
+
+def add_trigger(settings: BeastSettings, trigger: TriggerSettings) -> Edit:
+    """Add a trigger at the top of its group."""
+    ranked = _ranked(settings)
+    ranked[trigger.group].insert(0, (None, trigger))
+    return _edit_triggers("Added a trigger", settings, ranked)
+
+
+def change_trigger(settings: BeastSettings, position: int, trigger: TriggerSettings) -> Edit:
+    """Replace a trigger. It keeps its rank, unless it's now in another group: then it goes to the
+    top of that one."""
+    old = settings.triggers[position]
+    ranked = _ranked(settings)
+    index = ranked[old.group].index((position, old))
+    del ranked[old.group][index]
+    ranked[trigger.group].insert(index if trigger.group == old.group else 0, (position, trigger))
+    return _edit_triggers("Changed a trigger", settings, ranked)
+
+
+def delete_trigger(settings: BeastSettings, position: int) -> Edit:
+    ranked = _ranked(settings)
+    old = settings.triggers[position]
+    ranked[old.group].remove((position, old))
+    return _edit_triggers("Deleted a trigger", settings, ranked)
+
+
+def move_trigger(settings: BeastSettings, position: int, group: Group, index: int) -> Edit:
+    """Move a trigger to a place in its own group or, for a request, in the other request group."""
+    trigger = settings.triggers[position]
+    if group != trigger.group:
+        if Group.OVERRIDES in (group, trigger.group):
+            raise EditError("Open the trigger to make it an override or a request.")
+        trigger = make_trigger({**trigger.model_dump(), "priority": group.name.lower()})
+    ranked = _ranked(settings)
+    old = settings.triggers[position]
+    ranked[old.group].remove((position, old))
+    ranked[group].insert(index, (position, trigger))
+    return _edit_triggers("Moved a trigger", settings, ranked)
+
+
+def position_of(settings: BeastSettings, trigger: TriggerSettings, position: int) -> int:
+    """Where a trigger is now that was at this position before. An error if it's gone or changed,
+    such as in another tab."""
+    if settings.triggers[position : position + 1] == (trigger,):
+        return position
+    if trigger in settings.triggers:
+        return settings.triggers.index(trigger)
+    raise EditError("This trigger was changed or deleted meanwhile.")
+
+
+def ranks_in_groups(settings: BeastSettings) -> dict[Group, list[int]]:
+    """The positions of the triggers in each group, highest rank first."""
+    return {
+        group: [position for position, _ in entries if position is not None]
+        for group, entries in _ranked(settings).items()
+    }
+
+
+def hidden_by(settings: BeastSettings, position: int) -> int | None:
+    """The position of a trigger that always wins from this one, so that it never counts."""
+    trigger = settings.triggers[position]
+    for group, positions in ranks_in_groups(settings).items():
+        for other_position in positions:
+            if other_position == position:
+                return None
+            other = settings.triggers[other_position]
+            # An event can give both an override and a request, so they don't hide each other.
+            same_action = (group is Group.OVERRIDES) == (trigger.group is Group.OVERRIDES)
+            if same_action and other.trait == trigger.trait and other.includes(trigger):
+                return other_position
+    return None
+
+
+_TRIGGER: TypeAdapter[TriggerSettings] = TypeAdapter(TriggerSettings)
+
+type _Ranked = dict[Group, list[tuple[int | None, TriggerSettings]]]
+"""The triggers in each group with their old positions, which new ones don't have."""
+
+
+def _ranked(settings: BeastSettings) -> _Ranked:
+    ranked: _Ranked = {group: [] for group in Group}
+    for position, trigger in enumerate(settings.triggers):
+        ranked[trigger.group].append((position, trigger))
+    return ranked
+
+
+def _edit_triggers(description: str, before: BeastSettings, ranked: _Ranked) -> Edit:
+    entries = [entry for group in Group for entry in ranked[group]]
+    data = before.model_dump()
+    data["triggers"] = [trigger.model_dump() for _, trigger in entries]
+    moved = {old: new for new, (old, _) in enumerate(entries) if old is not None}
+    return _edit(description, before, data, moved=moved)
+
+
+def _edit_error(error: ValidationError) -> EditError:
+    problems = (problem["msg"].removeprefix("Value error, ") for problem in error.errors())
+    return EditError("; ".join(problems))
+
+
 def _edit(
     description: str,
     before: BeastSettings,
@@ -153,8 +260,7 @@ def _edit(
     try:
         settings = BeastSettings.model_validate(data)
     except ValidationError as error:
-        problems = (problem["msg"].removeprefix("Value error, ") for problem in error.errors())
-        raise EditError("; ".join(problems)) from error
+        raise _edit_error(error) from error
     names = {
         trait: {
             value: (renamed or {}).get(trait, {}).get(value, value)

@@ -42,8 +42,11 @@ class Store(Protocol):
     def name_for_image(self, original: str, content: bytes) -> str: ...
 
 
-def keep_fresh(state: Callable[[], object], build: Callable[[], None]) -> None:
-    """Build a part of the page, and build it again whenever the state it shows changes."""
+def keep_fresh(state: Callable[[], object], build: Callable[[], None]) -> Callable[[], None]:
+    """Build a part of the page, and build it again whenever the state it shows changes.
+
+    Returns a function that checks for a change right away.
+    """
     section = ui.refreshable(build)
     section()
     shown = state()
@@ -56,3 +59,4 @@ def keep_fresh(state: Callable[[], object], build: Callable[[], None]) -> None:
             section.refresh()
 
     ui.timer(REFRESH_SECONDS, update)
+    return update

@@ -1,9 +1,10 @@
 import pytest
 
+from chat_beast.core.editing import make_trigger
 from chat_beast.core.events import Amount, StandardEvent
 from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Priority, Request
-from chat_beast.gui.words import describe_action, describe_event
+from chat_beast.gui.words import describe_action, describe_event, describe_trigger
 
 
 @pytest.mark.parametrize(
@@ -32,3 +33,33 @@ def test_actions_say_what_for_how_long_and_how_strongly() -> None:
     )
     assert describe_action(Request("happy", Priority.LOW, 90)) == "happy for 90 s (low priority)"
     assert describe_action(Override("surprised", 0.5)) == "surprised for 0.50 s (override)"
+
+
+@pytest.mark.parametrize(
+    ("fields", "sentence"),
+    [
+        ({"type": "raid", "minimum_viewers": 10}, "Raid of 10+ viewers → happy for 5 s"),
+        ({"type": "raid"}, "Any raid → happy for 5 s"),
+        ({"type": "cheer", "minimum_bits": 1000}, "Cheer of 1,000+ Bits → happy for 5 s"),
+        (
+            {"type": "donation", "minimum_amount": 2.5, "currency": "EUR"},
+            "Donation of 2.50+ EUR → happy for 5 s",
+        ),
+        ({"type": "redeem", "reward": "Hug"}, 'Redeem "Hug" → happy for 5 s'),
+        ({"type": "custom", "name": "boss"}, 'Custom event "boss" → happy for 5 s'),
+        ({"type": "sub"}, "Any sub → happy for 5 s"),
+        ({"type": "follow"}, "Any follow → happy for 5 s"),
+    ],
+)
+def test_triggers_read_like_a_sentence(fields: dict[str, object], sentence: str) -> None:
+    shared = {"trait": "mood", "value": "happy", "lasts_seconds": 5}
+    assert describe_trigger(make_trigger({**shared, **fields})) == sentence
+
+
+def test_an_emote_trigger_lists_each_mood_once() -> None:
+    trigger = {"type": "emotes", "trait": "mood", "lasts_seconds": 60}
+    emotes = {"PogChamp": "happy", "BabyRage": "angry", "SeemsGood": "happy"}
+    one = make_trigger({**trigger, "emotes": {"PogChamp": "happy"}})
+    assert describe_trigger(one) == "Emote PogChamp → happy for 1 min"
+    more = make_trigger({**trigger, "emotes": emotes})
+    assert describe_trigger(more) == "3 emotes → happy, angry for 1 min"

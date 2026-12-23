@@ -3,6 +3,7 @@
 To add a trigger type, write its class and add it to `TriggerSettings`.
 """
 
+from enum import IntEnum
 from typing import Annotated, ClassVar, Literal, Self
 
 from pydantic import Field, model_validator
@@ -14,6 +15,14 @@ from chat_beast.core.settings import Settings
 
 Minimum = Annotated[float | None, Field(gt=0, allow_inf_nan=False)]
 """The least an event's amount must be. None if every event counts."""
+
+
+class Group(IntEnum):
+    """The groups in the ranked list of triggers, highest first (ADR 0017)."""
+
+    OVERRIDES = 0
+    HIGH = 1
+    LOW = 2
 
 
 class _Trigger(Settings):
@@ -32,8 +41,19 @@ class _Trigger(Settings):
             )
         return self
 
+    @property
+    def group(self) -> Group:
+        if self.action == "override":
+            return Group.OVERRIDES
+        priority = self.priority or self.default_priority
+        return Group.HIGH if priority is Priority.HIGH else Group.LOW
+
     def possible_values(self) -> set[str]:
         """Every value the trigger can ask for."""
+        raise NotImplementedError
+
+    def includes(self, other: "TriggerSettings") -> bool:
+        """Whether every event that fires the other trigger also fires this one."""
         raise NotImplementedError
 
     def examples(self) -> list[StandardEvent]:
@@ -71,6 +91,9 @@ class EmotesTrigger(_Trigger):
 
     def examples(self) -> list[StandardEvent]:
         return [StandardEvent(kind="chat", text=emote, emotes=(emote,)) for emote in self.emotes]
+
+    def includes(self, other: "TriggerSettings") -> bool:
+        return isinstance(other, EmotesTrigger) and other.emotes.keys() <= self.emotes.keys()
 
     def _wanted_value(self, event: StandardEvent) -> str | None:
         if event.kind != "chat":
@@ -115,6 +138,9 @@ class RedeemTrigger(_SingleValueTrigger):
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "redeem" and _same_name(event.reward, self.reward)
 
+    def includes(self, other: "TriggerSettings") -> bool:
+        return isinstance(other, RedeemTrigger) and _same_name(other.reward, self.reward)
+
 
 class CheerTrigger(_SingleValueTrigger):
     type: Literal["cheer"]
@@ -127,6 +153,9 @@ class CheerTrigger(_SingleValueTrigger):
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "cheer" and _reaches(event, self.minimum_bits, "bits")
 
+    def includes(self, other: "TriggerSettings") -> bool:
+        return isinstance(other, CheerTrigger) and _at_most(self.minimum_bits, other.minimum_bits)
+
 
 class RaidTrigger(_SingleValueTrigger):
     type: Literal["raid"]
@@ -138,6 +167,11 @@ class RaidTrigger(_SingleValueTrigger):
 
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "raid" and _reaches(event, self.minimum_viewers, "viewers")
+
+    def includes(self, other: "TriggerSettings") -> bool:
+        return isinstance(other, RaidTrigger) and _at_most(
+            self.minimum_viewers, other.minimum_viewers
+        )
 
 
 class DonationTrigger(_SingleValueTrigger):
@@ -161,6 +195,15 @@ class DonationTrigger(_SingleValueTrigger):
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "donation" and _reaches(event, self.minimum_amount, self.currency)
 
+    def includes(self, other: "TriggerSettings") -> bool:
+        return isinstance(other, DonationTrigger) and (
+            self.minimum_amount is None
+            or (
+                _same_name(other.currency, self.currency)
+                and _at_most(self.minimum_amount, other.minimum_amount)
+            )
+        )
+
 
 class SubTrigger(_SingleValueTrigger):
     type: Literal["sub"]
@@ -171,6 +214,9 @@ class SubTrigger(_SingleValueTrigger):
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "sub"
 
+    def includes(self, other: "TriggerSettings") -> bool:
+        return isinstance(other, SubTrigger)
+
 
 class FollowTrigger(_SingleValueTrigger):
     type: Literal["follow"]
@@ -180,6 +226,9 @@ class FollowTrigger(_SingleValueTrigger):
 
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "follow"
+
+    def includes(self, other: "TriggerSettings") -> bool:
+        return isinstance(other, FollowTrigger)
 
 
 class CustomTrigger(_SingleValueTrigger):
@@ -193,6 +242,9 @@ class CustomTrigger(_SingleValueTrigger):
 
     def _matches(self, event: StandardEvent) -> bool:
         return event.kind == "custom" and _same_name(event.name, self.name)
+
+    def includes(self, other: "TriggerSettings") -> bool:
+        return isinstance(other, CustomTrigger) and _same_name(other.name, self.name)
 
 
 def _same_name(given: str | None, wanted: str | None) -> bool:
@@ -208,6 +260,11 @@ def _reaches(event: StandardEvent, minimum: float | None, unit: str | None) -> b
         return True
     amount = event.amount
     return amount is not None and _same_name(amount.unit, unit) and amount.value >= minimum
+
+
+def _at_most(minimum: float | None, other: float | None) -> bool:
+    """Whether every amount that reaches the other minimum also reaches this one."""
+    return minimum is None or (other is not None and minimum <= other)
 
 
 TriggerSettings = Annotated[

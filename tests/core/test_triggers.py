@@ -4,7 +4,13 @@ from pydantic import TypeAdapter, ValidationError
 from chat_beast.core.events import Amount, EventKind, StandardEvent, User
 from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Priority, Request
-from chat_beast.core.triggers import EmotesTrigger, RedeemTrigger, TriggerSettings
+from chat_beast.core.triggers import (
+    DonationTrigger,
+    EmotesTrigger,
+    Group,
+    RedeemTrigger,
+    TriggerSettings,
+)
 
 ANN = User(id="1", name="Ann")
 EMOTES = EmotesTrigger(
@@ -139,3 +145,63 @@ def test_an_example_fires_its_trigger(conditions: dict[str, object]) -> None:
 def test_there_is_an_example_for_each_emote() -> None:
     actions = [EMOTES.match(example) for example in EMOTES.examples()]
     assert actions == [Request("happy", Priority.LOW, 30), Request("angry", Priority.LOW, 30)]
+
+
+def test_a_trigger_belongs_to_the_group_of_what_it_does() -> None:
+    assert EMOTES.group is Group.LOW
+    assert REDEEM.group is Group.HIGH
+    assert EMOTES.model_copy(update={"priority": Priority.HIGH}).group is Group.HIGH
+    assert REDEEM.model_copy(update={"action": "override"}).group is Group.OVERRIDES
+
+
+@pytest.mark.parametrize(
+    ("general", "specific", "both_ways"),
+    [
+        ({"type": "cheer"}, {"type": "cheer", "minimum_bits": 100}, False),
+        ({"type": "raid", "minimum_viewers": 5}, {"type": "raid", "minimum_viewers": 9}, False),
+        (
+            {"type": "donation"},
+            {"type": "donation", "minimum_amount": 5, "currency": "USD"},
+            False,
+        ),
+        (
+            {"type": "donation", "minimum_amount": 5, "currency": "usd"},
+            {"type": "donation", "minimum_amount": 5, "currency": "USD"},
+            True,
+        ),
+        ({"type": "redeem", "reward": "Hug"}, {"type": "redeem", "reward": "hug "}, True),
+        ({"type": "custom", "name": "Boss"}, {"type": "custom", "name": "boss"}, True),
+        ({"type": "sub"}, {"type": "sub"}, True),
+        ({"type": "follow"}, {"type": "follow"}, True),
+    ],
+)
+def test_a_general_trigger_includes_a_specific_one(
+    general: dict[str, object], specific: dict[str, object], both_ways: bool
+) -> None:
+    shared = {"trait": "mood", "value": "happy", "lasts_seconds": 5}
+    adapter: TypeAdapter[TriggerSettings] = TypeAdapter(TriggerSettings)
+    first = adapter.validate_python({**shared, **general})
+    second = adapter.validate_python({**shared, **specific})
+    assert first.includes(second)
+    assert second.includes(first) == both_ways
+    assert not first.includes(EMOTES)
+    assert not EMOTES.includes(first)
+
+
+def test_different_currencies_and_names_do_not_include_each_other() -> None:
+    dollars = DonationTrigger(
+        type="donation",
+        trait="mood",
+        lasts_seconds=5,
+        value="happy",
+        minimum_amount=5,
+        currency="USD",
+    )
+    assert not dollars.includes(dollars.model_copy(update={"currency": "EUR"}))
+    assert not REDEEM.includes(REDEEM.model_copy(update={"reward": "Hug"}))
+
+
+def test_emotes_include_a_part_of_them() -> None:
+    fewer = EMOTES.model_copy(update={"emotes": {"PogChamp": "angry"}})
+    assert EMOTES.includes(fewer)
+    assert not fewer.includes(EMOTES)

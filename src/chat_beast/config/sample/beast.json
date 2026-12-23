@@ -30,19 +30,6 @@
       "lasts_seconds": 5
     },
     {
-      "type": "emotes",
-      "trait": "mood",
-      "priority": "low",
-      "lasts_seconds": 30,
-      "emotes": {
-        "PogChamp": "happy",
-        "SeemsGood": "happy",
-        "BabyRage": "angry",
-        "SwiftRage": "angry",
-        "ResidentSleeper": "sleepy"
-      }
-    },
-    {
       "type": "redeem",
       "reward": "Make it angry",
       "trait": "mood",
@@ -57,6 +44,19 @@
       "value": "sleepy",
       "priority": "high",
       "lasts_seconds": 120
+    },
+    {
+      "type": "emotes",
+      "trait": "mood",
+      "priority": "low",
+      "lasts_seconds": 30,
+      "emotes": {
+        "PogChamp": "happy",
+        "SeemsGood": "happy",
+        "BabyRage": "angry",
+        "SwiftRage": "angry",
+        "ResidentSleeper": "sleepy"
+      }
     }
   ]
 }

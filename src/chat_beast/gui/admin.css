@@ -142,6 +142,71 @@
   align-items: stretch;
 }
 
+.form.wide {
+  width: 480px;
+}
+
+.form .fields,
+.form .emote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form .fields > .q-field,
+.form .emote > .q-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rows {
+  gap: 0;
+  width: 100%;
+  min-height: 40px; /* So that a trigger can be dropped on an empty group. */
+}
+
+.rows:empty::after {
+  content: "None";
+  padding: 8px 0;
+  opacity: 0.7;
+}
+
+.ranked {
+  display: grid;
+  grid-template-columns: auto 2em minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  border-bottom: 1px solid #8884;
+}
+
+.ranked .grip {
+  cursor: grab;
+}
+
+.ranked .sentence {
+  padding: 8px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.ranked .sentence:hover,
+.ranked .sentence:focus-visible {
+  background: #8882;
+}
+
+.ranked .warning {
+  grid-column: 3;
+}
+
+.ranked.dragged {
+  opacity: 0.4;
+}
+
 .form .picture {
   width: 200px;
   align-self: center;

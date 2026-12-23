@@ -94,7 +94,7 @@ that the effect of each editing feature is visible as it's added:
    to default" button clears their effect ([ADR 0021](decisions/0021-simulated-events-act-on-the-real-beast.md)).
 2. **Moods and images (built)** ([ADR 0024](decisions/0024-deleting-a-mood-asks-about-its-uses.md)), and the beast's
    size and position ([ADR 0025](decisions/0025-the-beast-is-placed-on-a-large-view.md)).
-3. **The ranked trigger list** ([ADR 0027](decisions/0027-triggers-are-edited-in-one-ranked-list.md)).
+3. **The ranked trigger list (built)** ([ADR 0027](decisions/0027-triggers-are-edited-in-one-ranked-list.md)).
 4. **The decision mode and its settings.**
 
 Until a step is built, its part of the config is edited by hand.

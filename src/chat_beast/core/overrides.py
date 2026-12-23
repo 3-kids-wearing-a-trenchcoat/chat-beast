@@ -24,11 +24,12 @@ class LiveOverrides:
         self._entries[rank] = (now + override.lifetime, override.value)
 
     def change(self, new_names: Mapping[str, str], new_ranks: Mapping[int, int]) -> None:
-        """Rename the values, dropping those without a new name, and follow the triggers' ranks."""
+        """Rename the values and follow the triggers' ranks, dropping the overrides whose value or
+        trigger is gone."""
         self._entries = {
             new_ranks[rank]: (expires, new_names[value])
             for rank, (expires, value) in self._entries.items()
-            if value in new_names
+            if value in new_names and rank in new_ranks
         }
 
     def drop_expired(self, now: float) -> None:

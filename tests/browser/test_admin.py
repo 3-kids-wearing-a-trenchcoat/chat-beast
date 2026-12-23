@@ -30,7 +30,7 @@ def test_simulated_events_act_on_the_real_beast(admin: Page, program: Program) -
     expect_preview(admin, "angry.svg")
     event = admin.locator(".event").first
     expect(event).to_contain_text("Test · Redeem: Make it angry")
-    expect(event).to_contain_text("Trigger 3: angry for 2 min (high priority)")
+    expect(event).to_contain_text("Trigger 2: angry for 2 min (high priority)")
 
 
 def test_the_preview_is_a_close_up_or_the_whole_screen(admin: Page) -> None:
