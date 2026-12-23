@@ -1,7 +1,7 @@
 # The admin page
 
-> [!IMPORTANT]
-> **Partially implemented.** Everything on this page works. Editing the decision mode will follow.
+> [!NOTE]
+> **Implemented.** Everything on this page works.
 
 While Chat Beast is running, open <http://localhost:8420/admin> in your browser. The admin page shows what your beast is
 doing, and lets you test it and change it.
@@ -18,7 +18,8 @@ testing, or during a stream when the beast is in a mood you don't want. Chat can
 **Undo** takes back your last change to the beast, which is named below it.
 
 > [!NOTE]
-> What you change here is saved right away and also shows on stream. Requests from chat aren't lost when you do.
+> What you change here is saved right away and also shows on stream. Requests from chat aren't lost when you do,
+> unless you switch to another [decision mode](#how-chat-decides-the-decision-mode-tab).
 
 ## Testing: the Live tab
 
@@ -84,6 +85,24 @@ low priority. To make a trigger an override, or an override a request, open it.
   "Cheer of 1,000+ Bits" belongs above "Any cheer".
 * **"Any single chatter can set this off":** you made emotes an override, so one chatter can change the mood, even while
   the others are voting.
+
+## How chat decides: the Decision mode tab
+
+The [decision mode](glossary.md) turns chat's requests into the beast's mood:
+
+* **Instant:** the newest request wins at once.
+* **Vote:** the mood with the most votes wins. Each chatter has one vote on each priority level, and a new one replaces
+  their old one.
+
+You can also change these settings:
+
+* **Keep each mood for at least:** stops the beast from switching moods too fast.
+* **Lead needed to replace the current mood** (vote mode): how many more votes another mood needs. With 10%, a mood with
+  20 votes is replaced once another has 22. A higher number makes the mood steadier.
+
+> [!WARNING]
+> When you switch to the other mode, the beast forgets everything chat has asked for so far, including redeems that are
+> still active. Undo can't bring that back, so Chat Beast asks first. Changing only the numbers keeps all requests.
 
 ## Size and place: the Position tab
 
