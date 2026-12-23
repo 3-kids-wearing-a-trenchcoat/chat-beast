@@ -1,6 +1,7 @@
 # 0023. Each item is saved on its own, and applies at once
 
-**Status:** Accepted (2026-12-21).
+**Status:** Accepted (2026-12-21). Amended by [ADR 0027](0027-triggers-are-edited-in-one-ranked-list.md): deleting a
+trigger ends its live override.
 
 ## Context
 

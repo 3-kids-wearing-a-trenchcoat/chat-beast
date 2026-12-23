@@ -49,7 +49,7 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0020](0020-admin-gui-in-tabs-beside-the-live-beast.md) | The admin GUI has tabs beside an always visible beast | Accepted |
 | [0021](0021-simulated-events-act-on-the-real-beast.md) | Simulated events act on the real beast | Accepted |
 | [0022](0022-the-overlay-covers-the-whole-stream.md) | The overlay covers the whole stream, with the beast placed on it | Accepted |
-| [0023](0023-each-item-is-saved-on-its-own.md) | Each item is saved on its own, and applies at once | Accepted |
+| [0023](0023-each-item-is-saved-on-its-own.md) | Each item is saved on its own, and applies at once | Accepted, amended by [0027](0027-triggers-are-edited-in-one-ranked-list.md) |
 | [0024](0024-deleting-a-mood-asks-about-its-uses.md) | Moods are edited as cards, and deleting one asks about its uses | Accepted |
 | [0025](0025-the-beast-is-placed-on-a-large-view.md) | The beast is placed on a large view of the screen | Accepted |
 | [0026](0026-decision-modes-follow-edited-values.md) | Decision modes follow edited values | Accepted |
