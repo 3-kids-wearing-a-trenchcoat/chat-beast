@@ -22,4 +22,4 @@
 | **Stream bot** | The automation program you already use, such as Mix It Up. It tells the beast what happens on stream. |
 | **Beast event** | Something the beast tells your stream bot, such as "my mood changed", so the bot can react. |
 | **Beast pack** | A single file holding a beast's moods, images and triggers, to back it up or share it. |
-| **Vote meter** | An optional overlay showing how the votes currently stand, for a trait using the vote mode. |
+| **Vote meter** | An optional display next to the beast that shows how the votes currently stand, for a trait using the vote mode. |

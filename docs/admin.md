@@ -104,7 +104,25 @@ You can also change these settings:
 > When you switch to the other mode, the beast forgets everything chat has asked for so far, including redeems that are
 > still active. Undo can't bring that back, so Chat Beast asks first. Changing only the numbers keeps all requests.
 
+### The vote meter
+
+In the vote mode, a [vote meter](glossary.md) on your stream can show chat how the vote stands. It has a bar for each of
+the five moods with the most votes, and a yellow border marks the mood the beast shows now. That isn't always the top
+one, because another mood needs a lead to replace it. Choose when the meter shows:
+
+* **Never.**
+* **When there are votes:** set how many it takes for the meter to appear. It stays until those votes have run out.
+* **Always.**
+
+You can also choose which votes make it appear. Open a trigger in the Triggers tab and switch off **Its votes make the
+vote meter appear**. If you do that for emotes, for example, the meter only appears once someone votes in another way,
+such as with a redeem. Once it's there, it shows all votes that count.
+
+> [!NOTE]
+> While there are high priority votes, only those count, so the meter only shows those.
+
 ## Size and place: the Position tab
 
 This tab shows your whole stream. Drag the beast to where it should stand; on stream, it moves when you let go. The arrow
-buttons move it to a corner, an edge or the center, and the slider sets its size.
+buttons move it to a corner, an edge or the center, and the slider sets its size. If you use the vote meter, you can place
+it in the same way. While there are no votes, this tab shows an example of it.
