@@ -78,11 +78,14 @@ build.
 7. An invalid event gets a clear error and doesn't affect the beast.
 8. Automated tests cover all of the above, including a Chromium check of the displayed image.
 
-**Checked later:** the overlay in OBS itself. OBS's Browser Source is Chromium, which the automated tests already use,
-so this waits for the Windows test environment, which needs OBS anyway. It must happen before a streamer uses the
-beast, and earlier if the overlay gets animations. To check: transparency, hiding and refreshing the source, newer
-CSS in OBS's Chromium version, performance with large animated images, and the cost of a page that covers the whole
-stream ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)).
+**Checked in OBS on Linux** (OBS 33.0.3, 2026-12-24): transparency, moods, position, the vote meter, reconnecting after
+a restart, hiding and refreshing the source, a page that covers the whole stream
+([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)), and a 1000 x 1000 animated image, which ran at 30 fps
+without skipped frames. The Browser Source stayed blank until its hardware acceleration was turned off, which wasn't
+caused by the overlay ([details](development-setup.md#checking-the-overlay-in-obs)).
+
+**Checked later:** the overlay in OBS on Windows, which is what streamers use. This waits for the Windows test
+environment, but must happen before a streamer uses the beast.
 
 ## Admin GUI
 
