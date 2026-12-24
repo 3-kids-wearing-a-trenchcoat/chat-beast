@@ -38,8 +38,8 @@ Before implementation starts:
   ([ADR 0019](decisions/0019-one-trigger-type-per-kind-of-event.md))
 - [x] Verify the open Mix It Up details ([Mix It Up integration](mix-it-up-integration.md#what-was-tested))
 - [ ] Talk to streamers: the events, emotes and moods they want, and whether they're Affiliate/Partner
-- [ ] Set up a Windows test environment for end-to-end tests with Mix It Up, and check the overlay in OBS there
-  ([why it can wait](#first-end-to-end-version))
+- [x] Set up a Windows test environment for end-to-end tests with Mix It Up, and check the overlay in OBS there
+  ([results](#first-end-to-end-version))
 
 ## First end-to-end version
 
@@ -84,8 +84,9 @@ a restart, hiding and refreshing the source, a page that covers the whole stream
 without skipped frames. The Browser Source stayed blank until its hardware acceleration was turned off, which wasn't
 caused by the overlay ([details](development-setup.md#checking-the-overlay-in-obs)).
 
-**Checked later:** the overlay in OBS on Windows, which is what streamers use. This waits for the Windows test
-environment, but must happen before a streamer uses the beast.
+**Checked in OBS on Windows** (OBS 33.0.3 on Windows 11, 2026-12-24): the same things except position, all working,
+including the animated image at 30 fps without skipped frames. The VM has no graphics card, so OBS turned the Browser
+Source's hardware acceleration off by itself; with it on, the overlay hasn't been checked on Windows.
 
 ## Admin GUI
 
