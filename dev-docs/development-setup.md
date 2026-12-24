@@ -1,7 +1,7 @@
 # Development setup
 
-> [!IMPORTANT]
-> **Partially implemented.** Everything works except testing with Mix It Up, which isn't set up yet.
+> [!NOTE]
+> **Implemented.** Everything on this page works.
 
 ## Requirements
 
@@ -116,7 +116,14 @@ AMD graphics card on Wayland. The exact cause isn't known.
 
 ## Testing with Mix It Up
 
-Mix It Up is Windows-only, so end-to-end tests run in a Windows VM (e.g. with quickemu or virt-manager), or on the
-streamer's machine. Because the beast binds to localhost only, run the beast inside the VM as well; this also tests
-the Windows build. With OpenSSH enabled in Windows, commands and builds can be run in the VM from the host, and with
-Mix It Up's Developer API enabled, its commands can be triggered by scripts.
+Mix It Up is Windows-only, so end-to-end tests run in a Windows VM (e.g. with virt-manager), or on a Windows machine.
+The beast binds to localhost only, so run it inside the VM as well, from a Conda environment set up as above.
+
+* **Mix It Up needs a login** to a streaming platform before it opens.
+* **Sending events to the beast:** add a Web Request action to an event command
+  ([Mix It Up integration](mix-it-up-integration.md#inbound-mix-it-up-to-the-beast)). The command's test button sends sample
+  values you can edit, so raids, Bits and redeems don't need a live stream.
+* **From scripts:** turn on the Developer API in Mix It Up's Services page. It can run a command with any special
+  identifiers, such as a made-up chat message, without posting in chat. With OpenSSH turned on in Windows, all of this can
+  be run from the host.
+* **If Windows crashes in `viogpudo.sys`,** the VM's virtio display driver is at fault. Switch the VM's display to VGA.
