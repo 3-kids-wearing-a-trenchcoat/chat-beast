@@ -36,7 +36,7 @@ Before implementation starts:
   ([ADR 0018](decisions/0018-one-action-per-trigger.md))
 - [x] Decide which trigger types there are, and their conditions
   ([ADR 0019](decisions/0019-one-trigger-type-per-kind-of-event.md))
-- [ ] Verify the open Mix It Up details (see [Open questions](#open-questions))
+- [x] Verify the open Mix It Up details ([Mix It Up integration](mix-it-up-integration.md#what-was-tested))
 - [ ] Talk to streamers: the events, emotes and moods they want, and whether they're Affiliate/Partner
 - [ ] Set up a Windows test environment for end-to-end tests with Mix It Up, and check the overlay in OBS there
   ([why it can wait](#first-end-to-end-version))
@@ -150,11 +150,10 @@ The first features, built as vertical slices. Each one brings its streamer guide
 
 ## Open questions
 
-* **Mix It Up details to verify:**
-    * what a Web Request sends for a special identifier that has no value;
-    * whether Web Request actions may target `localhost`, and that they send no browser headers the beast refuses;
-    * whether commands can be exported and imported, to ship a ready-made setup;
-    * whether `$messageemotes` includes BTTV, 7TV and FFZ emotes, and lists emotes in message order.
+* **7TV emotes:** Mix It Up doesn't list them, and emote triggers only look at a message's words when no emotes are
+  listed. So in `Kappa EZ`, a trigger on the 7TV emote `EZ` doesn't fire.
+* **Real redeems, cheers and raids:** only simulated ones were tested, and we don't know what an anonymous cheer sends
+  as the user. Redeems and Bits need an Affiliate or Partner channel.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel
   points and Bits need it).
 * **Local port:** which one, and what happens when it's taken.

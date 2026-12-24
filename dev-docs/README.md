@@ -38,5 +38,5 @@ Pages describing behavior start with an alert giving their implementation status
 | Layers and images | Partially implemented: image rules, no attachment points |
 | Overlay (beast, vote meter) | Implemented |
 | Admin GUI | Implemented |
-| Mix It Up integration | Not yet implemented |
+| Mix It Up integration | Partially implemented: events arrive through hand-made web requests; nothing is sent back, no setup files |
 | Beast packs | Not yet implemented |

@@ -1,7 +1,8 @@
 # Mix It Up integration
 
-> [!WARNING]
-> **Not yet implemented.** This describes the planned design.
+> [!IMPORTANT]
+> **Partially implemented.** Mix It Up can send events to the beast with Web Request actions made by hand. The beast
+> doesn't call Mix It Up yet, and there are no ready-made setup files.
 
 Mix It Up is the first bot integration, because real feedback can come soonest from
 streamers who use it ([ADR 0003](decisions/0003-mix-it-up-as-the-first-integration.md)).
@@ -13,21 +14,30 @@ the beast, not the other way around.
 ## Inbound: Mix It Up to the beast
 
 The streamer adds a **Web Request** action to each relevant Mix It Up event command. The action sends a
-[standard event](standard-events.md) to the beast's local endpoint, with every value in the URL:
+[standard event](standard-events.md) to the beast's local endpoint, with every value in the URL. These four are tested
+([below](#what-was-tested)):
 
 ```
 http://localhost:<port>/event?kind=chat&platform=twitch&user_id=$userid&user=$username&text=$message&emotes=$messageemotes
+http://localhost:<port>/event?kind=redeem&platform=twitch&user_id=$userid&user=$username&reward=$rewardname&text=$message&amount=$rewardcost&unit=points
+http://localhost:<port>/event?kind=cheer&platform=twitch&user_id=$userid&user=$username&text=$message&amount=$bitsamount&unit=bits
+http://localhost:<port>/event?kind=raid&platform=twitch&user_id=$userid&user=$username&amount=$raidviewercount&unit=viewers
 ```
 
 | Mix It Up event | Useful special identifiers |
 |---|---|
 | Chat Message Received | `$message`, `$messageemotes` (comma-separated names), `$messageemotecount`, user identifiers |
 | Twitch Channel Points Redeemed | `$rewardname`, `$rewardcost`, `$message` |
-| Twitch Channel Bits Cheered | `$bitsamount`, `$message` |
+| Twitch Channel Bits Cheered | `$bitsamount`, `$message`, `$messagenocheermotes`, `$isanonymous` |
 | Subs, follows, raids | `$usersubmonths`, `$subsgiftedamount`, `$raidviewercount`, … |
 | Generic Donation (and per-service donation events) | `$donationsource`, `$donationamount` |
 
 `$userid` is Mix It Up's own id for the user, not the platform's. That's enough to tell chatters apart.
+
+`$messageemotes` lists a message's emotes in order, with repeats, and is empty when there are none. Twitch's own emotes
+are always included. BetterTTV and FrankerFaceZ emotes only count once "Show BetterTTV Emotes" and "Show FrankerFaceZ
+Emotes" are turned on in Mix It Up's chat settings (off by default; Mix It Up must be restarted). **7TV emotes aren't
+listed**, and we found no setting for them.
 
 The recommended setup is **forward events, map in the beast**: about six generic forwarding actions, set up once,
 with all mapping done in the beast's GUI. The beast's API also accepts direct calls (e.g. `/request?trait=mood&value=angry`) for
@@ -40,14 +50,34 @@ On a beast event such as "mood changed", the beast calls Mix It Up's API to run 
 commands (`GET /commands`) to offer them in a dropdown. This needs the Developer API enabled in Mix It Up's
 Services page.
 
+## Ready-made setup files
+
+The command editor exports a command to a `.miucommand` file, which is plain JSON containing the URL. Files we generate
+from it import correctly. An import only adds the actions to the command that's open, so the streamer needs one file per
+event, and still opens each event and saves it.
+
 ## Gotchas
 
+* **An identifier Mix It Up doesn't know stays in the text**, so the beast receives `$message` literally. If a shorter
+  identifier matches its beginning, that part is replaced: in the cheer test, `$messageemotes` arrived as the message
+  followed by `emotes`. Only use identifiers the event has.
 * **User-generated values go in the URL, not the body.** Mix It Up URL-encodes special identifiers in URLs but
   inserts them unescaped into the body, so a `"` in a chat message would break a JSON body.
 * **Web Request actions time out after 10 seconds.** The beast acknowledges at once and processes afterwards.
 * **Neither side authenticates callers.** Both Mix It Up's API and the beast's intake must bind to localhost only.
 * **Mix It Up is Windows-only.** End-to-end tests need a Windows VM or a Windows machine; see
   [Development setup](development-setup.md#testing-with-mix-it-up).
+
+## What was tested
+
+With Mix It Up 1.9.5 on Windows 11, on 2026-12-24:
+
+* **Real chat messages** in a Twitch channel: emotes, quotes, `&`, `%`, `#`, accented letters and emoji all arrived
+  intact.
+* **Simulated redeems, cheers and raids**, with the test button of each event command. Its dialog lets you choose the
+  values. The right triggers fired, and amounts below a trigger's minimum fired nothing.
+* **The Developer API:** listing the commands, and running one with special identifiers passed to it. It listened on
+  localhost only.
 
 Still to verify: see [Open questions](roadmap.md#open-questions).
 
