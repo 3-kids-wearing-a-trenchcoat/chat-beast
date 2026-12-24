@@ -118,7 +118,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | **Instant mode** | The newest live request wins at once, and stays for a minimum time. |
 | **Vote mode** | One active request per chatter and priority level; their newest replaces the old one. Requests expire. The value with the most votes wins, with a margin against flicker. |
 | **Overrides** | A trigger can set a trait's value for N seconds, whatever its mode says, e.g. surprised on a raid or ecstatic on a big donation. |
-| **Vote meter overlay** | The vote mode's display: an optional second Browser Source showing the current tallies. |
+| **Vote meter (built)** | The vote mode's display: the current tallies, on the same overlay as the beast. The streamer chooses when it shows, and which triggers bring it up ([ADR 0029](decisions/0029-the-vote-meter-is-part-of-the-overlay.md)). |
 | **Beast events to the bot** | A fixed set (at minimum "mood changed"), always emitted ([Standard events](standard-events.md#beast-events)). |
 | **Admin preview** | The live overlay embedded in the admin GUI. |
 | **Simulate panel** | Fire fake events of any kind from the GUI, at the real beast. |

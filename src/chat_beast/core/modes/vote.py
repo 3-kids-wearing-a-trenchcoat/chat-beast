@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from chat_beast.core.modes.base import DecisionMode, HeldValue
+from chat_beast.core.modes.base import DecisionMode, HeldValue, Tally
 from chat_beast.core.requests import LiveRequests, Priority, Request
 from chat_beast.core.settings import Settings
 
@@ -53,8 +53,9 @@ class VoteMode:
         self._margin_percent = settings.margin_percent
         self._held.minimum_seconds = settings.minimum_seconds
 
-    def display(self) -> dict[str, object]:
-        return {"votes": _count(self._requests.highest_level())}
+    def display(self) -> Tally:
+        requests = self._requests.highest_level()
+        return Tally(_count(requests), sum(request.brings_up_meter for request in requests))
 
     def _winner(self, requests: list[Request], priority: Priority) -> str:
         votes = _count(requests)

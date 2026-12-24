@@ -204,6 +204,15 @@ class _TriggerForm:
             self._group = ui.select(
                 STRENGTHS, value=trigger.group if trigger else Group.HIGH, label="As"
             )
+            # Outside the vote mode, it would only raise questions. It keeps what was set.
+            votes = store.settings.traits[MOOD].mode.type == "vote"
+            self._meter = ui.switch(
+                "Its votes make the vote meter appear",
+                value=data.get("brings_up_meter") is not False,
+            )
+            self._meter.bind_visibility_from(
+                self._group, "value", lambda group: votes and group is not Group.OVERRIDES
+            )
             self._problem = ui.label().classes("rejected")
             with ui.element("div").classes("buttons"):
                 ui.button("Save", on_click=self._save).props("no-caps")
@@ -333,6 +342,8 @@ class _TriggerForm:
             data["action"] = "override"
         else:
             data["priority"] = group.name.lower()
+            if not self._meter.value:
+                data["brings_up_meter"] = False
         return data
 
     def _linked_emotes(self) -> dict[str, str]:

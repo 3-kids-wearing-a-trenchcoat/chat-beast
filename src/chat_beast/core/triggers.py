@@ -31,14 +31,18 @@ class _Trigger(Settings):
     action: Literal["request", "override"] = "request"
     priority: PrioritySetting = None
     """Only for requests. If it isn't set, they get the type's default."""
+    brings_up_meter: bool | None = None
+    """Only for requests: whether they bring up the vote meter. They do if it isn't set."""
     default_priority: ClassVar[Priority] = Priority.HIGH
 
     @model_validator(mode="after")
-    def _check_priority(self) -> Self:
+    def _check_action(self) -> Self:
         if self.action == "override" and self.priority is not None:
             raise ValueError(
                 "an override has no priority: the order of the triggers decides which one wins"
             )
+        if self.action == "override" and self.brings_up_meter is not None:
+            raise ValueError("an override isn't a vote, so it can't bring up the vote meter")
         return self
 
     @property
@@ -71,7 +75,13 @@ class _Trigger(Settings):
         if self.action == "override":
             return Override(value, self.lasts_seconds)
         priority = self.priority or self.default_priority
-        return Request(value, priority, self.lasts_seconds, event.requester)
+        return Request(
+            value,
+            priority,
+            self.lasts_seconds,
+            event.requester,
+            brings_up_meter=self.brings_up_meter is not False,
+        )
 
     def _wanted_value(self, event: StandardEvent) -> str | None:
         """The value to ask for, or None if the event doesn't fire the trigger."""

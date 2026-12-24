@@ -45,6 +45,8 @@ class Request:
     lifetime: float
     """In seconds."""
     requester: Requester | None = None
+    brings_up_meter: bool = True
+    """Whether it counts towards showing the vote meter."""
 
 
 class LiveRequests:

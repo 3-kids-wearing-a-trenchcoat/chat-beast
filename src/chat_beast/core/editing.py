@@ -12,6 +12,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from chat_beast.core.beast import BeastSettings
 from chat_beast.core.events import StandardEvent
+from chat_beast.core.meter import MeterSettings
 from chat_beast.core.modes import ModeSettings
 from chat_beast.core.traits import TraitSettings
 from chat_beast.core.triggers import Group, TriggerSettings
@@ -144,14 +145,30 @@ def place(settings: BeastSettings, placement: Mapping[str, float]) -> Edit:
     return _edit("Moved or resized the beast", settings, data)
 
 
-def change_mode(settings: BeastSettings, trait: str, mode: ModeSettings) -> Edit:
-    """Switch to another decision mode, which drops the live requests, or only change the settings
-    of the current one."""
+def place_meter(settings: BeastSettings, trait: str, placement: Mapping[str, float]) -> Edit:
+    """Change the fields of the vote meter's placement that are given."""
+    data = settings.model_dump()
+    meter = data["traits"][trait]["meter"]
+    meter["placement"] = {**meter["placement"], **placement}
+    return _edit("Moved or resized the vote meter", settings, data)
+
+
+def change_mode(
+    settings: BeastSettings, trait: str, mode: ModeSettings, meter: MeterSettings
+) -> Edit:
+    """Change how a trait is decided, and when its vote meter shows. Switching to another decision
+    mode drops the live requests."""
+    before = settings.traits[trait].mode
     data = settings.model_dump()
     data["traits"][trait]["mode"] = mode.model_dump()
-    if mode.type == settings.traits[trait].mode.type:
-        return _edit(f"Changed the {mode.type} mode", settings, data)
-    return _edit(f"Switched to the {mode.type} mode", settings, data)
+    data["traits"][trait]["meter"] = meter.model_dump()
+    if mode.type != before.type:
+        description = f"Switched to the {mode.type} mode"
+    elif mode != before:
+        description = f"Changed the {mode.type} mode"
+    else:
+        description = "Changed when the vote meter shows"
+    return _edit(description, settings, data)
 
 
 def make_trigger(data: Mapping[str, Any]) -> TriggerSettings:

@@ -4,7 +4,7 @@ from typing import get_args
 
 import pytest
 
-from chat_beast.core.modes import DecisionMode, InstantSettings, ModeSettings, VoteSettings
+from chat_beast.core.modes import DecisionMode, InstantSettings, ModeSettings, Tally, VoteSettings
 from chat_beast.core.requests import Priority, Request
 
 LOW, HIGH = Priority.LOW, Priority.HIGH
@@ -175,13 +175,13 @@ class TestVote:
         votes(mode, "angry", 2, now=0)
         votes(mode, "happy", 3, now=1)
         assert mode.value() == "happy"
-        assert mode.display() == {"votes": {"angry": 2, "happy": 3}}
+        assert mode.display() == Tally({"angry": 2, "happy": 3}, for_meter=5)
 
     def test_a_new_vote_replaces_the_chatters_old_one(self) -> None:
         mode = vote()
         votes(mode, "happy", 3, now=0, group="fans")
         votes(mode, "angry", 2, now=1, group="fans")
-        assert mode.display() == {"votes": {"happy": 1, "angry": 2}}
+        assert mode.display() == Tally({"happy": 1, "angry": 2}, for_meter=3)
         assert mode.value() == "angry"
 
     def test_spamming_does_not_help(self) -> None:

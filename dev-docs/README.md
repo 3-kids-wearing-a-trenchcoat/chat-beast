@@ -36,7 +36,7 @@ Pages describing behavior start with an alert giving their implementation status
 | Moods (the first trait) | Implemented |
 | Decision modes (instant, vote) and overrides | Implemented |
 | Layers and images | Partially implemented: image rules, no attachment points |
-| Overlay (beast, vote meter) | Partially implemented: the beast |
+| Overlay (beast, vote meter) | Implemented |
 | Admin GUI | Implemented |
 | Mix It Up integration | Not yet implemented |
 | Beast packs | Not yet implemented |

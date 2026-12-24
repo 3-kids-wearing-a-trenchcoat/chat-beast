@@ -8,6 +8,7 @@ from pydantic import Field, model_validator
 
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.layers import Layer
+from chat_beast.core.meter import MeterView
 from chat_beast.core.overrides import Override
 from chat_beast.core.placement import Placement
 from chat_beast.core.requests import Priority, Request
@@ -87,6 +88,14 @@ class Beast:
         """The images to show, from the bottom layer to the top."""
         images = (layer.image(self.values) for layer in self._settings.layers)
         return [image for image in images if image is not None]
+
+    def meters(self) -> list[MeterView]:
+        """The vote meters that can show, one for each trait that has one."""
+        return [
+            MeterView(name, self._settings.traits[name].meter.placement, trait.bars())
+            for name, trait in self._traits.items()
+            if trait.has_meter
+        ]
 
     def handle(self, event: StandardEvent, now: float) -> list[TraitChange]:
         """An event arrived."""

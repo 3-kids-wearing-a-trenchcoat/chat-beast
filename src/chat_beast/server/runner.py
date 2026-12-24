@@ -11,6 +11,7 @@ from chat_beast.core.beast import Beast, TraitChange
 from chat_beast.core.editing import Edit
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.history import History
+from chat_beast.core.meter import MeterView
 from chat_beast.core.placement import Placement
 
 TICK_SECONDS = 0.1
@@ -30,6 +31,7 @@ class Scene:
     images: list[str]
     """From the bottom layer to the top."""
     placement: Placement
+    meters: list[MeterView]
 
 
 class Picture:
@@ -60,7 +62,7 @@ class Runner:
     """
 
     def __init__(self, beast: Beast, outputs: Sequence[Output] = ()) -> None:
-        self.picture = Picture(Scene(beast.images(), beast.placement))
+        self.picture = Picture(_scene(beast))
         self.history = History()
         self._beast = beast
         self._events: asyncio.Queue[tuple[StandardEvent, bool]] = asyncio.Queue(MAX_WAITING_EVENTS)
@@ -124,13 +126,17 @@ class Runner:
         self._announce(self._beast.handle(event, now) if event else self._beast.tick(now))
 
     def _announce(self, changes: list[TraitChange]) -> None:
-        self.picture.show(Scene(self._beast.images(), self._beast.placement))
+        self.picture.show(_scene(self._beast))
         for change in changes:
             for _, waiting in self._outputs:
                 try:
                     waiting.put_nowait(change)
                 except asyncio.QueueFull:
                     logger.warning("An output is too slow, so it misses %r", change)
+
+
+def _scene(beast: Beast) -> Scene:
+    return Scene(beast.images(), beast.placement, beast.meters())
 
 
 async def _deliver(output: Output, changes: asyncio.Queue[TraitChange]) -> None:

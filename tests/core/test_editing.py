@@ -16,6 +16,7 @@ from chat_beast.core.editing import (
     uses,
 )
 from chat_beast.core.events import StandardEvent
+from chat_beast.core.meter import MeterSettings
 from chat_beast.core.modes import InstantSettings, VoteSettings
 
 DATA: dict[str, Any] = {
@@ -211,7 +212,7 @@ class TestTheRunningBeast:
         beast = Beast(SETTINGS)
         beast.handle(RAID, 0)
         beast.handle(FOLLOW, 0)
-        edit = change_mode(SETTINGS, "mood", VoteSettings(type="vote"))
+        edit = change_mode(SETTINGS, "mood", VoteSettings(type="vote"), MeterSettings())
         assert edit.description == "Switched to the vote mode"
         assert apply(beast, edit, now=30) == []
         assert beast.values == {"mood": "happy"}
@@ -222,7 +223,8 @@ class TestTheRunningBeast:
     def test_other_settings_for_the_same_mode_keep_requests(self) -> None:
         beast = Beast(SETTINGS)
         beast.handle(POG, 0)
-        edit = change_mode(SETTINGS, "mood", InstantSettings(type="instant", minimum_seconds=5))
+        longer = InstantSettings(type="instant", minimum_seconds=5)
+        edit = change_mode(SETTINGS, "mood", longer, MeterSettings())
         assert edit.description == "Changed the instant mode"
         assert apply(beast, edit) == []
         assert beast.values == {"mood": "happy"}

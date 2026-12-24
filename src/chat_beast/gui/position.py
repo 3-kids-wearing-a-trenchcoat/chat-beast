@@ -1,12 +1,15 @@
-"""The Position tab: placing the beast on a large view of the screen (ADR 0025)."""
+"""The Position tab: placing the beast and the vote meter on a large view of the screen (ADRs 0025
+and 0029)."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from nicegui import ui
 
-from chat_beast.core.editing import EditError, place
-from chat_beast.gui.parts import REFRESH_SECONDS, Store
+from chat_beast.core.beast import BeastSettings
+from chat_beast.core.editing import Edit, EditError, place, place_meter
+from chat_beast.gui.parts import MOOD, REFRESH_SECONDS, Store, keep_fresh
 
 SPOTS = [
     ("Top left", "north_west", 0, 0),
@@ -22,55 +25,110 @@ SPOTS = [
 SMALLEST = 5
 
 
-class _Stage(ui.element, component="stage.js"):
-    """The whole screen, on which the beast can be dragged."""
+@dataclass(frozen=True)
+class _Item:
+    """Something that can be placed."""
 
-    def __init__(self, on_place: Callable[[dict[str, float]], None]) -> None:
+    name: str
+    trait: str | None
+    """The trait whose vote meter it is. None for the beast."""
+    size_field: str
+    size_of: str
+    """What the size is a percentage of."""
+
+    def size(self, settings: BeastSettings) -> float:
+        if self.trait is None:
+            return settings.placement.height_percent
+        return settings.traits[self.trait].meter.placement.width_percent
+
+
+BEAST = _Item("Beast", None, "height_percent", "height")
+METER = _Item("Vote meter", MOOD, "width_percent", "width")
+
+
+class _Stage(ui.element, component="stage.js"):
+    """The whole screen, on which the beast and the vote meter can be dragged."""
+
+    def __init__(self, on_place: Callable[[dict[str, Any]], None]) -> None:
         super().__init__()
         self.on("place", lambda event: on_place(event.args))
 
 
 def position_tab(store: Store) -> None:
-    shown = store.settings.placement
-
-    def save(placement: Mapping[str, Any]) -> None:
-        nonlocal shown
+    def save(trait: str | None, placement: dict[str, float]) -> None:
+        settings = store.settings
         try:
-            edit = place(store.settings, placement)
-            if edit.settings != store.settings:
+            edit: Edit
+            if trait is None:
+                edit = place(settings, placement)
+            else:
+                edit = place_meter(settings, trait, placement)
+            if edit.settings != settings:
                 store.save(edit)
-                shown = store.settings.placement
         except EditError as error:
             ui.notify(str(error), type="negative")
 
-    def move_to(x: float, y: float) -> None:
-        save({"x_percent": x, "y_percent": y})
+    def drop(dropped: dict[str, Any]) -> None:
+        save(dropped.pop("trait"), dropped)
 
-    ui.label("Drag the beast to where it should stand. On stream, it moves when you let go.")
-    stage = _Stage(save)
-    with ui.element("div").classes("placing"):
+    ui.label(
+        "Drag the beast, or the vote meter if you use it, to where it should stand. On stream, it "
+        "moves when you let go."
+    )
+    stage = _Stage(drop)
+    _controls(store, stage, BEAST, save)
+    keep_fresh(
+        lambda: _uses_meter(store.settings),
+        lambda: _controls(store, stage, METER, save) if _uses_meter(store.settings) else None,
+    )
+
+
+def _uses_meter(settings: BeastSettings) -> bool:
+    if MOOD not in settings.traits:
+        return False
+    trait = settings.traits[MOOD]
+    return trait.mode.type == "vote" and trait.meter.show != "never"
+
+
+def _controls(
+    store: Store, stage: _Stage, item: _Item, save: Callable[[str | None, dict[str, float]], None]
+) -> None:
+    """Buttons for an item's position, and a slider for its size."""
+    shown = item.size(store.settings)
+
+    def move_to(x: float, y: float) -> None:
+        save(item.trait, {"x_percent": x, "y_percent": y})
+
+    def resize(percent: float) -> None:
+        nonlocal shown
+        save(item.trait, {item.size_field: percent})
+        shown = item.size(store.settings)  # So that an Undo right after this is noticed.
+
+    with ui.element("div").classes("placing").props(f'role=group aria-label="{item.name}"'):
+        ui.label(item.name).classes("subheading")
         with ui.element("div").classes("spots"):
             for name, icon, x, y in SPOTS:
                 ui.button(icon=icon, on_click=lambda _, x=x, y=y: move_to(x, y)).props(
                     f'flat dense aria-label="{name}"'
                 ).tooltip(name)
         with ui.element("div").classes("size"):
-            size = ui.slider(min=SMALLEST, max=100, value=shown.height_percent).props(
-                'aria-label="Size"'
-            )
+            size = ui.slider(min=SMALLEST, max=100, value=shown).props('aria-label="Size"')
             label = ui.label()
-            size.on("change", lambda event: save({"height_percent": event.args}))
+            size.on("change", lambda event: resize(event.args))
             # Until it's released, only this view shows the new size.
+            trait = "null" if item.trait is None else f"'{item.trait}'"
             size.on(
                 "update:model-value",
-                js_handler=f"(size) => runMethod({stage.id}, 'resize', [size])",
+                js_handler=f"(size) => runMethod({stage.id}, 'resize', [size, {trait}])",
             )
-            label.bind_text_from(size, "value", lambda value: f"Size: {value:g}% of the height")
+            label.bind_text_from(
+                size, "value", lambda value: f"Size: {value:g}% of the {item.size_of}"
+            )
 
     def update() -> None:
         nonlocal shown
-        if store.settings.placement != shown:
-            shown = store.settings.placement
-            size.set_value(shown.height_percent)
+        if item.size(store.settings) != shown:
+            shown = item.size(store.settings)
+            size.set_value(shown)
 
     ui.timer(REFRESH_SECONDS, update)

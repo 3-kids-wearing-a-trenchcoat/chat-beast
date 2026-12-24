@@ -95,7 +95,8 @@ fires several triggers for the same trait, where only the highest counts.
 
 Settings are split: a request's **priority level** and **lifetime** are set on the trigger that sends it, while
 the mode's settings (the minimum time a value stays, the vote mode's margin) belong to the mode. A mode
-may offer its own display as an optional overlay, such as the vote mode's vote meter.
+may offer its own display on the overlay, such as the vote mode's vote meter. The streamer chooses when the meter shows,
+and each trigger whether its votes bring it up ([ADR 0029](decisions/0029-the-vote-meter-is-part-of-the-overlay.md)).
 
 A decision mode is an object that keeps its own state
 ([ADR 0010](decisions/0010-decision-modes-keep-their-own-state.md)). It receives requests and the passage of time, and

@@ -1,10 +1,21 @@
 """What decision modes have in common."""
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Protocol
 
 from chat_beast.core.requests import Priority, Request
 from chat_beast.core.settings import Settings
+
+
+@dataclass(frozen=True)
+class Tally:
+    """How a vote stands, for the vote meter."""
+
+    votes: Mapping[str, int]
+    """The votes that count now, for each value that has any."""
+    for_meter: int
+    """How many of them bring up the meter."""
 
 
 class DecisionMode(Protocol):
@@ -28,7 +39,7 @@ class DecisionMode(Protocol):
     def change_settings(self, settings: Settings) -> None:
         """The streamer changed the settings of this same mode. Keep the requests."""
 
-    def display(self) -> dict[str, object] | None:
+    def display(self) -> Tally | None:
         """Data for the mode's own overlay, or None if it has none."""
 
 

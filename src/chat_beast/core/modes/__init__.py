@@ -8,11 +8,11 @@ from typing import Annotated
 
 from pydantic import Field
 
-from chat_beast.core.modes.base import DecisionMode
+from chat_beast.core.modes.base import DecisionMode, Tally
 from chat_beast.core.modes.instant import InstantSettings
 from chat_beast.core.modes.vote import VoteSettings
 
 ModeSettings = Annotated[InstantSettings | VoteSettings, Field(discriminator="type")]
 """The settings of any decision mode."""
 
-__all__ = ["DecisionMode", "InstantSettings", "ModeSettings", "VoteSettings"]
+__all__ = ["DecisionMode", "InstantSettings", "ModeSettings", "Tally", "VoteSettings"]

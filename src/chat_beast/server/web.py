@@ -1,6 +1,7 @@
 """The web app: `/event` for bots, `/beast` for OBS."""
 
 import asyncio
+import dataclasses
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -14,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from chat_beast.server.access import LocalOnly
 from chat_beast.server.intake import InvalidEvent, parse_event
-from chat_beast.server.runner import Runner
+from chat_beast.server.runner import Runner, Scene
 
 OVERLAY = Path(__file__).parents[1] / "overlay"
 
@@ -76,10 +77,8 @@ def create_app(images_folder: Path, runner: Runner) -> FastAPI:
 
         async def send_pictures() -> None:
             async for scene in runner.picture.follow():
-                urls = [f"/images/{quote(image)}" for image in scene.images]
                 try:
-                    placement = scene.placement.model_dump()
-                    await socket.send_json({"images": urls, "placement": placement})
+                    await socket.send_json(_state(scene))
                 except WebSocketDisconnect:
                     return
 
@@ -91,6 +90,24 @@ def create_app(images_folder: Path, runner: Runner) -> FastAPI:
             sending.cancel()
 
     return app
+
+
+def _state(scene: Scene) -> dict[str, object]:
+    """A scene as the overlay gets it."""
+    return {
+        "images": [f"/images/{quote(image)}" for image in scene.images],
+        "placement": scene.placement.model_dump(),
+        "meters": [
+            {
+                "trait": meter.trait,
+                "placement": meter.placement.model_dump(),
+                "bars": None
+                if meter.bars is None
+                else [dataclasses.asdict(bar) for bar in meter.bars],
+            }
+            for meter in scene.meters
+        ],
+    }
 
 
 def _reply(code: int, status: str, reason: str | None = None) -> JSONResponse:
