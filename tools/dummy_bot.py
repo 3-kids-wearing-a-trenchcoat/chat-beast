@@ -9,6 +9,7 @@ Like a real bot, it knows nothing about Chat Beast's code (ADR 0008).
 """
 
 import argparse
+import io
 import json
 import random
 import sys
@@ -146,6 +147,10 @@ def main() -> int:
         command.add_argument("--chatters", type=int, default=20, help="default: %(default)s")
         command.add_argument("--seconds", type=float, default=10, help="default: %(default)s")
     options = parser.parse_args()
+
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        # Escape what the output's encoding lacks, such as emoji on Windows, instead of failing.
+        sys.stdout.reconfigure(errors="backslashreplace")
 
     bot = Bot(options.port)
     try:
