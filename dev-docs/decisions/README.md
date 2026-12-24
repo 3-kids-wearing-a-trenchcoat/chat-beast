@@ -56,3 +56,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0027](0027-triggers-are-edited-in-one-ranked-list.md) | Triggers are edited in one ranked list | Accepted |
 | [0028](0028-switching-the-decision-mode-asks-first.md) | Switching the decision mode asks first | Accepted |
 | [0029](0029-the-vote-meter-is-part-of-the-overlay.md) | The vote meter is part of the overlay, and triggers can bring it up | Accepted |
+| [0030](0030-the-words-of-a-message-count-as-emotes.md) | The words of a message always count as emotes | Accepted |

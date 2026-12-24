@@ -37,7 +37,8 @@ http://localhost:<port>/event?kind=raid&platform=twitch&user_id=$userid&user=$us
 `$messageemotes` lists a message's emotes in order, with repeats, and is empty when there are none. Twitch's own emotes
 are always included. BetterTTV and FrankerFaceZ emotes only count once "Show BetterTTV Emotes" and "Show FrankerFaceZ
 Emotes" are turned on in Mix It Up's chat settings (off by default; Mix It Up must be restarted). **7TV emotes aren't
-listed**, and we found no setting for them.
+listed**, and we found no setting for them. Emote triggers work for all of these anyway, because they also check the
+message's words ([ADR 0030](decisions/0030-the-words-of-a-message-count-as-emotes.md)).
 
 The recommended setup is **forward events, map in the beast**: about six generic forwarding actions, set up once,
 with all mapping done in the beast's GUI. The beast's API also accepts direct calls (e.g. `/request?trait=mood&value=angry`) for

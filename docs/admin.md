@@ -73,6 +73,10 @@ Click a trigger to change it, or **Add trigger** for a new one. Choose what sets
 whether it's an override or a request. For cheers, raids and donations, you can set a minimum, or leave it empty so that
 every one counts. In the form of a trigger, you can also duplicate or delete it. **Undo** brings a deleted trigger back.
 
+For emotes, type each name exactly as it's written in chat, including capital letters. BetterTTV, FrankerFaceZ and 7TV
+emotes work too. If a message has several of your emotes, the last one counts. An ordinary word that's spelled exactly the
+same also counts.
+
 ### Changing the order
 
 When one event sets off several triggers, or two overrides overlap, the one higher in the list wins. Drag a trigger by its

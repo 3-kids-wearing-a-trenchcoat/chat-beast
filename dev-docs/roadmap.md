@@ -150,8 +150,6 @@ The first features, built as vertical slices. Each one brings its streamer guide
 
 ## Open questions
 
-* **7TV emotes:** Mix It Up doesn't list them, and emote triggers only look at a message's words when no emotes are
-  listed. So in `Kappa EZ`, a trigger on the 7TV emote `EZ` doesn't fire.
 * **Real redeems, cheers and raids:** only simulated ones were tested, and we don't know what an anonymous cheer sends
   as the user. Redeems and Bits need an Affiliate or Partner channel.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel

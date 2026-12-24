@@ -89,7 +89,8 @@ class _Trigger(Settings):
 
 
 class EmotesTrigger(_Trigger):
-    """Emotes in chat, each linked to a value. The last linked emote in a message counts."""
+    """Emotes in chat, each linked to a value. The last linked emote in a message counts, whether
+    or not the bot recognized it as an emote."""
 
     type: Literal["emotes"]
     emotes: dict[str, str] = Field(min_length=1)
@@ -108,10 +109,12 @@ class EmotesTrigger(_Trigger):
     def _wanted_value(self, event: StandardEvent) -> str | None:
         if event.kind != "chat":
             return None
-        # Not every bot lists the emotes, so fall back to the words in the message.
-        for word in reversed(event.emotes or (event.text or "").split()):
-            if word in self.emotes:
-                return self.emotes[word]
+        # Bots don't list every emote, so the words in the message count too. They come first,
+        # because they show which emote is last (ADR 0030).
+        for names in ((event.text or "").split(), event.emotes):
+            for name in reversed(names):
+                if name in self.emotes:
+                    return self.emotes[name]
         return None
 
 

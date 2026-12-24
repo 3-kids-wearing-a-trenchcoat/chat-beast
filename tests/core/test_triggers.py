@@ -48,6 +48,20 @@ def test_words_are_used_when_the_bot_lists_no_emotes() -> None:
     assert asked_value(chat("wow BabyRage nice PogChamp ok")) == "happy"
 
 
+def test_words_count_beside_the_listed_emotes() -> None:
+    assert asked_value(chat("Kappa BabyRage", emotes=("Kappa",))) == "angry"
+    assert asked_value(chat("PogChamp BabyRage", emotes=("PogChamp",))) == "angry"
+    assert asked_value(chat("BabyRage PogChamp", emotes=("BabyRage",))) == "happy"
+
+
+def test_only_whole_words_with_the_same_case_count() -> None:
+    assert asked_value(chat("PogChamps pogchamp", emotes=("Kappa",))) is None
+
+
+def test_listed_emotes_count_when_the_text_writes_them_differently() -> None:
+    assert asked_value(chat("[emote:123:BabyRage]", emotes=("BabyRage",))) == "angry"
+
+
 def test_emotes_only_count_in_chat() -> None:
     event = StandardEvent(kind="cheer", user=ANN, emotes=("PogChamp",))
     assert EMOTES.match(event) is None
