@@ -98,9 +98,21 @@ From [ADR 0004](decisions/0004-python-stack.md):
   Browser Source is Chromium, so this matches what streamers see.
 * **The dummy bot** (`tools/dummy_bot.py`) and its control panel (`tools/dummy_panel.py`), to send fake events to the
   event intake.
-* **OBS Studio**, for checks in the real environment. Its built-in obs-websocket server lets scripts add sources
-  and take source screenshots. On Arch, the Flatpak (`com.obsproject.Studio`) includes Browser Source; check
-  whether the repository package does before relying on it.
+* **OBS Studio**, for checks in the real environment ([below](#checking-the-overlay-in-obs)). On Arch, the repository
+  package (`obs-studio`) includes Browser Source.
+
+## Checking the overlay in OBS
+
+Add `http://localhost:8420/beast` as a Browser Source, as large as the canvas (such as 1920 x 1080), above a brightly
+colored source that shows whether the overlay is transparent.
+
+Scripts can do this too, and take screenshots, through OBS's built-in obs-websocket server (**Tools → WebSocket Server
+Settings**). It accepts connections from the whole network, so keep its password on, and turn it off afterward.
+
+**If the source stays blank,** look in OBS's log for `Cannot create EGLImage`. OBS then can't show what its browser drew
+with the graphics card, whatever the page is. Turn off **Settings → Advanced → Sources → Enable Browser Source Hardware
+Acceleration** and restart OBS. This happened on Arch with OBS 33.0.3, CEF 158 (OBS was built for 156), Mesa 26.3.3 and an
+AMD graphics card on Wayland. The exact cause isn't known.
 
 ## Testing with Mix It Up
 
