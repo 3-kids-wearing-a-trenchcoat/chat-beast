@@ -55,3 +55,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0026](0026-decision-modes-follow-edited-values.md) | Decision modes follow edited values | Accepted |
 | [0027](0027-triggers-are-edited-in-one-ranked-list.md) | Triggers are edited in one ranked list | Accepted |
 | [0028](0028-switching-the-decision-mode-asks-first.md) | Switching the decision mode asks first | Accepted |
+| [0029](0029-the-vote-meter-is-part-of-the-overlay.md) | The vote meter is part of the overlay, and triggers can bring it up | Accepted |
