@@ -126,3 +126,12 @@ such as with a redeem. Once it's there, it shows all votes that count.
 This tab shows your whole stream. Drag the beast to where it should stand; on stream, it moves when you let go. The arrow
 buttons move it to a corner, an edge or the center, and the slider sets its size. If you use the vote meter, you can place
 it in the same way. While there are no votes, this tab shows an example of it.
+
+## If the beast doesn't show in OBS
+
+1. Make sure Chat Beast is running, and that you see the beast on the admin page.
+2. In OBS, open the properties of the beast's Browser Source. Its URL should be `http://localhost:8420/beast`, and its
+   width and height should match your stream, such as 1920 and 1080.
+3. If it's still missing, OBS may have trouble with your graphics card. In OBS, open **Settings → Advanced**, turn off
+   **Enable Browser Source Hardware Acceleration** under **Sources**, and restart OBS. This applies to all your Browser
+   Sources, and you can turn it back on at any time.
