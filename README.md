@@ -13,7 +13,7 @@ raids, donations and emotes in chat send requests for the beast's mood, and a de
 * **Works:** moods with your own images, triggers, the instant and vote modes, the vote meter, and an admin page to set
   everything up and test it. The overlay was checked in OBS on Linux and Windows.
 * **Partly works:** Mix It Up can send events to the beast, but its web requests have to be made by hand. This was tested
-  with real chat messages, and with simulated redeems, cheers and raids.
+  with real chat messages, and with simulated redeems, cheers, raids, subs, follows and donations.
 * **Doesn't exist yet:** telling the bot when the mood changes, sharing a beast as one file, and a Windows build.
 
 What's planned is in the [roadmap](dev-docs/roadmap.md).

@@ -14,7 +14,7 @@ the beast, not the other way around.
 ## Inbound: Mix It Up to the beast
 
 The streamer adds a **Web Request** action to each relevant Mix It Up event command. The action sends a
-[standard event](standard-events.md) to the beast's local endpoint, with every value in the URL. These four are tested
+[standard event](standard-events.md) to the beast's local endpoint, with every value in the URL. These are tested
 ([below](#what-was-tested)):
 
 ```
@@ -22,6 +22,9 @@ http://localhost:<port>/event?kind=chat&platform=twitch&user_id=$userid&user=$us
 http://localhost:<port>/event?kind=redeem&platform=twitch&user_id=$userid&user=$username&reward=$rewardname&text=$message&amount=$rewardcost&unit=points
 http://localhost:<port>/event?kind=cheer&platform=twitch&user_id=$userid&user=$username&text=$message&amount=$bitsamount&unit=bits
 http://localhost:<port>/event?kind=raid&platform=twitch&user_id=$userid&user=$username&amount=$raidviewercount&unit=viewers
+http://localhost:<port>/event?kind=follow&platform=twitch&user_id=$userid&user=$username
+http://localhost:<port>/event?kind=sub&platform=twitch&user_id=$userid&user=$username
+http://localhost:<port>/event?kind=donation&user_id=$userid&user=$username&text=$donationmessage&amount=$donationamountnumber&unit=$donationcurrency
 ```
 
 | Mix It Up event | Useful special identifiers |
@@ -29,8 +32,22 @@ http://localhost:<port>/event?kind=raid&platform=twitch&user_id=$userid&user=$us
 | Chat Message Received | `$message`, `$messageemotes` (comma-separated names), `$messageemotecount`, user identifiers |
 | Twitch Channel Points Redeemed | `$rewardname`, `$rewardcost`, `$message` |
 | Twitch Channel Bits Cheered | `$bitsamount`, `$message`, `$messagenocheermotes`, `$isanonymous` |
-| Subs, follows, raids | `$usersubmonths`, `$subsgiftedamount`, `$raidviewercount`, … |
-| Generic Donation (and per-service donation events) | `$donationsource`, `$donationamount` |
+| Twitch Channel Raided | `$raidviewercount` |
+| Twitch Channel Followed | None besides the user identifiers |
+| Twitch Channel Subscribed | `$usersubplan` (`Prime`, `Tier 1`, …), `$message`, `$usersubdurationmonths` |
+| Twitch Channel Resubscribed | `$usersubplan`, `$message`, `$usersubmonths`, `$usersubstreak` |
+| Twitch Channel Subscription Gifted | `$usersubplan`, `$targetusername` (who received it), `$isanonymous`; the user is the giver |
+| Twitch Channel Mass Subscriptions Gifted | `$subsgiftedamount`, `$usersubplan`, `$isanonymous`; the user is the giver |
+| Generic Donation (and per-service donation events) | `$donationamountnumber`, `$donationcurrency`, `$donationmessage`, `$donationsource` |
+
+Mix It Up also has **Generic** versions of the follow, sub and raid events, which run for every platform. They know fewer
+values (e.g. no `$usersubpoints`), and if a streamer sets up both versions, both run. `$streamingplatform` gives the
+platform's name (`Twitch`). The beast tells chatters apart by platform too, including upper and lower case, so all of a
+streamer's web requests must send the platform in the same way.
+
+**Subs are four events:** new, renewed, gifted and mass gifted. A mass gift doesn't arrive twice by default: according to
+Mix It Up's docs, its setting "Mass Gifted Subs Filter Amount" decides whether the individual gifts or the mass gift are
+reported. Ours was on and set to 1, so a gift of two or more subs is one mass gift. With the filter off or at 0, both arrive.
 
 `$userid` is Mix It Up's own id for the user, not the platform's. That's enough to tell chatters apart.
 
@@ -59,9 +76,14 @@ event, and still opens each event and saves it.
 
 ## Gotchas
 
-* **An identifier Mix It Up doesn't know stays in the text**, so the beast receives `$message` literally. If a shorter
+* **An identifier that's unknown or empty stays in the text**, so the beast receives `$message` literally. That includes
+  `$donationcurrency` when a donation service doesn't give the currency: the beast then gets the unit `$donationcurrency`, and
+  no trigger with a minimum amount fires. If a shorter
   identifier matches its beginning, that part is replaced: in the cheer test, `$messageemotes` arrived as the message
   followed by `emotes`. Only use identifiers the event has.
+* **`$donationamount` is for display** (`$12.34`, or `12,34 €` with German formatting), and the beast rejects it. Use
+  `$donationamountnumber`, which stayed `12.34` in both.
+* **Many events count once per user until Mix It Up restarts,** such as follows, subs and raids on Twitch.
 * **User-generated values go in the URL, not the body.** Mix It Up URL-encodes special identifiers in URLs but
   inserts them unescaped into the body, so a `"` in a chat message would break a JSON body.
 * **Web Request actions time out after 10 seconds.** The beast acknowledges at once and processes afterwards.
@@ -71,12 +93,16 @@ event, and still opens each event and saves it.
 
 ## What was tested
 
-With Mix It Up 1.9.5 on Windows 11, on 2026-12-24:
+With Mix It Up 1.9.5 on Windows 11, on 2026-12-24 and 2026-12-25:
 
 * **Real chat messages** in a Twitch channel: emotes, quotes, `&`, `%`, `#`, accented letters and emoji all arrived
   intact.
 * **Simulated redeems, cheers and raids**, with the test button of each event command. Its dialog lets you choose the
   values. The right triggers fired, and amounts below a trigger's minimum fired nothing.
+* **Simulated follows, subs, gifted subs, mass gifts and donations**, in the same way. All arrived and fired the right
+  triggers, except donations without a currency (see [Gotchas](#gotchas)). In the test dialog, the currency is empty until
+  you fill it in.
+* **Donation amounts with German number formatting,** also with Mix It Up 1.9.6, using the test dialog's values.
 * **The Developer API:** listing the commands, and running one with special identifiers passed to it. It listened on
   localhost only.
 

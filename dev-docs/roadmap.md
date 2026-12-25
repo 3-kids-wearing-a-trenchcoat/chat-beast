@@ -153,8 +153,9 @@ The first features, built as vertical slices. Each one brings its streamer guide
 
 ## Open questions
 
-* **Real redeems, cheers and raids:** only simulated ones were tested, and we don't know what an anonymous cheer sends
-  as the user. Redeems and Bits need an Affiliate or Partner channel.
+* **Real redeems, cheers, raids, subs, follows and donations:** only simulated ones were tested. We don't know what an
+  anonymous cheer or gift sends as the user, which donation services give the currency, or whether a real mass gift arrives
+  once, as Mix It Up's docs say. Redeems and Bits need an Affiliate or Partner channel.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel
   points and Bits need it).
 * **Local port:** which one, and what happens when it's taken.
