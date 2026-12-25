@@ -9,10 +9,12 @@ The developer docs in `dev-docs/` are the source of truth for scope, architectur
 
 ## Current phase
 
-Building the first end-to-end version (see `dev-docs/roadmap.md`), driven by a dummy bot instead of a real one.
+The first end-to-end version, overrides, the admin GUI and the vote meter are built. The Mix It Up integration is partly
+built: events arrive through hand-made web requests. What's left is in `dev-docs/roadmap.md`, and what works is in the
+status table in `dev-docs/README.md`.
 
 - Treat discussion as hypothetical unless asked to commit to a decision.
-- Don't build anything beyond the first end-to-end version until explicitly asked.
+- Don't build the next feature until explicitly asked.
 
 ## Working style
 
@@ -44,6 +46,7 @@ Two audiences, two folders (ADR 0006):
 
 Rules:
 
+- Chat Beast is for any streamer. Keep code and docs free of references to particular people, channels or characters.
 - All project documents are Markdown in these folders, tracked in git. Never create claude.ai artifacts or
   Claude Docs for this project.
 - The docs describe **intended** behavior. Where code doesn't match them, that's a bug: don't change the docs to

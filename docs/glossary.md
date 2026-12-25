@@ -3,11 +3,11 @@
 | Term | Meaning |
 |---|---|
 | **Beast** | The mascot on your stream. You define what it looks like and how it behaves. |
-| **Trait** | A part of the beast that chat can influence. The mood is the first trait; others, such as poses and accessories, will follow. |
+| **Trait** | A part of the beast that chat can influence. The mood is the first trait; others, such as poses and accessories, are planned. |
 | **Mood** | One state the beast can be in, such as "happy" or "angry". You name it and give it an image. |
 | **Default mood** | The mood the beast shows when nothing else is active. |
 | **Layer** | One part of the beast's picture, such as its body or face. Layers are stacked to make the whole beast, and each shows the image that fits the current mood or other traits. |
-| **Attachment point** | A spot on an image, such as "head", that other layers attach to, so they follow when the beast changes pose. |
+| **Attachment point** | *Planned.* A spot on an image, such as "head", that other layers attach to, so they follow when the beast changes pose. |
 | **Request** | Something chat asks of the beast, such as "be angry", sent by a redeem, a cheer, an emote in chat and so on. Each request lasts a set time, then expires. |
 | **Priority level** | Which requests come first. While any high-level request is active, lower ones wait. By default, redeems, Bits and the like come before chat. |
 | **Decision mode** | How a trait turns chat's requests into what the beast shows. You choose one for each trait. |
@@ -20,6 +20,6 @@
 | **Rank** | A trigger's position in your list of triggers. When two overrides overlap, or one event sets off several triggers, the one higher in the list wins. |
 | **Behavior** | What a trigger does to the beast: send a request, set an override, and so on. |
 | **Stream bot** | The automation program you already use, such as Mix It Up. It tells the beast what happens on stream. |
-| **Beast event** | Something the beast tells your stream bot, such as "my mood changed", so the bot can react. |
-| **Beast pack** | A single file holding a beast's moods, images and triggers, to back it up or share it. |
-| **Vote meter** | An optional display next to the beast that shows how the votes currently stand, for a trait using the vote mode. |
+| **Beast event** | *Planned.* Something the beast tells your stream bot, such as "my mood changed", so the bot can react. |
+| **Beast pack** | *Planned.* A single file holding a beast's moods, images and triggers, to back it up or share it. |
+| **Vote meter** | An optional display on your stream that shows how the votes currently stand, for a trait using the vote mode. |

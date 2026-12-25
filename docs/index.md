@@ -5,25 +5,28 @@ point redeems, Bits, subs, raids, donations, or just by using emotes in chat, an
 asks for, decided the way you choose.
 
 > [!WARNING]
-> **Not ready to use yet.** Chat Beast is in its design phase. These pages will grow as features become usable.
+> **In development.** Chat Beast has no installer or setup guide for stream bots yet. These pages describe what already
+> works, and will grow. Features marked *planned* don't exist yet.
 
-## What it will do
+## What it does
 
 * **Your character, your moods.** You create the moods ("happy", "angry", "sleepy", anything) and give each one
   an image.
 * **Chat asks.** Redeems, cheers, subs and emotes in chat send requests for a mood. Requests expire after a
   while, so the mood follows what chat wants now, not what it wanted an hour ago.
 * **You choose how chat decides.** The latest request can win at once, or chat can vote, with the mood chat wants
-  most winning. More ways to decide will follow.
+  most winning. More ways to decide are planned.
 * **Big moments.** A raid or a big donation can set a mood for a few seconds, whatever chat is asking for.
 * **A vote meter**, which you can show on stream so chat can see the race.
 * **Works with your stream bot.** Chat Beast doesn't replace your bot; your bot tells the beast what happens on
-  stream, and the beast can tell your bot when its mood changes, so the bot can react (switch a scene, play a
+  stream. *Planned:* the beast tells your bot when its mood changes, so the bot can react (switch a scene, play a
   sound, post in chat).
 
 ## What you'll need
 
 * **OBS Studio**: the beast appears as a Browser Source.
-* **A stream bot**: [Mix It Up](https://mixitup.bot/) is supported first; others will follow.
+* **A stream bot**: [Mix It Up](https://mixitup.bot/) is supported first; others are planned.
+
+How to set up and test your beast is on [the admin page](admin.md).
 
 Words used in these docs are explained in the [Glossary](glossary.md).

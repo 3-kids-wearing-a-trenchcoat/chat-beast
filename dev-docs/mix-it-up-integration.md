@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **Partially implemented.** Mix It Up can send events to the beast with Web Request actions made by hand. The beast
-> doesn't call Mix It Up yet, and there are no ready-made setup files.
+> doesn't call Mix It Up yet, it doesn't accept direct calls (`/request`), and there are no ready-made setup files.
 
 Mix It Up is the first bot integration, because real feedback can come soonest from
 streamers who use it ([ADR 0003](decisions/0003-mix-it-up-as-the-first-integration.md)).

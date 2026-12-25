@@ -18,7 +18,8 @@ Before implementation starts:
   [ADR 0011](decisions/0011-events-arrive-as-get-requests.md))
 - [x] Define config schema v1 (traits, layers, triggers) and how migrations work
   ([ADR 0016](decisions/0016-config-as-json-in-one-folder-per-beast.md))
-- [ ] Define the beast's local HTTP/WebSocket API: overlay state stream, admin endpoints
+- [ ] Define the direct calls to the beast (`/request`). The rest of its local HTTP/WebSocket API is built: the event
+  intake and the overlay's state stream. The admin GUI needs no endpoints of its own, as it runs in the same process
 - [x] Decide how the local endpoints are protected: any website the streamer visits can send requests to localhost
   ([ADR 0012](decisions/0012-refuse-requests-from-other-websites.md))
 - [x] Decide the testing strategy: which kinds of tests, and what every change needs
@@ -46,10 +47,8 @@ Before implementation starts:
 > [!NOTE]
 > **Built.** Everything in the list below is done.
 
-The first thing to build: the core, driven by a **dummy bot** instead of a real one, so it can be developed and
-tested locally without other programs. The Mix It Up integration is the next slice and plugs into the same places.
-
-Groundwork that only concerns what's left out below can wait for the slice that needs it.
+The first thing that was built: the core, driven by a **dummy bot** instead of a real one, so it can be developed and
+tested locally without other programs. The Mix It Up integration plugs into the same places.
 
 **Included:**
 
@@ -63,8 +62,8 @@ Groundwork that only concerns what's left out below can wait for the slice that 
       sends untidy data like a real bot's: values as URL text, missing fields, odd characters.
     * **Output:** a dummy adapter that logs the beast events it receives, such as "mood changed".
 
-**Left out:** overrides, the vote meter, the admin GUI, the simulate panel, Mix It Up, beast packs and the Windows
-build.
+**Left out:** overrides, the vote meter, the admin GUI and the simulate panel, which have been built since, and Mix It Up,
+beast packs and the Windows build.
 
 **Done when:**
 
@@ -112,6 +111,9 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 
 The first features, built as vertical slices. Each one brings its streamer guide in [`docs/`](../docs/index.md).
 
+> [!IMPORTANT]
+> **Partially built.** Everything below is built except beast events to the bot, which are only logged, and beast packs.
+
 | Capability | Notes |
 |---|---|
 | **User-defined moods** | A mood is a name and an image, defined by the streamer. Animated GIF/WebP/APNG works for free. |
@@ -122,7 +124,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | **Instant mode** | The newest live request wins at once, and stays for a minimum time. |
 | **Vote mode** | One active request per chatter and priority level; their newest replaces the old one. Requests expire. The value with the most votes wins, with a margin against flicker. |
 | **Overrides** | A trigger can set a trait's value for N seconds, whatever its mode says, e.g. surprised on a raid or ecstatic on a big donation. |
-| **Vote meter (built)** | The vote mode's display: the current tallies, on the same overlay as the beast. The streamer chooses when it shows, and which triggers bring it up ([ADR 0029](decisions/0029-the-vote-meter-is-part-of-the-overlay.md)). |
+| **Vote meter** | The vote mode's display: the current tallies, on the same overlay as the beast. The streamer chooses when it shows, and which triggers bring it up ([ADR 0029](decisions/0029-the-vote-meter-is-part-of-the-overlay.md)). |
 | **Beast events to the bot** | A fixed set (at minimum "mood changed"), always emitted ([Standard events](standard-events.md#beast-events)). |
 | **Admin preview** | The live overlay embedded in the admin GUI. |
 | **Simulate panel** | Fire fake events of any kind from the GUI, at the real beast. |
@@ -144,7 +146,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Several layers and attachment points ([ADR 0015](decisions/0015-images-chosen-by-layers-with-rules.md)) | The format supports them from the start; built once moods are solid. |
 | Further traits: poses and toggleable accessories | Most useful with several layers. |
 | Requests that last until changed, e.g. "sit" | Needed for poses, not for moods. Must not block lower priority levels forever. |
-| Waypoints: spots on the screen the streamer defines, which triggers or votes send the beast to | Needs the overlay to cover the stream first ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)). |
+| Waypoints: spots on the screen the streamer defines, which triggers or votes send the beast to | After the starter set. The overlay already covers the whole stream ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)). |
 | Wandering: the beast strolls around by itself, between waypoints or within an area | After waypoints. |
 | Integrations beyond Mix It Up (Streamer.bot first) | After the Mix It Up path works end to end. |
 | A built-in platform connection, for streamers without a bot | Only if streamers ask for it. |
