@@ -79,7 +79,9 @@ The admin GUI's Setup tab will offer these files in one list of all events, with
 event also gets a button that copies its URL
 ([ADR 0034](decisions/0034-mix-it-up-files-are-offered-in-one-list-of-events.md)). The files use Mix It Up's Twitch events,
 with an unobtrusive option that switches to the generic ones for streamers on other platforms
-([ADR 0035](decisions/0035-twitch-events-by-default-generic-ones-on-request.md)).
+([ADR 0035](decisions/0035-twitch-events-by-default-generic-ones-on-request.md)). Each URL carries a label that says which
+event it's for, so that the tab can show when each one last arrived
+([ADR 0036](decisions/0036-the-setup-tab-shows-what-arrived-since-the-start.md)).
 
 ## Gotchas
 

@@ -62,3 +62,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0033](0033-a-setup-tab-for-obs-and-the-stream-bot.md) | A Setup tab for OBS and the stream bot | Accepted |
 | [0034](0034-mix-it-up-files-are-offered-in-one-list-of-events.md) | Mix It Up files are offered in one list of events | Accepted |
 | [0035](0035-twitch-events-by-default-generic-ones-on-request.md) | Twitch events by default, generic ones on request | Accepted |
+| [0036](0036-the-setup-tab-shows-what-arrived-since-the-start.md) | The Setup tab shows what arrived since the start | Accepted |

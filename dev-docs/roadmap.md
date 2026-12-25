@@ -110,13 +110,15 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 ## Connecting Mix It Up
 
 > [!IMPORTANT]
-> **Being designed.** Events can be sent with web requests made by hand; nothing else below is built.
+> **Not built yet.** Events can be sent with web requests made by hand. The Setup tab is designed; beast events to Mix It Up
+> still need design decisions.
 
 1. **The Setup tab** in the admin GUI, for adding the beast to OBS and connecting Mix It Up with ready-made files,
    one per event ([ADR 0033](decisions/0033-a-setup-tab-for-obs-and-the-stream-bot.md),
    [ADR 0034](decisions/0034-mix-it-up-files-are-offered-in-one-list-of-events.md),
-   [ADR 0035](decisions/0035-twitch-events-by-default-generic-ones-on-request.md)), and the handling of values Mix It Up
-   leaves unfilled ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)).
+   [ADR 0035](decisions/0035-twitch-events-by-default-generic-ones-on-request.md)). It shows which events have arrived
+   ([ADR 0036](decisions/0036-the-setup-tab-shows-what-arrived-since-the-start.md)). This step includes the handling of
+   values Mix It Up leaves unfilled ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)).
 2. **Beast events to Mix It Up:** when the mood changes, the beast runs a command the streamer chose.
 
 ## Starter set
