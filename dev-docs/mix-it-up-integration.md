@@ -3,6 +3,7 @@
 > [!IMPORTANT]
 > **Partially implemented.** Mix It Up can send events to the beast with Web Request actions made by hand. The beast
 > doesn't call Mix It Up yet, it doesn't accept direct calls (`/request`), and there are no ready-made setup files.
+> Placeholders that Mix It Up leaves unfilled aren't recognized yet.
 
 Mix It Up is the first bot integration, because real feedback can come soonest from
 streamers who use it ([ADR 0003](decisions/0003-mix-it-up-as-the-first-integration.md)).
@@ -77,8 +78,9 @@ event, and still opens each event and saves it.
 ## Gotchas
 
 * **An identifier that's unknown or empty stays in the text**, so the beast receives `$message` literally. That includes
-  `$donationcurrency` when a donation service doesn't give the currency: the beast then gets the unit `$donationcurrency`, and
-  no trigger with a minimum amount fires. If a shorter
+  `$donationcurrency` when a donation service doesn't give the currency. The beast treats such values as missing, and a
+  donation without a currency only fires triggers without a minimum amount
+  ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)). If a shorter
   identifier matches its beginning, that part is replaced: in the cheer test, `$messageemotes` arrived as the message
   followed by `emotes`. Only use identifiers the event has.
 * **`$donationamount` is for display** (`$12.34`, or `12,34 €` with German formatting), and the beast rejects it. Use

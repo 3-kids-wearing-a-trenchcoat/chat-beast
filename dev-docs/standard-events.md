@@ -2,6 +2,7 @@
 
 > [!IMPORTANT]
 > **Partially implemented.** The beast accepts standard events. Its own events only go to a dummy adapter that logs them.
+> Unfilled placeholders and donations without a currency aren't handled as described yet.
 
 Every bot integration translates its events into one **standard event** format, so the core never knows which bot
 an event came from ([ADR 0002](decisions/0002-source-agnostic-core-fed-by-standard-events.md)).
@@ -57,7 +58,10 @@ Bots send an event as a GET request to the beast's local `/event` endpoint, with
 | `amount`, `unit` | `amount.value`, `amount.unit` |
 | Anything else | `extras` (and logged, to help spot typos) |
 
-* Empty values count as missing.
+* Empty values count as missing, and so do values that are only a placeholder the bot didn't fill in, such as `$message`
+  ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)).
+* An amount needs a unit, except for a donation, as some services don't give the currency. Such a donation only fires
+  triggers without a minimum amount.
 * An invalid event, e.g. with an unknown `kind` or an amount that isn't a number, is rejected whole, with a clear
   reason.
 * A valid event gets an "accepted" reply immediately, before it's processed.
