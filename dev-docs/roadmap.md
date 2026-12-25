@@ -107,6 +107,16 @@ The live beast stays visible beside the tabs that hold everything else
 ([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). Each item is saved on
 its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its-own.md)).
 
+## Connecting Mix It Up
+
+> [!IMPORTANT]
+> **Being designed.** Events can be sent with web requests made by hand; nothing else below is built.
+
+1. **The Setup tab** in the admin GUI, for adding the beast to OBS and connecting Mix It Up with ready-made files
+   ([ADR 0033](decisions/0033-a-setup-tab-for-obs-and-the-stream-bot.md)), and the handling of values Mix It Up leaves
+   unfilled ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)).
+2. **Beast events to Mix It Up:** when the mood changes, the beast runs a command the streamer chose.
+
 ## Starter set
 
 The first features, built as vertical slices. Each one brings its streamer guide in [`docs/`](../docs/index.md).

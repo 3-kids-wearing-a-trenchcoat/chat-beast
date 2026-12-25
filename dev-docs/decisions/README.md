@@ -59,3 +59,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0030](0030-the-words-of-a-message-count-as-emotes.md) | The words of a message always count as emotes | Accepted |
 | [0031](0031-the-streamer-docs-are-published-by-github-actions.md) | The streamer docs are published by GitHub Actions | Accepted |
 | [0032](0032-unfilled-placeholders-count-as-missing.md) | Unfilled placeholders count as missing | Accepted |
+| [0033](0033-a-setup-tab-for-obs-and-the-stream-bot.md) | A Setup tab for OBS and the stream bot | Accepted |
