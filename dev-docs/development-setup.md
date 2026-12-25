@@ -68,9 +68,13 @@ The streamer docs in `docs/` are built into a site with MkDocs and the Material 
 environment active, from the repository root:
 
 ```bash
-mkdocs serve           # live preview at http://127.0.0.1:8000
+mkdocs serve           # live preview at http://127.0.0.1:8000/chat-beast/
 mkdocs build --strict  # build into site/, failing on any warning
 ```
+
+Pushing a change to the docs on `main` publishes the site at <https://3-kids-wearing-a-trenchcoat.github.io/chat-beast/>
+([ADR 0031](decisions/0031-the-streamer-docs-are-published-by-github-actions.md)). If the strict build fails, the last
+good version stays online; the reason is on the repository's Actions tab.
 
 The developer docs in `dev-docs/` aren't part of the site; GitHub and PyCharm display them as they are.
 

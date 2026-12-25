@@ -1,5 +1,6 @@
 site_name: Chat Beast
 site_description: An on-stream mascot that your chat controls, running alongside your stream bot.
+site_url: https://3-kids-wearing-a-trenchcoat.github.io/chat-beast/
 
 # Only docs/ (the streamer docs) is built into the site; developer docs are in dev-docs/ (ADR 0006).
 docs_dir: docs

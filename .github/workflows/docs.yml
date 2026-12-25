@@ -1,0 +1,43 @@
+# Publishes the streamer docs (docs/) on GitHub Pages (ADR 0031).
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths: [docs/**, mkdocs.yml, environment.yml, .github/workflows/docs.yml]
+  workflow_dispatch:  # the "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+# A newer push waits for a running deployment instead of interrupting it.
+concurrency:
+  group: pages
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      # Only the docs packages, which are the ones pinned with "==" in environment.yml.
+      - run: pip install $(grep -oE '[a-z-]+==[0-9.]+' environment.yml)
+      - run: mkdocs build --strict
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

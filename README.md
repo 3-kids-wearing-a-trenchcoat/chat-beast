@@ -20,7 +20,8 @@ What's planned is in the [roadmap](dev-docs/roadmap.md).
 
 ## Documentation
 
-* **For streamers:** [`docs/`](docs/index.md), built into a site with MkDocs.
+* **For streamers:** the [documentation site](https://3-kids-wearing-a-trenchcoat.github.io/chat-beast/), built from
+  [`docs/`](docs/index.md).
 * **For developers:** [`dev-docs/`](dev-docs/README.md): architecture, decisions, roadmap and
   [development setup](dev-docs/development-setup.md).
 
