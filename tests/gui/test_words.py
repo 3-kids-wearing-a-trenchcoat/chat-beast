@@ -16,6 +16,7 @@ from chat_beast.gui.words import describe_action, describe_event, describe_trigg
         (StandardEvent(kind="custom", name="boss fight"), "boss fight"),
         (StandardEvent(kind="raid", amount=Amount(value=1500, unit="viewers")), "1,500 viewers"),
         (StandardEvent(kind="donation", amount=Amount(value=7.5, unit="EUR")), "7.50 EUR"),
+        (StandardEvent(kind="donation", amount=Amount(value=5)), "5 (the currency is missing)"),
     ],
 )
 def test_events_are_described_by_what_matters(event: StandardEvent, words: str) -> None:

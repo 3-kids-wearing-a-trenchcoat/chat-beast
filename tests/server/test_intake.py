@@ -41,6 +41,11 @@ def test_empty_values_count_as_missing() -> None:
     assert event == StandardEvent(kind="chat")
 
 
+def test_a_donation_may_lack_its_currency() -> None:
+    event = parse_event({"kind": "donation", "amount": "12.34"})
+    assert event.amount == Amount(value=12.34, unit=None)
+
+
 def test_long_values_are_cut_off() -> None:
     event = parse_event({"kind": "chat", "text": "a" * (MAX_LENGTH + 1), "other": "b" * 5000})
     assert event.text == "a" * MAX_LENGTH

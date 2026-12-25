@@ -67,7 +67,7 @@ def _condition(trigger: TriggerSettings) -> str:
 
 
 def _amount(amount: Amount) -> str:
-    return f"{_number(amount.value)} {amount.unit}"
+    return f"{_number(amount.value)} {amount.unit or '(the currency is missing)'}"
 
 
 def _duration(seconds: float) -> str:

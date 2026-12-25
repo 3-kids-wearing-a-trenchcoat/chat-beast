@@ -3,7 +3,7 @@
 import asyncio
 import dataclasses
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable, Mapping
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -29,7 +29,11 @@ IMAGE_HEADERS = {
 logger = logging.getLogger(__name__)
 
 
-def create_app(images_folder: Path, runner: Runner) -> FastAPI:
+type Receive = Callable[[Mapping[str, str]], Mapping[str, str]]
+"""An adapter's chance to translate the query of an arriving event."""
+
+
+def create_app(images_folder: Path, runner: Runner, receive: Receive = dict) -> FastAPI:
     """The web app for one beast. The runner runs for as long as the app does."""
     known_extras: set[str] = set()
 
@@ -46,7 +50,7 @@ def create_app(images_folder: Path, runner: Runner) -> FastAPI:
     @app.get("/event")
     async def event(request: Request) -> JSONResponse:
         try:
-            event = parse_event(request.query_params)
+            event = parse_event(receive(request.query_params))
         except InvalidEvent as error:
             logger.warning("Rejected an event: %s", error)
             received = " ".join(f"{name}={value}" for name, value in request.query_params.items())

@@ -13,6 +13,7 @@ import uvicorn
 from platformdirs import user_data_path
 
 from chat_beast.adapters.dummy import DummyAdapter
+from chat_beast.adapters.mix_it_up import MixItUp
 from chat_beast.config import IMAGES_FOLDER, BeastStore, ConfigError, copy_sample, load_beast
 from chat_beast.core.beast import Beast
 from chat_beast.gui import add_admin
@@ -35,17 +36,18 @@ def main(arguments: Sequence[str] | None = None) -> int:
         print(f"Chat Beast can't start. {error}", file=sys.stderr)
         return 1
 
-    port = sockets[0].getsockname()[1]
+    address = f"http://localhost:{sockets[0].getsockname()[1]}"
     logger.info("Using the beast in %s", folder)
     logger.info(
         "Add this to OBS as a Browser Source, as large as your stream (such as 1920 x 1080): "
-        "http://localhost:%d/beast",
-        port,
+        "%s/beast",
+        address,
     )
-    logger.info("Open this in your browser to manage it: http://localhost:%d/admin", port)
+    logger.info("Open this in your browser to manage it: %s/admin", address)
     runner = Runner(Beast(settings), outputs=[DummyAdapter().send])
-    app = create_app(folder / IMAGES_FOLDER, runner)
-    add_admin(app, BeastStore(settings, folder, runner.apply), runner)
+    mix_it_up = MixItUp(address)
+    app = create_app(folder / IMAGES_FOLDER, runner, mix_it_up.receive)
+    add_admin(app, BeastStore(settings, folder, runner.apply), runner, address, mix_it_up)
     server = uvicorn.Server(uvicorn.Config(app, log_level="warning", timeout_graceful_shutdown=3))
     with contextlib.suppress(KeyboardInterrupt):
         server.run(sockets=sockets)

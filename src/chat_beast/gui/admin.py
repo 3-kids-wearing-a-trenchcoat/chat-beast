@@ -10,15 +10,18 @@ from chat_beast.core.editing import EditError
 from chat_beast.gui.decision import decision_tab
 from chat_beast.gui.live import live_tab
 from chat_beast.gui.moods import moods_tab
-from chat_beast.gui.parts import MOOD, REFRESH_SECONDS, LiveBeast, Store
+from chat_beast.gui.parts import MOOD, REFRESH_SECONDS, EventCommand, LiveBeast, MixItUp, Store
 from chat_beast.gui.position import position_tab
+from chat_beast.gui.setup import setup_tab
 from chat_beast.gui.triggers import triggers_tab
 
 STYLE = Path(__file__).with_name("admin.css")
 
 
-def add_admin(app: FastAPI, store: Store, beast: LiveBeast) -> None:
-    """Add the admin GUI to the web app, at `/admin`."""
+def add_admin[Command: EventCommand](
+    app: FastAPI, store: Store, beast: LiveBeast, address: str, mix_it_up: MixItUp[Command]
+) -> None:
+    """Add the admin GUI to the web app, at `/admin`. The address is the web app's own."""
 
     @ui.page("/")
     def admin() -> None:
@@ -27,7 +30,7 @@ def add_admin(app: FastAPI, store: Store, beast: LiveBeast) -> None:
             with ui.element("aside"):
                 _live_beast(store, beast)
             with ui.element("main"):
-                _tabs(store, beast)
+                _tabs(store, beast, lambda: setup_tab(store, address, mix_it_up))
 
     # The welcome message would announce NiceGUI's own address instead of ours.
     ui.run_with(
@@ -40,13 +43,14 @@ def add_admin(app: FastAPI, store: Store, beast: LiveBeast) -> None:
     )
 
 
-def _tabs(store: Store, beast: LiveBeast) -> None:
+def _tabs(store: Store, beast: LiveBeast, setup: Callable[[], None]) -> None:
     contents: dict[str, Callable[[], None]] = {"Live": lambda: live_tab(store, beast)}
     if MOOD in store.settings.traits:
         contents["Moods"] = lambda: moods_tab(store)
         contents["Triggers"] = lambda: triggers_tab(store)
         contents["Decision mode"] = lambda: decision_tab(store)
     contents["Position"] = lambda: position_tab(store)
+    contents["Setup"] = setup
     with ui.tabs().props("align=left no-caps") as tabs:
         for name in contents:
             ui.tab(name)

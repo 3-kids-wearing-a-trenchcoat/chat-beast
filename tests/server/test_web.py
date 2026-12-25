@@ -57,6 +57,13 @@ def test_rejected_events_are_remembered(client: TestClient, runner: Runner) -> N
     assert (rejected.received, rejected.reason) == ("user=Ann", "kind is missing")
 
 
+def test_an_adapter_can_translate_what_arrives(folder: Path, runner: Runner) -> None:
+    app = create_app(folder / IMAGES_FOLDER, runner, lambda query: {**query, "kind": "redeem"})
+    with TestClient(app, base_url=ADDRESS) as client:
+        assert client.get("/event", params={"reward": "Hug"}).status_code == 202
+        assert client.get("/event").status_code == 202
+
+
 def test_the_overlay_gets_the_current_picture_and_every_change(client: TestClient) -> None:
     with client.websocket_connect(STATE) as socket:
         assert socket.receive_json()["images"] == ["/images/neutral.svg"]

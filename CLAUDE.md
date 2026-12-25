@@ -10,7 +10,7 @@ The developer docs in `dev-docs/` are the source of truth for scope, architectur
 ## Current phase
 
 The first end-to-end version, overrides, the admin GUI and the vote meter are built. The Mix It Up integration is partly
-built: events arrive through hand-made web requests. What's left is in `dev-docs/roadmap.md`, and what works is in the
+built: the Setup tab offers files that connect its events, but nothing is sent back to it yet. What's left is in `dev-docs/roadmap.md`, and what works is in the
 status table in `dev-docs/README.md`.
 
 - Treat discussion as hypothetical unless asked to commit to a decision.

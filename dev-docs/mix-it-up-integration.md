@@ -1,9 +1,8 @@
 # Mix It Up integration
 
 > [!IMPORTANT]
-> **Partially implemented.** Mix It Up can send events to the beast with Web Request actions made by hand. The beast
-> doesn't call Mix It Up yet, it doesn't accept direct calls (`/request`), and there are no ready-made setup files.
-> Placeholders that Mix It Up leaves unfilled aren't recognized yet.
+> **Partially implemented.** Mix It Up can send events to the beast, set up with ready-made files. The beast doesn't call
+> Mix It Up yet, and it doesn't accept direct calls (`/request`).
 
 Mix It Up is the first bot integration, because real feedback can come soonest from
 streamers who use it ([ADR 0003](decisions/0003-mix-it-up-as-the-first-integration.md)).
@@ -14,19 +13,30 @@ the beast, not the other way around.
 
 ## Inbound: Mix It Up to the beast
 
-The streamer adds a **Web Request** action to each relevant Mix It Up event command. The action sends a
-[standard event](standard-events.md) to the beast's local endpoint, with every value in the URL. These are tested
-([below](#what-was-tested)):
+Each relevant Mix It Up event command gets a **Web Request** action. The action sends a
+[standard event](standard-events.md) to the beast's local endpoint, with every value in the URL. Each URL starts like this:
 
 ```
-http://localhost:<port>/event?kind=chat&platform=twitch&user_id=$userid&user=$username&text=$message&emotes=$messageemotes
-http://localhost:<port>/event?kind=redeem&platform=twitch&user_id=$userid&user=$username&reward=$rewardname&text=$message&amount=$rewardcost&unit=points
-http://localhost:<port>/event?kind=cheer&platform=twitch&user_id=$userid&user=$username&text=$message&amount=$bitsamount&unit=bits
-http://localhost:<port>/event?kind=raid&platform=twitch&user_id=$userid&user=$username&amount=$raidviewercount&unit=viewers
-http://localhost:<port>/event?kind=follow&platform=twitch&user_id=$userid&user=$username
-http://localhost:<port>/event?kind=sub&platform=twitch&user_id=$userid&user=$username
-http://localhost:<port>/event?kind=donation&user_id=$userid&user=$username&text=$donationmessage&amount=$donationamountnumber&unit=$donationcurrency
+http://localhost:<port>/event?kind=<kind>&platform=$streamingplatform&user_id=$userid&user=$username
 ```
+
+What follows depends on the event, and then comes `&label=<label>`:
+
+| Event | Label | Kind | Values |
+|---|---|---|---|
+| Chat message | `chat` | `chat` | `text=$message&emotes=$messageemotes` |
+| Redeem | `redeem` | `redeem` | `reward=$rewardname&text=$message&amount=$rewardcost&unit=points` |
+| Cheer | `cheer` | `cheer` | `text=$message&amount=$bitsamount&unit=bits` |
+| Raid | `twitch-raid`, `generic-raid` | `raid` | `amount=$raidviewercount&unit=viewers` |
+| Follow | `twitch-follow`, `generic-follow` | `follow` | None |
+| New sub | `twitch-sub`, `generic-sub` | `sub` | `text=$message` |
+| Renewed sub | `twitch-resub`, `generic-resub` | `sub` | `text=$message` |
+| Gifted sub | `twitch-gift`, `generic-gift` | `sub` | None |
+| Mass gifted subs | `twitch-mass-gift`, `generic-mass-gift` | `sub` | `amount=$subsgiftedamount&unit=subs` |
+| Donation | `donation` | `donation` | `text=$donationmessage&amount=$donationamountnumber&unit=$donationcurrency` |
+
+They're defined in `src/chat_beast/adapters/mix_it_up.py`, which also takes the label out of events that arrive and drops
+values that weren't filled in. It does that for every event, because events don't say which bot sent them.
 
 | Mix It Up event | Useful special identifiers |
 |---|---|
@@ -43,8 +53,8 @@ http://localhost:<port>/event?kind=donation&user_id=$userid&user=$username&text=
 
 Mix It Up also has **Generic** versions of the follow, sub and raid events, which cover several platforms. They know fewer
 values (e.g. no `$usersubpoints`), and if a streamer sets up both versions, both run. `$streamingplatform` gives the
-platform's name (`Twitch`). The beast tells chatters apart by platform too, including upper and lower case, so all of a
-streamer's web requests must send the platform in the same way.
+platform's name (`Twitch`). The beast tells chatters apart by platform too, so all ready-made URLs send it in the same way,
+and the adapter ignores upper and lower case.
 
 **Subs are four events:** new, renewed, gifted and mass gifted. A mass gift doesn't arrive twice by default: according to
 Mix It Up's docs, its setting "Mass Gifted Subs Filter Amount" decides whether the individual gifts or the mass gift are
@@ -71,11 +81,12 @@ Services page.
 
 ## Ready-made setup files
 
-The command editor exports a command to a `.miucommand` file, which is plain JSON containing the URL. Files we generate
-from it import correctly. An import only adds the actions to the command that's open, so the streamer needs one file per
-event, and still opens each event and saves it.
+The command editor exports a command to a `.miucommand` file, which is plain JSON containing the URL. Ours have the same
+structure. An import only adds the actions to the command that's open, below the ones it has, so the streamer needs one file
+per event, and still opens each event and saves it. Opening a file from Windows did nothing in our portable copy of Mix It Up.
+Each file still has Mix It Up's own number for its event (`EventType`), read from its settings.
 
-The admin GUI's Setup tab will offer these files in one list of all events, with those the beast's triggers use first. Each
+The admin GUI's Setup tab offers these files in one list of all events, with those the beast's triggers use first. Each
 event also gets a button that copies its URL
 ([ADR 0034](decisions/0034-mix-it-up-files-are-offered-in-one-list-of-events.md)). The files use Mix It Up's Twitch events,
 with an unobtrusive option that switches to the generic ones for streamers on other platforms
@@ -103,7 +114,7 @@ event it's for, so that the tab can show when each one last arrived
 
 ## What was tested
 
-With Mix It Up 1.9.5 on Windows 11, on 2026-12-24 and 2026-12-25:
+With Mix It Up 1.9.5 and 1.9.6 on Windows 11, on 2026-12-24 and 2026-12-25:
 
 * **Real chat messages** in a Twitch channel: emotes, quotes, `&`, `%`, `#`, accented letters and emoji all arrived
   intact.
@@ -112,6 +123,10 @@ With Mix It Up 1.9.5 on Windows 11, on 2026-12-24 and 2026-12-25:
 * **Simulated follows, subs, gifted subs, mass gifts and donations**, in the same way. All arrived and fired the right
   triggers, except donations without a currency (see [Gotchas](#gotchas)). In the test dialog, the currency is empty until
   you fill it in.
+* **The Setup tab's files** for all ten events and the six generic versions: imported, then run with the test buttons. All
+  arrived with the right values and label. Some were downloaded with Edge from the page itself, and the rest generated by the
+  same code. For generic events, chat messages and donations, the test dialog's platform is `All`, so what `$streamingplatform`
+  gives for real ones is still to be seen.
 * **Donation amounts with German number formatting,** also with Mix It Up 1.9.6, using the test dialog's values.
 * **The Developer API:** listing the commands, and running one with special identifiers passed to it. It listened on
   localhost only.

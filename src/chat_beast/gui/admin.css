@@ -183,6 +183,47 @@
   max-width: 480px;
 }
 
+.properties {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+  margin: 8px 0;
+}
+
+.properties .buttons {
+  align-items: center;
+}
+
+.url {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  margin: 8px 0 16px;
+  padding-left: 24px;
+  list-style: decimal;
+}
+
+.connections {
+  margin-bottom: 16px;
+}
+
+.connection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #8884;
+}
+
+.connection > :first-child {
+  flex: 1 1 260px;
+}
+
 .ranked {
   display: grid;
   grid-template-columns: auto 2em minmax(0, 1fr);

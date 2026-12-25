@@ -2,7 +2,6 @@
 
 > [!IMPORTANT]
 > **Partially implemented.** The beast accepts standard events. Its own events only go to a dummy adapter that logs them.
-> Unfilled placeholders and donations without a currency aren't handled as described yet.
 
 Every bot integration translates its events into one **standard event** format, so the core never knows which bot
 an event came from ([ADR 0002](decisions/0002-source-agnostic-core-fed-by-standard-events.md)).
@@ -56,10 +55,11 @@ Bots send an event as a GET request to the beast's local `/event` endpoint, with
 | `user_id`, `user` | `user.id`, `user.name` |
 | `emotes` | `emotes`, as a comma-separated list of names |
 | `amount`, `unit` | `amount.value`, `amount.unit` |
+| `label` | None. It says which of our ready-made URLs was used, and the Setup tab shows when each last arrived ([ADR 0036](decisions/0036-the-setup-tab-shows-what-arrived-since-the-start.md)). An unknown label goes to `extras`. |
 | Anything else | `extras` (and logged, to help spot typos) |
 
-* Empty values count as missing, and so do values that are only a placeholder the bot didn't fill in, such as `$message`
-  ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)).
+* Empty values count as missing, and so do values that are only a placeholder the bot didn't fill in, such as `$message`:
+  a `$`, then a letter, then only letters and digits ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)).
 * An amount needs a unit, except for a donation, as some services don't give the currency. Such a donation only fires
   triggers without a minimum amount.
 * An invalid event, e.g. with an unknown `kind` or an amount that isn't a number, is rejected whole, with a clear
@@ -74,6 +74,7 @@ Differences between bots are resolved in the adapters, never in the core:
 | Difference between bots | Rule |
 |---|---|
 | Emote detail varies (names, objects, or none) | `emotes` is an optional list of names. Emote triggers always check the words in `text` too, since lists can be incomplete ([ADR 0030](decisions/0030-the-words-of-a-message-count-as-emotes.md)). |
+| Platform names vary in upper and lower case | They're made lower case. |
 | Identity varies (ids or names, per platform) | A requester is identified by platform and id, falling back to name (the vote mode's one-request-per-chatter rule relies on it). |
 | Amounts mean different things (Bits, USD, EUR, points, gift counts) | Always `{value, unit}`; currencies are never converted; triggers set conditions on the unit. |
 | Double events (a mass gift plus the individual gifts) | The adapter decides what counts; the core assumes no duplicates. |

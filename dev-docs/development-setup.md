@@ -124,7 +124,7 @@ Mix It Up is Windows-only, so end-to-end tests run in a Windows VM (e.g. with vi
 The beast binds to localhost only, so run it inside the VM as well, from a Conda environment set up as above.
 
 * **Mix It Up needs a login** to a streaming platform before it opens.
-* **Sending events to the beast:** add a Web Request action to an event command
+* **Sending events to the beast:** import a file from the admin GUI's Setup tab into an event command
   ([Mix It Up integration](mix-it-up-integration.md#inbound-mix-it-up-to-the-beast)). The command's test button sends sample
   values you can edit, so raids, Bits and redeems don't need a live stream.
 * **From scripts:** turn on the Developer API in Mix It Up's Services page. It can run a command with any special

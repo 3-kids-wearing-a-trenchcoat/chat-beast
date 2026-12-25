@@ -110,10 +110,9 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 ## Connecting Mix It Up
 
 > [!IMPORTANT]
-> **Not built yet.** Events can be sent with web requests made by hand. The Setup tab is designed; beast events to Mix It Up
-> still need design decisions.
+> **Partially built.** The Setup tab is built. Beast events to Mix It Up still need design decisions.
 
-1. **The Setup tab** in the admin GUI, for adding the beast to OBS and connecting Mix It Up with ready-made files,
+1. **The Setup tab** in the admin GUI (built), for adding the beast to OBS and connecting Mix It Up with ready-made files,
    one per event ([ADR 0033](decisions/0033-a-setup-tab-for-obs-and-the-stream-bot.md),
    [ADR 0034](decisions/0034-mix-it-up-files-are-offered-in-one-list-of-events.md),
    [ADR 0035](decisions/0035-twitch-events-by-default-generic-ones-on-request.md)). It shows which events have arrived
@@ -170,6 +169,8 @@ The first features, built as vertical slices. Each one brings its streamer guide
 * **Real redeems, cheers, raids, subs, follows and donations:** only simulated ones were tested. We don't know what an
   anonymous cheer or gift sends as the user, which donation services give the currency, or whether a real mass gift arrives
   once, as Mix It Up's docs say. Redeems and Bits need an Affiliate or Partner channel.
+* **The platform of real events:** whether `$streamingplatform` is the same for a chatter's messages, redeems and donations.
+  If it isn't, they count as different chatters in the vote mode.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel
   points and Bits need it).
 * **Local port:** which one, and what happens when it's taken.

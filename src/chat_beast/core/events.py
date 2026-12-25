@@ -21,7 +21,8 @@ class User(_Model):
 
 class Amount(_Model):
     value: float = Field(allow_inf_nan=False)
-    unit: str
+    unit: str | None = None
+    """Only missing if a donation came without its currency."""
 
 
 class StandardEvent(_Model):

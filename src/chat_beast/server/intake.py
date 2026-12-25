@@ -32,9 +32,9 @@ def parse_event(query: Mapping[str, str]) -> StandardEvent:
         names = (name.strip() for name in given["emotes"].split(","))
         event["emotes"] = [name for name in names if name]
     if "amount" in given:
-        if "unit" not in given:
+        if "unit" not in given and given["kind"] != "donation":
             raise InvalidEvent("unit is missing: an amount needs one, such as points or bits")
-        event["amount"] = {"value": given["amount"], "unit": given["unit"]}
+        event["amount"] = {"value": given["amount"], "unit": given.get("unit")}
     event["extras"] = {
         field: value for field, value in given.items() if field not in SAME_NAME + OTHER_FIELDS
     }

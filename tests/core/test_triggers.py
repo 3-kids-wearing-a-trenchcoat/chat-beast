@@ -122,6 +122,12 @@ def test_a_minimum_needs_enough_of_the_right_unit(
     assert not fires(StandardEvent(kind=kind), kind, **conditions)
 
 
+def test_a_donation_without_its_currency_reaches_no_minimum() -> None:
+    donation = StandardEvent(kind="donation", amount=Amount(value=100))
+    assert fires(donation, "donation")
+    assert not fires(donation, "donation", minimum_amount=5, currency="USD")
+
+
 def test_a_custom_event_matches_by_name() -> None:
     assert fires(StandardEvent(kind="custom", name=" DANCE "), "custom", name="Dance")
     assert not fires(StandardEvent(kind="custom", name="sing"), "custom", name="Dance")
