@@ -28,6 +28,7 @@ theme:
 nav:
   - Home: index.md
   - The admin page: admin.md
+  - Connect Mix It Up: mix-it-up.md
   - Glossary: glossary.md
 
 markdown_extensions:

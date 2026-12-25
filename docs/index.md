@@ -5,8 +5,8 @@ point redeems, Bits, subs, raids, donations, or just by using emotes in chat, an
 asks for, decided the way you choose.
 
 > [!WARNING]
-> **In development.** Chat Beast has no installer or setup guide for stream bots yet. These pages describe what already
-> works, and will grow. Features marked *planned* don't exist yet.
+> **In development.** Chat Beast has no installer yet. These pages describe what already works, and will grow. Features
+> marked *planned* don't exist yet.
 
 ## What it does
 
@@ -27,6 +27,7 @@ asks for, decided the way you choose.
 * **OBS Studio**: the beast appears as a Browser Source.
 * **A stream bot**: [Mix It Up](https://mixitup.bot/) is supported first; others are planned.
 
-How to set up and test your beast is on [the admin page](admin.md).
+How to set up and test your beast is on [the admin page](admin.md). To let your chat control it,
+[connect Mix It Up](mix-it-up.md).
 
 Words used in these docs are explained in the [Glossary](glossary.md).

@@ -39,9 +39,11 @@ simulated are marked **Test**.
 
 It helps when the beast doesn't react as you expect:
 
-* **The event isn't listed:** it didn't reach Chat Beast, so check the setup in your stream bot.
+* **The event isn't listed:** it didn't reach Chat Beast, so check that it's
+  [connected in Mix It Up](mix-it-up.md#check-that-it-works).
 * **"Rejected":** it arrived, but something in it was missing or wrong. The reason is given.
 * **"No trigger fired":** it arrived, but none of your triggers match it. Compare its name or amount with your trigger.
+* **"The currency is missing":** the donation service didn't give one, so only triggers without a minimum amount react.
 * **Another trigger is listed than you expected:** when an event fires several triggers, only the one that counts is
   shown (see [Rank](glossary.md)).
 
@@ -131,11 +133,19 @@ This tab shows your whole stream. Drag the beast to where it should stand; on st
 buttons move it to a corner, an edge or the center, and the slider sets its size. If you use the vote meter, you can place
 it in the same way. While there are no votes, this tab shows an example of it.
 
+## Connecting OBS and your stream bot: the Setup tab
+
+**OBS:** add a **Browser Source** to your scene. Click **Copy** in the Setup tab and paste the address into the source's URL.
+Set its width and height to the size of your stream, such as 1920 and 1080. The source covers the whole stream, and the
+Position tab sets where on it the beast stands.
+
+**Mix It Up:** the tab lists the events that Mix It Up can send to your beast, those your triggers need first. Each line has a
+file to download, and shows when the event last arrived. [Connect Mix It Up](mix-it-up.md) explains the steps.
+
 ## If the beast doesn't show in OBS
 
 1. Make sure Chat Beast is running, and that you see the beast on the admin page.
-2. In OBS, open the properties of the beast's Browser Source. Its URL should be `http://localhost:8420/beast`, and its
-   width and height should match your stream, such as 1920 and 1080.
+2. In OBS, open the properties of the beast's Browser Source, and compare them with the Setup tab.
 3. If it's still missing, OBS may have trouble with your graphics card. In OBS, open **Settings → Advanced**, turn off
    **Enable Browser Source Hardware Acceleration** under **Sources**, and restart OBS. This applies to all your Browser
    Sources, and you can turn it back on at any time.
