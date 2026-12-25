@@ -7,6 +7,8 @@ name = "chat-beast"
 version = "0.1.0"
 description = "An on-stream mascot that a streamer's chat controls together"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.13"
 # Exact versions are pinned in environment.yml.
 dependencies = [

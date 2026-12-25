@@ -24,3 +24,7 @@ conda activate chat-beast
 pip install --no-build-isolation --no-deps -e .
 chat-beast
 ```
+
+## License
+
+[MIT](LICENSE)
