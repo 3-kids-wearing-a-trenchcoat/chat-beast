@@ -95,7 +95,7 @@ class TestAdmin:
         expect(switch).to_be_hidden()
         form.get_by_role("button", name="Cancel").click()
         expect(form).to_be_hidden()
-        emotes = admin.locator(".sentence").filter(has_text="5 emotes")
+        emotes = admin.locator(".sentence").filter(has_text="7 emotes")
         emotes.click()
         switch.click()
         form.get_by_role("button", name="Save").click()

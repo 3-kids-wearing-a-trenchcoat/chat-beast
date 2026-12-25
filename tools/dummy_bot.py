@@ -23,7 +23,16 @@ type Fields = dict[str, str]
 type Step = tuple[float, Fields]
 """Seconds to wait, and then the event to send."""
 
-EMOTES = ("PogChamp", "SeemsGood", "BabyRage", "SwiftRage", "ResidentSleeper", "Kappa")
+EMOTES = (
+    "PogChamp",
+    "SeemsGood",
+    "BabyRage",
+    "SwiftRage",
+    "ResidentSleeper",
+    "BibleThump",
+    "NotLikeThis",
+    "Kappa",
+)
 REWARDS = ("Make it angry", "Put it to sleep")
 OTHER_EVENTS: dict[str, Fields] = {
     "Raid: 250 viewers": {"kind": "raid", "amount": "250", "unit": "viewers"},

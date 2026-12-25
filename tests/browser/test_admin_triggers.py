@@ -14,7 +14,7 @@ pytestmark = pytest.mark.browser
 RAID = "Raid of 10+ viewers → surprised for 5 s"
 ANGRY = 'Redeem "Make it angry" → angry for 2 min'
 SLEEP = 'Redeem "Put it to sleep" → sleepy for 2 min'
-EMOTES = "5 emotes → happy, angry, sleepy for 30 s"
+EMOTES = "7 emotes → happy, angry, sleepy, sad, confused for 30 s"
 
 
 def saved(folder: Path) -> Any:
@@ -104,7 +104,7 @@ def test_an_emote_trigger_starts_with_low_priority(
 def test_changing_the_emotes(admin: Page, form: Locator, folder: Path) -> None:
     admin.get_by_role("button", name=EMOTES, exact=True).click()
     form.get_by_role("button", name="Remove emote").first.click()
-    expect(form.get_by_label("Emote", exact=True)).to_have_count(4)
+    expect(form.get_by_label("Emote", exact=True)).to_have_count(6)
     form.get_by_label("Emote", exact=True).first.fill("BabyRage")
     form.get_by_role("button", name="Save").click()
     expect(form).to_contain_text('"BabyRage" is listed twice.')

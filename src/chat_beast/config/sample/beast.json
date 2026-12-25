@@ -57,7 +57,9 @@
         "SeemsGood": "happy",
         "BabyRage": "angry",
         "SwiftRage": "angry",
-        "ResidentSleeper": "sleepy"
+        "ResidentSleeper": "sleepy",
+        "BibleThump": "sad",
+        "NotLikeThis": "confused"
       }
     }
   ]
