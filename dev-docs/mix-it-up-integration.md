@@ -58,7 +58,7 @@ Emotes" are turned on in Mix It Up's chat settings (off by default; Mix It Up mu
 listed**, and we found no setting for them. Emote triggers work for all of these anyway, because they also check the
 message's words ([ADR 0030](decisions/0030-the-words-of-a-message-count-as-emotes.md)).
 
-The recommended setup is **forward events, map in the beast**: about six generic forwarding actions, set up once,
+The recommended setup is **forward events, map in the beast**: one forwarding action per event, set up once,
 with all mapping done in the beast's GUI. The beast's API also accepts direct calls (e.g. `/request?trait=mood&value=angry`) for
 streamers who prefer to keep their logic in Mix It Up.
 
@@ -74,6 +74,10 @@ Services page.
 The command editor exports a command to a `.miucommand` file, which is plain JSON containing the URL. Files we generate
 from it import correctly. An import only adds the actions to the command that's open, so the streamer needs one file per
 event, and still opens each event and saves it.
+
+The admin GUI's Setup tab will offer these files in one list of all events, with those the beast's triggers use first. Each
+event also gets a button that copies its URL
+([ADR 0034](decisions/0034-mix-it-up-files-are-offered-in-one-list-of-events.md)).
 
 ## Gotchas
 

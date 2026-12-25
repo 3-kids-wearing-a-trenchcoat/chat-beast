@@ -60,3 +60,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0031](0031-the-streamer-docs-are-published-by-github-actions.md) | The streamer docs are published by GitHub Actions | Accepted |
 | [0032](0032-unfilled-placeholders-count-as-missing.md) | Unfilled placeholders count as missing | Accepted |
 | [0033](0033-a-setup-tab-for-obs-and-the-stream-bot.md) | A Setup tab for OBS and the stream bot | Accepted |
+| [0034](0034-mix-it-up-files-are-offered-in-one-list-of-events.md) | Mix It Up files are offered in one list of events | Accepted |
