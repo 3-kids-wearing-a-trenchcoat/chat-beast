@@ -2,7 +2,7 @@
   "version": 1,
   "traits": {
     "mood": {
-      "values": ["neutral", "happy", "angry", "sleepy", "surprised"],
+      "values": ["neutral", "happy", "angry", "sleepy", "surprised", "sad", "confused"],
       "default": "neutral",
       "mode": { "type": "instant", "minimum_seconds": 3 }
     }
@@ -15,7 +15,9 @@
         { "when": { "mood": "happy" }, "show": "happy.svg" },
         { "when": { "mood": "angry" }, "show": "angry.svg" },
         { "when": { "mood": "sleepy" }, "show": "sleepy.svg" },
-        { "when": { "mood": "surprised" }, "show": "surprised.svg" }
+        { "when": { "mood": "surprised" }, "show": "surprised.svg" },
+        { "when": { "mood": "sad" }, "show": "sad.svg" },
+        { "when": { "mood": "confused" }, "show": "confused.svg" }
       ]
     }
   ],
