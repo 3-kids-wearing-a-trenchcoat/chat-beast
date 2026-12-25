@@ -41,7 +41,7 @@ http://localhost:<port>/event?kind=donation&user_id=$userid&user=$username&text=
 | Twitch Channel Mass Subscriptions Gifted | `$subsgiftedamount`, `$usersubplan`, `$isanonymous`; the user is the giver |
 | Generic Donation (and per-service donation events) | `$donationamountnumber`, `$donationcurrency`, `$donationmessage`, `$donationsource` |
 
-Mix It Up also has **Generic** versions of the follow, sub and raid events, which run for every platform. They know fewer
+Mix It Up also has **Generic** versions of the follow, sub and raid events, which cover several platforms. They know fewer
 values (e.g. no `$usersubpoints`), and if a streamer sets up both versions, both run. `$streamingplatform` gives the
 platform's name (`Twitch`). The beast tells chatters apart by platform too, including upper and lower case, so all of a
 streamer's web requests must send the platform in the same way.
@@ -77,7 +77,9 @@ event, and still opens each event and saves it.
 
 The admin GUI's Setup tab will offer these files in one list of all events, with those the beast's triggers use first. Each
 event also gets a button that copies its URL
-([ADR 0034](decisions/0034-mix-it-up-files-are-offered-in-one-list-of-events.md)).
+([ADR 0034](decisions/0034-mix-it-up-files-are-offered-in-one-list-of-events.md)). The files use Mix It Up's Twitch events,
+with an unobtrusive option that switches to the generic ones for streamers on other platforms
+([ADR 0035](decisions/0035-twitch-events-by-default-generic-ones-on-request.md)).
 
 ## Gotchas
 
