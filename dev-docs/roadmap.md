@@ -110,7 +110,7 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 ## Connecting Mix It Up
 
 > [!IMPORTANT]
-> **Partially built.** The Setup tab is built. Beast events to Mix It Up still need design decisions.
+> **Partially built.** The Setup tab is built. Beast events to Mix It Up are designed, but not built yet.
 
 1. **The Setup tab** in the admin GUI (built), for adding the beast to OBS and connecting Mix It Up with ready-made files,
    one per event ([ADR 0033](decisions/0033-a-setup-tab-for-obs-and-the-stream-bot.md),
@@ -119,7 +119,15 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
    ([ADR 0036](decisions/0036-the-setup-tab-shows-what-arrived-since-the-start.md)). This step includes the handling of
    values Mix It Up leaves unfilled ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)).
 2. **Beast events to Mix It Up:** the streamer sets up rules, such as running a command when the mood becomes angry
-   ([ADR 0037](decisions/0037-commands-are-run-by-rules-about-the-beasts-state.md)). The rest is being designed.
+   ([ADR 0037](decisions/0037-commands-are-run-by-rules-about-the-beasts-state.md)):
+    * Each rule holds its command and any values to pass to it
+      ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md),
+      [ADR 0039](decisions/0039-commands-get-the-change-and-the-streamers-own-values.md)), and can have a cooldown
+      ([ADR 0040](decisions/0040-each-rule-can-have-a-cooldown.md)).
+    * They're set up and tested in a Commands tab, which also shows when a command can't run
+      ([ADR 0041](decisions/0041-each-rule-can-be-tested-on-its-own.md),
+      [ADR 0042](decisions/0042-the-rules-get-a-commands-tab.md),
+      [ADR 0043](decisions/0043-commands-that-cant-run-are-skipped-and-shown.md)).
 
 ## Starter set
 
