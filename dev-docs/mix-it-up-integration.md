@@ -74,8 +74,9 @@ streamers who prefer to keep their logic in Mix It Up.
 
 ## Outbound: the beast to Mix It Up
 
-On a beast event such as "mood changed", the beast calls Mix It Up's API to run a command the streamer chose
-(`POST /commands/{id}`), passing `oldmood` and `newmood` as special identifiers. The beast can list Mix It Up's
+The streamer sets up rules such as "when the mood becomes angry, run this command"
+([ADR 0037](decisions/0037-commands-are-run-by-rules-about-the-beasts-state.md)). When one applies, the beast calls Mix It Up's
+API to run the command (`POST /commands/{id}`), passing `oldmood` and `newmood` as special identifiers. The beast can list Mix It Up's
 commands (`GET /commands`) to offer them in a dropdown. This needs the Developer API enabled in Mix It Up's
 Services page.
 

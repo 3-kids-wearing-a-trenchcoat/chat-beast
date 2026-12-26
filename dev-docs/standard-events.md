@@ -95,5 +95,6 @@ The core only ever sees standard events coming in and emits standard beast event
 
 ## Beast events
 
-The beast emits a fixed set of events, at minimum **mood changed** (old mood, new mood). They're always emitted;
-whether to react is up to the bot, so the beast needs no configuration for them.
+The core reports every change of a trait's value, such as **mood changed** (old mood, new mood). What reaches the bot is up to
+the streamer: they set up rules, each with a condition on the beast's state and a command to run in the bot. Without rules,
+nothing is sent ([ADR 0037](decisions/0037-commands-are-run-by-rules-about-the-beasts-state.md)).

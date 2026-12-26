@@ -67,8 +67,9 @@ flowchart TB
    5 seconds, whatever the mode says").
 4. **Decision.** Each trait's **decision mode** turns its live requests into the trait's current value; an active
    override takes precedence ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md)).
-5. **Render and notify.** The overlay gets the new state over a WebSocket, and a state change emits a beast
-   event to the bot through its adapter.
+5. **Render and notify.** The overlay gets the new state over a WebSocket. If a state change matches one of the streamer's
+   rules, the bot runs the rule's command, through its adapter
+   ([ADR 0037](decisions/0037-commands-are-run-by-rules-about-the-beasts-state.md)).
 
 ### Traits and decision modes
 
