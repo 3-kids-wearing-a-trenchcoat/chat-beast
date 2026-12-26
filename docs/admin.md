@@ -3,7 +3,8 @@
 > [!NOTE]
 > **Implemented.** Everything on this page works.
 
-While Chat Beast is running, open <http://localhost:8420/admin> in your browser. The admin page shows what your beast is
+Click Chat Beast's [icon next to the clock](install.md#starting-and-quitting), or open <http://localhost:8420/admin> in your
+browser while it's running. The admin page shows what your beast is
 doing, and lets you test it and change it.
 
 ## The live beast
@@ -183,6 +184,9 @@ Position tab sets where on it the beast stands.
 **Mix It Up:** the tab lists the events that Mix It Up can send to your beast, those your triggers need first. Each line has a
 file to download, and shows when the event last arrived. [Connect Mix It Up](mix-it-up.md) explains the steps. Below the
 events, you see whether the beast can run commands in Mix It Up.
+
+**Chat Beast:** which version you have and where your beast is saved, with buttons to open that folder and to quit. See
+[Updating](install.md#updating) and [Where your beast is saved](install.md#where-your-beast-is-saved).
 
 ## If the beast doesn't show in OBS
 

@@ -10,8 +10,8 @@ The developer docs in `dev-docs/` are the source of truth for scope, architectur
 ## Current phase
 
 The first end-to-end version, overrides, the admin GUI, the vote meter and the Mix It Up integration are built: the Setup tab
-offers files that connect its events, and rules in the Commands tab run its commands. What's left is in
-`dev-docs/roadmap.md`, and what works is in the status table in `dev-docs/README.md`.
+offers files that connect its events, and rules in the Commands tab run its commands. Streamers install it on Windows with an
+installer; the first release is 1.0. What's left is in `dev-docs/roadmap.md`, and what works is in the status table in `dev-docs/README.md`.
 
 - Treat discussion as hypothetical unless asked to commit to a decision.
 - Don't build the next feature until explicitly asked.
@@ -24,6 +24,12 @@ offers files that connect its events, and rules in the Commands tab run its comm
   one.
 - Use American spelling in all documents and code.
 
+## Branches and releases
+
+- Work on `dev`. Never commit to `main` directly: it only changes through pull requests from `dev` (ADR 0047).
+- Merging a change to the program into `main` publishes a new version to streamers. Before that, raise `__version__` in
+  `src/chat_beast/__init__.py`. Changes to only docs or tests need no new number.
+
 ## Stack
 
 Decided in ADRs 0004 and 0005:
@@ -33,7 +39,8 @@ Decided in ADRs 0004 and 0005:
 - FastAPI + uvicorn + pydantic v2 in one local process; NiceGUI for the admin GUI. The core must not import
   NiceGUI.
 - The overlay is plain HTML/CSS/JS: no framework, no npm, no build step.
-- Playwright (Chromium) for headless checks and screenshots; PyInstaller for Windows builds, built on Windows.
+- Playwright (Chromium) for headless checks and screenshots; PyInstaller and Inno Setup for the Windows
+  installer, built on Windows (`tools/build_windows.py`).
 
 ## Documentation
 

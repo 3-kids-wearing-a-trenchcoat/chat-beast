@@ -4,9 +4,8 @@ Chat Beast puts a mascot on your stream that your chat controls together. Viewer
 point redeems, Bits, subs, raids, donations, or just by using emotes in chat, and the beast shows the mood chat
 asks for, decided the way you choose.
 
-> [!WARNING]
-> **In development.** Chat Beast has no installer yet. These pages describe what already works, and will grow. Features
-> marked *planned* don't exist yet.
+> [!NOTE]
+> **Ready to use,** on Windows: [install Chat Beast](install.md). Features marked *planned* don't exist yet.
 
 ## What it does
 
@@ -24,10 +23,11 @@ asks for, decided the way you choose.
 
 ## What you'll need
 
+* **A computer with Windows**, where OBS and your stream bot run.
 * **OBS Studio**: the beast appears as a Browser Source.
 * **A stream bot**: [Mix It Up](https://mixitup.bot/) is supported first; others are planned.
 
-How to set up and test your beast is on [the admin page](admin.md). To let your chat control it,
+[Install Chat Beast](install.md) first. How to set up and test your beast is on [the admin page](admin.md). To let your chat control it,
 [connect Mix It Up](mix-it-up.md).
 
 Words used in these docs are explained in the [Glossary](glossary.md).

@@ -132,13 +132,17 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 ## Windows build
 
 > [!NOTE]
-> **Being built.** All decisions are made.
+> **Built.** The first release, 1.0, comes with the first merge into `main`.
 
 An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
 asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise
 ([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). While the program runs, it's an icon in the system tray
 ([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)). GitHub builds the installer, and merging into `main`
-publishes a version ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)). The first one is 1.0.
+publishes a version ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)).
+
+**Checked on Windows 11** (2026-12-26): installing, starting twice, quitting from the tray, updating, a missing folder,
+uninstalling with and without the beast, and reinstalling. Not checked: other Windows versions, and antivirus programs, as the
+test machine has none running.
 
 ## Starter set
 
@@ -193,7 +197,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
   If it isn't, they count as different chatters in the vote mode.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel
   points and Bits need it).
-* **Local port:** which one, and what happens when it's taken.
+* **Local port:** 8420, and streamers can't change it. A message says when it's taken. Whether that's enough remains to be seen.
 * **Beast pack file format.**
 
 ## Risks

@@ -131,9 +131,10 @@ later.
 ### Config
 
 Each beast has one folder in the user's app data folder, with its traits, layers and triggers in `beast.json` and its
-images beside it ([ADR 0016](decisions/0016-config-as-json-in-one-folder-per-beast.md)). The planned Windows installer will let
-the streamer choose the place ([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). App settings, such
-as the port, are kept separately. The config is checked when the beast starts, and files from older versions are upgraded after a backup.
+images beside it ([ADR 0016](decisions/0016-config-as-json-in-one-folder-per-beast.md)). On Windows, the folder is
+inside the one the streamer chose in the installer ([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). App
+settings, such as the port, are kept separately. The config is checked when the beast starts, and files from older versions are
+upgraded after a backup.
 
 ### Running and timekeeping
 
@@ -148,6 +149,17 @@ The runner handles these one at a time, in order. Overlay updates and calls to t
 when something changed, so slow output never holds up the beast. A command that would run more than 5 seconds late, because the
 bot is slow to answer, is skipped ([ADR 0043](decisions/0043-commands-that-cant-run-are-skipped-and-shown.md)).
 
+### On Windows
+
+Streamers run an installed program ([ADR 0044](decisions/0044-windows-gets-an-installer.md)): the same one, started by
+`installed.py` instead of from a console. It adds a tray icon, a log file in the chosen folder, and messages when it can't
+start ([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)). The installer and the program share three things,
+which have to stay the same from one version to the next: the registry value with the chosen folder, the name of the mutex that
+shows that the program is running, and the installer's id.
+
+If the chosen folder is gone, the program first looks in the user's current documents folder, because Windows moves that folder
+when OneDrive's backup is turned on.
+
 ## Code layout
 
 One package, `src/chat_beast/`, divided into parts with strict rules about what may import what
@@ -161,7 +173,9 @@ One package, `src/chat_beast/`, divided into parts with strict rules about what 
 | `server` | Event intake, overlay WebSocket, running the rules' commands | `core` |
 | `gui` | Admin GUI | `core` |
 | `overlay` | The overlay's HTML, CSS and JavaScript | Not Python |
-| `app.py` | Connects the parts and starts the program | Everything |
+| `windows.py` | What only Windows can do: tray icon, messages, the chosen folder | Nothing |
+| `app.py` | Connects the parts and starts the program from a console | The parts above |
+| `installed.py` | Starts the program as installed on Windows | Everything |
 
 Outside Chat Beast, `core` uses only the standard library and pydantic. The rules are checked by `import-linter` as
 part of the tests.
