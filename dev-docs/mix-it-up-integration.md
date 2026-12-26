@@ -80,7 +80,8 @@ API to run the command (`POST /commands/{id}`), passing `$beasttrait`, `$beastol
 streamer's own values, such as `$beastmessage`, as special identifiers
 ([ADR 0039](decisions/0039-commands-get-the-change-and-the-streamers-own-values.md)). The beast can list Mix It Up's
 commands (`GET /commands`) to offer them in a dropdown. This needs the Developer API enabled in Mix It Up's
-Services page.
+Services page. The rules are in the admin GUI's Commands tab, and the connection is part of its Setup tab
+([ADR 0042](decisions/0042-the-rules-get-a-commands-tab.md)).
 
 ## Ready-made setup files
 
