@@ -64,3 +64,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0035](0035-twitch-events-by-default-generic-ones-on-request.md) | Twitch events by default, generic ones on request | Accepted |
 | [0036](0036-the-setup-tab-shows-what-arrived-since-the-start.md) | The Setup tab shows what arrived since the start | Accepted |
 | [0037](0037-commands-are-run-by-rules-about-the-beasts-state.md) | Commands are run by rules about the beast's state | Accepted |
+| [0038](0038-a-rule-holds-its-commands-id-and-name.md) | A rule holds its command's id and name | Accepted |

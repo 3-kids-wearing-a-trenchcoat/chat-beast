@@ -142,7 +142,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | **Beast events to the bot** | Optional rules run commands in the bot when the beast's state changes ([Standard events](standard-events.md#beast-events)). |
 | **Admin preview** | The live overlay embedded in the admin GUI. |
 | **Simulate panel** | Fire fake events of any kind from the GUI, at the real beast. |
-| **Beast packs** | Export and import a beast's config and images as one file. |
+| **Beast packs** | Export and import a beast's config and images as one file. The ids of the bot's commands are left out ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md)). |
 
 ## Later
 

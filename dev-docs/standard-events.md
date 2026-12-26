@@ -97,4 +97,5 @@ The core only ever sees standard events coming in and emits standard beast event
 
 The core reports every change of a trait's value, such as **mood changed** (old mood, new mood). What reaches the bot is up to
 the streamer: they set up rules, each with a condition on the beast's state and a command to run in the bot. Without rules,
-nothing is sent ([ADR 0037](decisions/0037-commands-are-run-by-rules-about-the-beasts-state.md)).
+nothing is sent ([ADR 0037](decisions/0037-commands-are-run-by-rules-about-the-beasts-state.md)). A rule holds its command's id and
+name, which only the bot's adapter interprets ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md)).
