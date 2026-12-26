@@ -72,3 +72,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0043](0043-commands-that-cant-run-are-skipped-and-shown.md) | Commands that can't run are skipped, and the admin GUI shows it | Accepted |
 | [0044](0044-windows-gets-an-installer.md) | Windows gets an installer | Accepted |
 | [0045](0045-the-installer-asks-where-the-beast-is-saved.md) | The installer asks where the beast is saved | Accepted |
+| [0046](0046-on-windows-the-program-is-a-tray-icon.md) | On Windows, the program is a tray icon | Accepted |

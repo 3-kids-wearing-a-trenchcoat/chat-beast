@@ -136,11 +136,11 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 
 An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
 asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise
-([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)).
+([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). While the program runs, it's an icon in the system tray
+([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)).
 
 Still to decide:
 
-- [ ] What the streamer sees while the program runs
 - [ ] How new versions are built and published
 
 ## Starter set
