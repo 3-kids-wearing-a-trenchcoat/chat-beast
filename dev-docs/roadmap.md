@@ -134,10 +134,12 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 > [!NOTE]
 > **Being designed.** Nothing is built yet.
 
-An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). Still to
-decide:
+An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
+asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise
+([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)).
 
-- [ ] Where the beast is saved, and who chooses that
+Still to decide:
+
 - [ ] What the streamer sees while the program runs
 - [ ] How new versions are built and published
 
