@@ -132,16 +132,13 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 ## Windows build
 
 > [!NOTE]
-> **Being designed.** Nothing is built yet.
+> **Being built.** All decisions are made.
 
 An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
 asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise
 ([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). While the program runs, it's an icon in the system tray
-([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)).
-
-Still to decide:
-
-- [ ] How new versions are built and published
+([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)). GitHub builds the installer, and merging into `main`
+publishes a version ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)). The first one is 1.0.
 
 ## Starter set
 
