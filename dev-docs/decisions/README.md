@@ -74,3 +74,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0045](0045-the-installer-asks-where-the-beast-is-saved.md) | The installer asks where the beast is saved | Accepted |
 | [0046](0046-on-windows-the-program-is-a-tray-icon.md) | On Windows, the program is a tray icon | Accepted |
 | [0047](0047-merging-into-main-releases-a-version.md) | Merging into main releases a version | Accepted |
+| [0048](0048-streamers-can-change-the-port.md) | Streamers can change the port | Accepted |

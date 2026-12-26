@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Partially implemented.** Events change the beast's mood with triggers and the instant or vote mode, and the overlay
 > shows it. The streamer's rules run commands in Mix It Up. Images have no attachment points, and there are no saved app
-> settings: the port is a command-line option. See the [status table](README.md#implementation-status).
+> settings yet: the port is a command-line option. See the [status table](README.md#implementation-status).
 
 Chat Beast is an on-stream mascot whose state is controlled collectively by a streamer's chat. It runs
 **alongside** the streamer's existing automation bot (Mix It Up, Streamer.bot, …) and implements only what those
@@ -133,7 +133,8 @@ later.
 Each beast has one folder in the user's app data folder, with its traits, layers and triggers in `beast.json` and its
 images beside it ([ADR 0016](decisions/0016-config-as-json-in-one-folder-per-beast.md)). On Windows, the folder is
 inside the one the streamer chose in the installer ([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). App
-settings, such as the port, are kept separately. The config is checked when the beast starts, and files from older versions are
+settings, such as the port, are kept in a separate file, so they aren't shared with the beast
+([ADR 0048](decisions/0048-streamers-can-change-the-port.md)). The config is checked when the beast starts, and files from older versions are
 upgraded after a backup.
 
 ### Running and timekeeping
