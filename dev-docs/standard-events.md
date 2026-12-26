@@ -100,4 +100,5 @@ the streamer: they set up rules, each with a condition on the beast's state and 
 nothing is sent ([ADR 0037](decisions/0037-commands-are-run-by-rules-about-the-beasts-state.md)). A rule holds its command's id and
 name, which only the bot's adapter interprets ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md)). The
 command gets the trait's name, its old and new value, and any values the streamer added to the rule
-([ADR 0039](decisions/0039-commands-get-the-change-and-the-streamers-own-values.md)).
+([ADR 0039](decisions/0039-commands-get-the-change-and-the-streamers-own-values.md)). A rule can have a cooldown, so that its
+command doesn't run too often ([ADR 0040](decisions/0040-each-rule-can-have-a-cooldown.md)).
