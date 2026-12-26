@@ -1,13 +1,12 @@
 """The Triggers tab of the admin GUI, used in Chromium."""
 
-import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
-from conftest import Program
+from conftest import Program, saved_beast
 
 pytestmark = pytest.mark.browser
 
@@ -18,7 +17,7 @@ EMOTES = "7 emotes → happy, angry, sleepy, sad, confused for 30 s"
 
 
 def saved(folder: Path) -> Any:
-    return json.loads((folder / "beast.json").read_text(encoding="utf-8"))["triggers"]
+    return saved_beast(folder)["triggers"]
 
 
 def rows(admin: Page, group: str) -> Locator:

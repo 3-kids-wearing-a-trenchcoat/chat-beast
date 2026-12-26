@@ -1,13 +1,16 @@
 """Runs the real program, opens its overlay in Chromium and sends events with the dummy bot."""
 
+import json
 import queue
 import re
 import subprocess
 import sys
 import threading
+import time
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
+from typing import Any
 
 import pytest
 from playwright.sync_api import Page, sync_playwright
@@ -52,6 +55,15 @@ class Program:
         done = subprocess.run(command, capture_output=True, text=True, timeout=20, check=False)
         assert done.stderr == ""
         return done.stdout
+
+
+def saved_beast(folder: Path) -> Any:
+    """What's in the beast's file. Windows can refuse to open it just after it was replaced."""
+    for _ in range(20):
+        with suppress(PermissionError):
+            return json.loads((folder / "beast.json").read_text(encoding="utf-8"))
+        time.sleep(0.05)
+    raise TimeoutError("The beast's file can't be read.")
 
 
 @pytest.fixture

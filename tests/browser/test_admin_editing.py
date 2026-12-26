@@ -1,6 +1,5 @@
 """Editing the beast in the admin GUI, used in Chromium."""
 
-import json
 import re
 from pathlib import Path
 from typing import Any
@@ -8,7 +7,7 @@ from typing import Any
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
-from conftest import Program
+from conftest import Program, saved_beast
 
 pytestmark = pytest.mark.browser
 
@@ -18,7 +17,7 @@ BROKEN = {"name": "broken.svg", "mimeType": "image/svg+xml", "buffer": SVG}
 
 
 def saved(folder: Path) -> Any:
-    return json.loads((folder / "beast.json").read_text(encoding="utf-8"))
+    return saved_beast(folder)
 
 
 def moods(folder: Path) -> list[str]:

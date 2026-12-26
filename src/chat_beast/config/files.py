@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,8 @@ from chat_beast.core.beast import BeastSettings
 BEAST_FILE = "beast.json"
 IMAGES_FOLDER = "images"
 SAMPLE = Path(__file__).parent / "sample"
+RETRIES = 20
+RETRY_SECONDS = 0.05
 
 
 class ConfigError(Exception):
@@ -98,7 +101,20 @@ def _write(data: dict[str, Any], file: Path) -> None:
             output.write("\n")
             output.flush()
             os.fsync(output.fileno())
-        temporary.replace(file)
+        _replace(file, temporary)
     except BaseException:
         temporary.unlink(missing_ok=True)
         raise
+
+
+def _replace(file: Path, new: Path) -> None:
+    """Windows refuses this while another program has the file open, which a search index, a
+    backup or an antivirus program does for a moment."""
+    for _ in range(RETRIES):
+        try:
+            new.replace(file)
+        except PermissionError:
+            time.sleep(RETRY_SECONDS)
+        else:
+            return
+    new.replace(file)

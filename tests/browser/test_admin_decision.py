@@ -1,19 +1,18 @@
 """The Decision mode tab of the admin GUI, used in Chromium."""
 
-import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
-from conftest import Program
+from conftest import Program, saved_beast
 
 pytestmark = pytest.mark.browser
 
 
 def saved(folder: Path) -> Any:
-    data = json.loads((folder / "beast.json").read_text(encoding="utf-8"))
+    data = saved_beast(folder)
     return data["traits"]["mood"]["mode"]
 
 
