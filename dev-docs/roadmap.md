@@ -129,6 +129,18 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
       [ADR 0042](decisions/0042-the-rules-get-a-commands-tab.md),
       [ADR 0043](decisions/0043-commands-that-cant-run-are-skipped-and-shown.md)).
 
+## Windows build
+
+> [!NOTE]
+> **Being designed.** Nothing is built yet.
+
+An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). Still to
+decide:
+
+- [ ] Where the beast is saved, and who chooses that
+- [ ] What the streamer sees while the program runs
+- [ ] How new versions are built and published
+
 ## Starter set
 
 The first features, built as vertical slices. Each one brings its streamer guide in [`docs/`](../docs/index.md).
@@ -194,4 +206,4 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Normalization edge cases (duplicate gift events, mixed currencies, missing ids) leak into the core. | The adapter rules in [Standard events](standard-events.md#normalization-rules). |
 | The bots are Windows-only; development is on Linux. | HTTP-only integration, the simulate panel and a Windows VM for end-to-end tests. |
 | A Windows VM can't reach the host's `localhost`, which the localhost-only rule requires. | Run the beast inside the VM for end-to-end tests, which also tests the Windows build. |
-| Antivirus false positives on PyInstaller builds. | Ship a folder build rather than a single file; consider Nuitka or code signing. |
+| Antivirus false positives on PyInstaller builds. | Install a folder build rather than ship a single exe ([ADR 0044](decisions/0044-windows-gets-an-installer.md)); consider Nuitka or code signing. |

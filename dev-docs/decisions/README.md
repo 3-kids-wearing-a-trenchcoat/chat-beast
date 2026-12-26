@@ -70,3 +70,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0041](0041-each-rule-can-be-tested-on-its-own.md) | Each rule can be tested on its own | Accepted |
 | [0042](0042-the-rules-get-a-commands-tab.md) | The rules get a Commands tab | Accepted |
 | [0043](0043-commands-that-cant-run-are-skipped-and-shown.md) | Commands that can't run are skipped, and the admin GUI shows it | Accepted |
+| [0044](0044-windows-gets-an-installer.md) | Windows gets an installer | Accepted |
