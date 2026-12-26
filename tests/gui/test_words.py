@@ -1,10 +1,10 @@
 import pytest
 
-from chat_beast.core.editing import make_trigger
+from chat_beast.core.editing import make_rule, make_trigger
 from chat_beast.core.events import Amount, StandardEvent
 from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Priority, Request
-from chat_beast.gui.words import describe_action, describe_event, describe_trigger
+from chat_beast.gui.words import describe_action, describe_event, describe_rule, describe_trigger
 
 
 @pytest.mark.parametrize(
@@ -64,3 +64,23 @@ def test_an_emote_trigger_lists_each_mood_once() -> None:
     assert describe_trigger(one) == "Emote PogChamp → happy for 1 min"
     more = make_trigger({**trigger, "emotes": emotes})
     assert describe_trigger(more) == "3 emotes → happy, angry for 1 min"
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "change"),
+    [
+        (None, None, "changes"),
+        (None, "angry", "becomes angry"),
+        ("angry", None, "stops being angry"),
+        ("sleepy", "angry", "goes from sleepy to angry"),
+    ],
+)
+def test_rules_read_like_a_sentence(old: str | None, new: str | None, change: str) -> None:
+    data = {
+        "when": {"type": "trait_changed", "trait": "mood", "old": old, "new": new},
+        "do": {"type": "run_command", "command": {"id": "1", "name": "Red lights"}},
+    }
+    sentence = f'When the mood {change}, run "Red lights"'
+    assert describe_rule(make_rule(data)) == sentence
+    limited = make_rule({**data, "cooldown_seconds": 120})
+    assert describe_rule(limited) == f"{sentence}, at most once every 2 min"

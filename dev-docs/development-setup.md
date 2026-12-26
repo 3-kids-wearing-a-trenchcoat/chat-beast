@@ -102,6 +102,9 @@ From [ADR 0004](decisions/0004-python-stack.md):
   Browser Source is Chromium, so this matches what streamers see.
 * **The dummy bot** (`tools/dummy_bot.py`) and its control panel (`tools/dummy_panel.py`), to send fake events to the
   event intake.
+* **The dummy Mix It Up** (`tools/dummy_mix_it_up.py`), to try the Commands tab without Windows. It listens where Mix It Up's
+  Developer API would, and prints each command that is run with the values it gets. The automated tests use it too, on another
+  port: `chat-beast --mix-it-up ADDRESS` says where to find it.
 * **OBS Studio**, for checks in the real environment ([below](#checking-the-overlay-in-obs)). On Arch, the repository
   package (`obs-studio`) includes Browser Source.
 

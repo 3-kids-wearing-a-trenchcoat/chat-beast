@@ -1,8 +1,8 @@
 # Mix It Up integration
 
 > [!IMPORTANT]
-> **Partially implemented.** Mix It Up can send events to the beast, set up with ready-made files. The beast doesn't call
-> Mix It Up yet, and it doesn't accept direct calls (`/request`).
+> **Partially implemented.** Mix It Up can send events to the beast, set up with ready-made files, and the beast can run
+> commands in Mix It Up. It doesn't accept direct calls (`/request`) yet.
 
 Mix It Up is the first bot integration, because real feedback can come soonest from
 streamers who use it ([ADR 0003](decisions/0003-mix-it-up-as-the-first-integration.md)).
@@ -83,6 +83,19 @@ commands (`GET /commands`) to offer them in a dropdown. This needs the Developer
 Services page. The rules are in the admin GUI's Commands tab, and the connection is part of its Setup tab
 ([ADR 0042](decisions/0042-the-rules-get-a-commands-tab.md)).
 
+How Mix It Up behaves, and what the adapter does about it:
+
+* **Running a disabled command succeeds, but does nothing.** So the adapter looks the command up first, and reports it if it's
+  turned off or gone. Mix It Up never says whether a command worked.
+* **`GET /commands` gives 25 commands unless `pageSize` asks for more.** The adapter leaves out the types `Event` and `PreMade`:
+  running an event's command would tell the beast about something that didn't happen, and the ready-made ones answer a chatter.
+* **The command's own requirements still apply,** such as a cooldown set in Mix It Up. The beast doesn't send
+  `IgnoreRequirements`.
+* **Names of passed values** are sent without the `$`, and Mix It Up ignores upper and lower case. It fills in longer names first,
+  so `$beastnews` works beside `$beastnew`. A name that wasn't passed stays in the text, but an empty value is filled in.
+* **Passed values aren't filled in again with each other:** `$beastnew` inside the streamer's own value stays as it is.
+* **Commands run in the order they were requested.**
+
 ## Ready-made setup files
 
 The command editor exports a command to a `.miucommand` file, which is plain JSON containing the URL. Ours have the same
@@ -134,6 +147,11 @@ With Mix It Up 1.9.5 and 1.9.6 on Windows 11, on 2026-12-24 and 2026-12-25:
 * **Donation amounts with German number formatting,** also with Mix It Up 1.9.6, using the test dialog's values.
 * **The Developer API:** listing the commands, and running one with special identifiers passed to it. It listened on
   localhost only.
+* **Rules that run commands** (2026-12-26, Mix It Up 1.9.6): set up in the Commands tab, then run with "Test" and by a simulated
+  redeem. Quotes, `&`, `%`, accented letters and emoji in the streamer's own values arrived intact, and a value was filled in in
+  the path of a sound file. The admin GUI showed the right problem for a command that was turned off or deleted, and for
+  Mix It Up being closed, which took about 2.4 seconds to notice. That scene and source names are filled in too is only known from
+  [Mix It Up's source code](https://github.com/MixItUpBot/Desktop).
 
 Still to verify: see [Open questions](roadmap.md#open-questions).
 

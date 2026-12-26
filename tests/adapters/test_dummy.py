@@ -4,7 +4,7 @@ import logging
 import pytest
 
 from chat_beast.adapters.dummy import DummyAdapter
-from chat_beast.core.beast import TraitChange
+from chat_beast.core.traits import TraitChange
 
 
 def test_changes_are_logged(caplog: pytest.LogCaptureFixture) -> None:

@@ -13,7 +13,10 @@ import pytest
 from playwright.sync_api import Page, sync_playwright
 
 from chat_beast.config import copy_sample
+from dummy_mix_it_up import DummyMixItUp
 
+NO_MIX_IT_UP = "http://localhost:1"
+"""Nothing listens here. The tests must never reach a real Mix It Up."""
 DUMMY_BOT = Path(__file__).parents[2] / "tools" / "dummy_bot.py"
 
 
@@ -60,9 +63,10 @@ def folder(tmp_path: Path) -> Path:
 
 
 @contextmanager
-def run_program(folder: Path, port: str = "0") -> Iterator[Program]:
+def run_program(folder: Path, port: str = "0", mix_it_up: str = NO_MIX_IT_UP) -> Iterator[Program]:
     """Run Chat Beast, by default on a free port."""
     command = [sys.executable, "-m", "chat_beast", "--beast", str(folder), "--port", port]
+    command += ["--mix-it-up", mix_it_up]
     with subprocess.Popen(command, stderr=subprocess.PIPE, text=True) as process:
         try:
             program = Program(process)
@@ -74,8 +78,14 @@ def run_program(folder: Path, port: str = "0") -> Iterator[Program]:
 
 
 @pytest.fixture
-def program(folder: Path) -> Iterator[Program]:
-    with run_program(folder) as program:
+def mix_it_up() -> Iterator[DummyMixItUp]:
+    with DummyMixItUp(port=0).running() as mix_it_up:
+        yield mix_it_up
+
+
+@pytest.fixture
+def program(folder: Path, mix_it_up: DummyMixItUp) -> Iterator[Program]:
+    with run_program(folder, mix_it_up=mix_it_up.address) as program:
         yield program
 
 

@@ -3,10 +3,14 @@
 import asyncio
 from collections.abc import Awaitable, Callable
 
-from chat_beast.core.beast import Beast, BeastSettings, TraitChange
+import pytest
+
+from chat_beast.core.beast import Beast, BeastSettings
 from chat_beast.core.editing import change_value, place
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.history import AcceptedEvent
+from chat_beast.core.rules import RuleRun
+from chat_beast.core.traits import TraitChange
 from chat_beast.server import runner as runner_module
 from chat_beast.server.runner import Output, Runner
 
@@ -56,9 +60,9 @@ def run(runner: Runner, test: Callable[[], Awaitable[None]]) -> None:
     asyncio.run(main())
 
 
-def collect(changes: asyncio.Queue[TraitChange]) -> Output:
-    async def output(change: TraitChange) -> None:
-        changes.put_nowait(change)
+def collect[T](items: asyncio.Queue[T]) -> Output[T]:
+    async def output(item: T) -> None:
+        items.put_nowait(item)
 
     return output
 
@@ -164,3 +168,48 @@ def test_too_many_waiting_events_are_refused() -> None:
     runner = Runner(make_beast())
     accepted = [runner.submit(EVENT) for _ in range(runner_module.MAX_WAITING_EVENTS + 1)]
     assert accepted.count(False) == 1
+
+
+class TestCommands:
+    def make_beast(self) -> Beast:
+        data = make_settings(lasts_seconds=600).model_dump()
+        when = {"type": "trait_changed", "trait": "mood"}
+        command = {"type": "run_command", "command": {"id": "1", "name": "Red lights"}}
+        data["rules"] = [{"when": when, "do": command}]
+        return Beast(BeastSettings.model_validate(data))
+
+    def test_the_rules_commands_run_after_a_change(self) -> None:
+        runs: asyncio.Queue[RuleRun] = asyncio.Queue()
+        runner = Runner(self.make_beast(), run_command=collect(runs))
+
+        async def test() -> None:
+            runner.submit(EVENT)
+            assert (await runs.get()).change == HAPPY
+            runner.back_to_default()
+            assert (await runs.get()).change == NEUTRAL
+
+        run(runner, test)
+
+    def test_commands_that_waited_too_long_are_skipped(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(runner_module, "MAX_COMMAND_DELAY_SECONDS", 0.2)
+        started: asyncio.Queue[TraitChange] = asyncio.Queue()
+        bot_answers = asyncio.Event()
+
+        async def slow(rule_run: RuleRun) -> None:
+            started.put_nowait(rule_run.change)
+            await bot_answers.wait()
+
+        runner = Runner(self.make_beast(), run_command=slow)
+
+        async def test() -> None:
+            runner.submit(EVENT)
+            assert await started.get() == HAPPY
+            runner.back_to_default()  # This one waits for too long.
+            await asyncio.sleep(0.3)
+            bot_answers.set()
+            runner.submit(EVENT)
+            assert await started.get() == HAPPY
+
+        run(runner, test)

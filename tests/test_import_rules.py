@@ -31,7 +31,8 @@ def test_core_uses_only_the_standard_library_and_pydantic() -> None:
         assert imported_packages(file) <= allowed, file
 
 
-def test_the_dummy_bot_uses_only_the_standard_library() -> None:
+def test_the_dummies_use_only_the_standard_library() -> None:
     assert imported_packages(ROOT / "tools" / "dummy_bot.py") <= sys.stdlib_module_names
+    assert imported_packages(ROOT / "tools" / "dummy_mix_it_up.py") <= sys.stdlib_module_names
     allowed = sys.stdlib_module_names | {"dummy_bot"}
     assert imported_packages(ROOT / "tools" / "dummy_panel.py") <= allowed

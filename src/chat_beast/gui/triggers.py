@@ -19,7 +19,7 @@ from chat_beast.core.editing import (
     ranks_in_groups,
 )
 from chat_beast.core.triggers import EmotesTrigger, Group, TriggerSettings
-from chat_beast.gui.parts import MOOD, Store, keep_fresh
+from chat_beast.gui.parts import MOOD, UNITS, Store, keep_fresh, unit_for
 from chat_beast.gui.words import describe_trigger
 
 GROUPS = {
@@ -42,7 +42,6 @@ KINDS = {
     "follow": "Someone follows",
     "custom": "A custom event arrives",
 }
-UNITS = {1: "seconds", 60: "minutes"}
 
 
 def triggers_tab(store: Store) -> None:
@@ -262,7 +261,7 @@ class _TriggerForm:
         return ui.select(self._moods, value=mood, label=label)
 
     def _duration(self, seconds: float) -> None:
-        unit = 60 if seconds >= 60 and seconds % 60 == 0 else 1
+        unit = unit_for(seconds)
         with ui.element("div").classes("fields"):
             self._lasts = ui.number("For", value=seconds / unit, min=0)
             self._unit = ui.select(UNITS, value=unit).props('aria-label="Unit of time"')

@@ -109,8 +109,8 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 
 ## Connecting Mix It Up
 
-> [!IMPORTANT]
-> **Partially built.** The Setup tab is built. Beast events to Mix It Up are designed, but not built yet.
+> [!NOTE]
+> **Built.** Both steps below are done.
 
 1. **The Setup tab** in the admin GUI (built), for adding the beast to OBS and connecting Mix It Up with ready-made files,
    one per event ([ADR 0033](decisions/0033-a-setup-tab-for-obs-and-the-stream-bot.md),
@@ -118,7 +118,7 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
    [ADR 0035](decisions/0035-twitch-events-by-default-generic-ones-on-request.md)). It shows which events have arrived
    ([ADR 0036](decisions/0036-the-setup-tab-shows-what-arrived-since-the-start.md)). This step includes the handling of
    values Mix It Up leaves unfilled ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)).
-2. **Beast events to Mix It Up:** the streamer sets up rules, such as running a command when the mood becomes angry
+2. **Commands in Mix It Up** (built): the streamer sets up rules, such as running a command when the mood becomes angry
    ([ADR 0037](decisions/0037-commands-are-run-by-rules-about-the-beasts-state.md)):
     * Each rule holds its command and any values to pass to it
       ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md),
@@ -134,7 +134,7 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 The first features, built as vertical slices. Each one brings its streamer guide in [`docs/`](../docs/index.md).
 
 > [!IMPORTANT]
-> **Partially built.** Everything below is built except beast events to the bot, which are only logged, and beast packs.
+> **Partially built.** Everything below is built except beast packs.
 
 | Capability | Notes |
 |---|---|
@@ -147,7 +147,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | **Vote mode** | One active request per chatter and priority level; their newest replaces the old one. Requests expire. The value with the most votes wins, with a margin against flicker. |
 | **Overrides** | A trigger can set a trait's value for N seconds, whatever its mode says, e.g. surprised on a raid or ecstatic on a big donation. |
 | **Vote meter** | The vote mode's display: the current tallies, on the same overlay as the beast. The streamer chooses when it shows, and which triggers bring it up ([ADR 0029](decisions/0029-the-vote-meter-is-part-of-the-overlay.md)). |
-| **Beast events to the bot** | Optional rules run commands in the bot when the beast's state changes ([Standard events](standard-events.md#beast-events)). |
+| **Commands in the bot** | Optional rules run commands in the bot when the beast's state changes ([Standard events](standard-events.md#beast-events)). |
 | **Admin preview** | The live overlay embedded in the admin GUI. |
 | **Simulate panel** | Fire fake events of any kind from the GUI, at the real beast. |
 | **Beast packs** | Export and import a beast's config and images as one file. The ids of the bot's commands are left out ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md)). |

@@ -3,6 +3,7 @@
 from chat_beast.core.events import Amount, StandardEvent
 from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Request
+from chat_beast.core.rules import Rule, TraitChanged
 from chat_beast.core.triggers import (
     CheerTrigger,
     CustomTrigger,
@@ -44,6 +45,26 @@ def describe_trigger(trigger: TriggerSettings) -> str:
     else:
         values = trigger.value
     return f"{_condition(trigger)} → {values} for {_duration(trigger.lasts_seconds)}"
+
+
+def describe_rule(rule: Rule) -> str:
+    """The whole rule as a sentence, e.g. 'When the mood becomes angry, run "Red lights"'."""
+    sentence = f'When the {rule.when.trait} {_change(rule.when)}, run "{rule.do.command.name}"'
+    if rule.cooldown_seconds is None:
+        return sentence
+    return f"{sentence}, at most once every {_duration(rule.cooldown_seconds)}"
+
+
+def _change(when: TraitChanged) -> str:
+    match when.old, when.new:
+        case None, None:
+            return "changes"
+        case None, new:
+            return f"becomes {new}"
+        case old, None:
+            return f"stops being {old}"
+        case old, new:
+            return f"goes from {old} to {new}"
 
 
 def _condition(trigger: TriggerSettings) -> str:

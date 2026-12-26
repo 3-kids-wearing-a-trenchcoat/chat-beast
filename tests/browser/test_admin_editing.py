@@ -101,7 +101,7 @@ class TestMoods:
         def delete_angry() -> Locator:
             admin.get_by_role("button", name="angry").click()
             form.get_by_role("button", name="Delete").click()
-            question = admin.get_by_role("dialog").filter(has_text="These triggers use it")
+            question = admin.get_by_role("dialog").filter(has_text="These use it")
             expect(question).to_contain_text("Trigger 4: Chat: BabyRage, Chat: SwiftRage")
             expect(question).to_contain_text("Trigger 2: Redeem: Make it angry")
             return question

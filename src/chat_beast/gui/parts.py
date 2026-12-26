@@ -10,10 +10,13 @@ from chat_beast.core.beast import BeastSettings
 from chat_beast.core.editing import Edit
 from chat_beast.core.events import EventKind, StandardEvent
 from chat_beast.core.history import History
+from chat_beast.core.rules import Command as BotCommand
+from chat_beast.core.rules import Rule, RuleRun
 
 REFRESH_SECONDS = 0.25
 MOOD = "mood"
 """The one trait that can be edited so far."""
+UNITS = {1: "seconds", 60: "minutes"}
 
 
 class LiveBeast(Protocol):
@@ -68,7 +71,8 @@ class EventCommand(Protocol):
 
 
 class MixItUp[Command: EventCommand](Protocol):
-    """What the streamer imports into Mix It Up, which `app.py` hands to the GUI."""
+    """What the streamer imports into Mix It Up, and the commands it has, which `app.py` hands to
+    the GUI."""
 
     last_received: dict[str, datetime]
     """By label, since the start."""
@@ -81,6 +85,29 @@ class MixItUp[Command: EventCommand](Protocol):
     def url(self, command: Command) -> str: ...
 
     def file(self, command: Command) -> bytes: ...
+
+    async def check(self) -> None:
+        """Raise a `CommandError` if its commands can't be run."""
+
+    async def available_commands(self) -> list[BotCommand]:
+        """The commands that rules can run, or a `CommandError`."""
+
+
+class CommandRunner(Protocol):
+    """Runs the commands of rules, which `app.py` hands to the GUI."""
+
+    async def run(self, run: RuleRun) -> None: ...
+
+    def problem(self, rule: Rule) -> str | None:
+        """Why its command couldn't run the last time."""
+
+    def latest_problem(self, rules: Sequence[Rule]) -> str | None:
+        """Why the last command couldn't run, of any of these rules."""
+
+
+def unit_for(seconds: float) -> int:
+    """The unit of time that shows a duration best, in seconds."""
+    return 60 if seconds >= 60 and seconds % 60 == 0 else 1
 
 
 def keep_fresh(state: Callable[[], object], build: Callable[[], None]) -> Callable[[], None]:

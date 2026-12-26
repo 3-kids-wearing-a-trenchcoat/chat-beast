@@ -1,7 +1,7 @@
 # Standard events
 
-> [!IMPORTANT]
-> **Partially implemented.** The beast accepts standard events. Its own events only go to a dummy adapter that logs them.
+> [!NOTE]
+> **Implemented.** The beast accepts standard events, and its rules run commands in Mix It Up, the only bot supported so far.
 
 Every bot integration translates its events into one **standard event** format, so the core never knows which bot
 an event came from ([ADR 0002](decisions/0002-source-agnostic-core-fed-by-standard-events.md)).
@@ -91,7 +91,7 @@ The beast's local HTTP intake accepts standard events directly, as URLs. That gi
   **outbound** beast events (e.g. calling Mix It Up's API): a small module that translates to and from the
   standard form.
 
-The core only ever sees standard events coming in and emits standard beast events going out.
+The core only ever sees standard events coming in, and hands out what changed and which commands to run.
 
 ## Beast events
 

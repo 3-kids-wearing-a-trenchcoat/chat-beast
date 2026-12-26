@@ -14,10 +14,12 @@ from chat_beast.core.editing import (
     change_value,
     delete_value,
     image_of,
+    rules_using,
     uses,
 )
+from chat_beast.core.rules import Rule
 from chat_beast.gui.parts import MOOD, Store, keep_fresh
-from chat_beast.gui.words import describe_event
+from chat_beast.gui.words import describe_event, describe_rule
 
 MAX_IMAGE_MEGABYTES = 50
 
@@ -140,9 +142,10 @@ class _MoodForm:
 
     def _delete(self) -> None:
         assert self._mood is not None
-        found = uses(self._store.settings, MOOD, self._mood)
-        if found:
-            _ask_about_uses(self._mood, self._store, found, self._delete_now)
+        triggers = uses(self._store.settings, MOOD, self._mood)
+        rules = rules_using(self._store.settings, MOOD, self._mood)
+        if triggers or rules:
+            _ask_about_uses(self._mood, self._store, triggers, rules, self._delete_now)
         else:
             self._delete_now(None)
 
@@ -157,7 +160,11 @@ class _MoodForm:
 
 
 def _ask_about_uses(
-    mood: str, store: Store, found: list[Use], delete: Callable[[str | None], None]
+    mood: str,
+    store: Store,
+    triggers: list[Use],
+    rules: list[Rule],
+    delete: Callable[[str | None], None],
 ) -> None:
     trait = store.settings.traits[MOOD]
 
@@ -167,12 +174,15 @@ def _ask_about_uses(
 
     with ui.dialog().props("persistent") as dialog, ui.card().classes("form"):
         ui.label(f"Delete {mood}?").classes("heading")
-        ui.label("These triggers use it:")
+        ui.label("These use it:")
         with ui.element("ul"):
-            for use in found:
+            for use in triggers:
                 with ui.element("li"):
                     names = ", ".join(describe_event(event) for event in use.events)
                     ui.label(f"Trigger {use.position + 1}: {names}")
+            for rule in rules:
+                with ui.element("li"):
+                    ui.label(f"Command: {describe_rule(rule)}")
         choice = ui.radio(
             {"switch": "Switch them to another mood", "delete": "Delete them too"}, value="switch"
         )

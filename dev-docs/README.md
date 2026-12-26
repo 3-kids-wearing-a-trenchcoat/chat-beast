@@ -38,5 +38,6 @@ Pages describing behavior start with an alert giving their implementation status
 | Layers and images | Partially implemented: image rules, no attachment points |
 | Overlay (beast, vote meter) | Implemented |
 | Admin GUI | Implemented |
-| Mix It Up integration | Partially implemented: events arrive, set up with ready-made files; nothing is sent back |
+| Rules that run commands in the bot | Implemented |
+| Mix It Up integration | Partially implemented: events arrive and commands run; no direct calls (`/request`) |
 | Beast packs | Not yet implemented |

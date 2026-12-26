@@ -1,6 +1,6 @@
 """The beast: takes standard events and the time, and reports what changed."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Self
 
@@ -12,8 +12,9 @@ from chat_beast.core.meter import MeterView
 from chat_beast.core.overrides import Override
 from chat_beast.core.placement import Placement
 from chat_beast.core.requests import Priority, Request
+from chat_beast.core.rules import LiveRules, Rule, RuleRun
 from chat_beast.core.settings import Settings
-from chat_beast.core.traits import Trait, TraitSettings
+from chat_beast.core.traits import Trait, TraitChange, TraitSettings
 from chat_beast.core.triggers import TriggerSettings
 
 
@@ -23,6 +24,7 @@ class BeastSettings(Settings):
     traits: dict[str, TraitSettings] = Field(min_length=1)
     layers: tuple[Layer, ...] = Field(min_length=1)
     triggers: tuple[TriggerSettings, ...] = ()
+    rules: tuple[Rule, ...] = ()
     placement: Placement = Placement()
 
     @model_validator(mode="after")
@@ -31,25 +33,23 @@ class BeastSettings(Settings):
             for value in sorted(trigger.possible_values()):
                 self._check_value(trigger.trait, value, f"trigger {number} ({trigger.type})")
         for layer in self.layers:
-            for rule in layer.images:
-                for trait, value in rule.when.items():
-                    self._check_value(trait, value, f'layer "{layer.name}", image "{rule.show}"')
+            for image in layer.images:
+                for trait, value in image.when.items():
+                    self._check_value(trait, value, f'layer "{layer.name}", image "{image.show}"')
+        for number, rule in enumerate(self.rules, start=1):
+            self._check_trait(rule.when.trait, f"rule {number}")
+            for value in sorted(rule.when.possible_values()):
+                self._check_value(rule.when.trait, value, f"rule {number}")
         return self
 
-    def _check_value(self, trait: str, value: str, where: str) -> None:
+    def _check_trait(self, trait: str, where: str) -> None:
         if trait not in self.traits:
             raise ValueError(f'{where}: there\'s no trait called "{trait}"')
+
+    def _check_value(self, trait: str, value: str, where: str) -> None:
+        self._check_trait(trait, where)
         if value not in self.traits[trait].values:
             raise ValueError(f'{where}: "{trait}" has no value called "{value}"')
-
-
-@dataclass(frozen=True)
-class TraitChange:
-    """A trait's value changed, e.g. the mood from neutral to angry."""
-
-    trait: str
-    old: str
-    new: str
 
 
 @dataclass(frozen=True)
@@ -69,6 +69,7 @@ class Beast:
     def __init__(self, settings: BeastSettings) -> None:
         self._settings = settings
         self._traits = {name: Trait(trait) for name, trait in settings.traits.items()}
+        self._rules = LiveRules(settings.rules)
 
     @property
     def placement(self) -> Placement:
@@ -129,7 +130,12 @@ class Beast:
         for name, trait in self._traits.items():
             trait.change(settings.traits[name], new_names[name], new_ranks)
             trait.tick(now)
+        self._rules.change(settings.rules)
         return self._changes_since(before)
+
+    def rule_runs(self, changes: Iterable[TraitChange], now: float) -> list[RuleRun]:
+        """The rules that these changes make apply. It starts their cooldowns, so ask only once."""
+        return self._rules.runs(changes, now)
 
     def fired(self, event: StandardEvent) -> tuple[Fired, ...]:
         """The triggers that this event fires, highest rank first.

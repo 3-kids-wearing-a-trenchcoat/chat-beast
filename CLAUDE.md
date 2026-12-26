@@ -9,9 +9,9 @@ The developer docs in `dev-docs/` are the source of truth for scope, architectur
 
 ## Current phase
 
-The first end-to-end version, overrides, the admin GUI and the vote meter are built. The Mix It Up integration is partly
-built: the Setup tab offers files that connect its events, but nothing is sent back to it yet. What's left is in `dev-docs/roadmap.md`, and what works is in the
-status table in `dev-docs/README.md`.
+The first end-to-end version, overrides, the admin GUI, the vote meter and the Mix It Up integration are built: the Setup tab
+offers files that connect its events, and rules in the Commands tab run its commands. What's left is in
+`dev-docs/roadmap.md`, and what works is in the status table in `dev-docs/README.md`.
 
 - Treat discussion as hypothetical unless asked to commit to a decision.
 - Don't build the next feature until explicitly asked.
@@ -88,7 +88,8 @@ Streamer-facing terms are defined in `docs/glossary.md`. Developer terms:
 | Term | Meaning |
 |---|---|
 | Standard event | The normalized event format adapters send to the core |
-| Beast event | An event the beast emits to the bot (e.g. "mood changed") |
+| Beast event | A change of the beast's state that rules can react to (e.g. "mood changed") |
+| Rule | A condition on the beast's state, and the command to run in the bot when it's met (ADR 0037). Streamers see it as a line in the Commands tab |
 | Adapter / plugin | Per-bot translation to and from standard events: a *template plugin* (URL templates only) or a *code plugin* |
 | Trigger | A rule matching standard events |
 | Behavior | What a fired trigger does: send a request or an override to a trait |

@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from chat_beast.core.beast import Beast, BeastSettings, TraitChange
+from chat_beast.core.beast import Beast, BeastSettings
 from chat_beast.core.editing import (
     Edit,
     EditError,
@@ -17,6 +17,7 @@ from chat_beast.core.editing import (
     position_of,
 )
 from chat_beast.core.events import StandardEvent
+from chat_beast.core.traits import TraitChange
 from chat_beast.core.triggers import CustomTrigger, Group, TriggerSettings
 
 

@@ -2,7 +2,7 @@
 
 import logging
 
-from chat_beast.core.beast import TraitChange
+from chat_beast.core.traits import TraitChange
 
 logger = logging.getLogger(__name__)
 

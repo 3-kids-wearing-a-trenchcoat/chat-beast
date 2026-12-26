@@ -4,10 +4,11 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from chat_beast.core.beast import Beast, BeastSettings, Fired, TraitChange
+from chat_beast.core.beast import Beast, BeastSettings, Fired
 from chat_beast.core.events import StandardEvent, User
 from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Priority, Request
+from chat_beast.core.traits import TraitChange
 
 SETTINGS: dict[str, Any] = {
     "traits": {

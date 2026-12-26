@@ -7,10 +7,19 @@ from fastapi import FastAPI
 from nicegui import ui
 
 from chat_beast.core.editing import EditError
+from chat_beast.gui.commands import commands_tab
 from chat_beast.gui.decision import decision_tab
 from chat_beast.gui.live import live_tab
 from chat_beast.gui.moods import moods_tab
-from chat_beast.gui.parts import MOOD, REFRESH_SECONDS, EventCommand, LiveBeast, MixItUp, Store
+from chat_beast.gui.parts import (
+    MOOD,
+    REFRESH_SECONDS,
+    CommandRunner,
+    EventCommand,
+    LiveBeast,
+    MixItUp,
+    Store,
+)
 from chat_beast.gui.position import position_tab
 from chat_beast.gui.setup import setup_tab
 from chat_beast.gui.triggers import triggers_tab
@@ -19,7 +28,12 @@ STYLE = Path(__file__).with_name("admin.css")
 
 
 def add_admin[Command: EventCommand](
-    app: FastAPI, store: Store, beast: LiveBeast, address: str, mix_it_up: MixItUp[Command]
+    app: FastAPI,
+    store: Store,
+    beast: LiveBeast,
+    address: str,
+    mix_it_up: MixItUp[Command],
+    commands: CommandRunner,
 ) -> None:
     """Add the admin GUI to the web app, at `/admin`. The address is the web app's own."""
 
@@ -28,9 +42,14 @@ def add_admin[Command: EventCommand](
         ui.add_css(STYLE)
         with ui.element("div").classes("admin"):
             with ui.element("aside"):
-                _live_beast(store, beast)
+                _live_beast(store, beast, commands)
             with ui.element("main"):
-                _tabs(store, beast, lambda: setup_tab(store, address, mix_it_up))
+                _tabs(
+                    store,
+                    beast,
+                    lambda: commands_tab(store, mix_it_up, commands),
+                    lambda: setup_tab(store, address, mix_it_up),
+                )
 
     # The welcome message would announce NiceGUI's own address instead of ours.
     ui.run_with(
@@ -43,11 +62,14 @@ def add_admin[Command: EventCommand](
     )
 
 
-def _tabs(store: Store, beast: LiveBeast, setup: Callable[[], None]) -> None:
+def _tabs(
+    store: Store, beast: LiveBeast, commands: Callable[[], None], setup: Callable[[], None]
+) -> None:
     contents: dict[str, Callable[[], None]] = {"Live": lambda: live_tab(store, beast)}
     if MOOD in store.settings.traits:
         contents["Moods"] = lambda: moods_tab(store)
         contents["Triggers"] = lambda: triggers_tab(store)
+        contents["Commands"] = commands
         contents["Decision mode"] = lambda: decision_tab(store)
     contents["Position"] = lambda: position_tab(store)
     contents["Setup"] = setup
@@ -60,7 +82,7 @@ def _tabs(store: Store, beast: LiveBeast, setup: Callable[[], None]) -> None:
                 content()
 
 
-def _live_beast(store: Store, beast: LiveBeast) -> None:
+def _live_beast(store: Store, beast: LiveBeast, commands: CommandRunner) -> None:
     preview = ui.element("iframe").props('src="/beast?closeup" title="Live preview"')
 
     def show_whole_screen(whole: bool) -> None:
@@ -81,6 +103,7 @@ def _live_beast(store: Store, beast: LiveBeast) -> None:
         )
         undo_button = ui.button("Undo", on_click=undo).props("no-caps outline")
     last_edit = ui.label().classes("hint")
+    problem_label = ui.label().classes("warning").props("role=status")
 
     def update() -> None:
         for trait, value in beast.values.items():
@@ -89,5 +112,8 @@ def _live_beast(store: Store, beast: LiveBeast) -> None:
         last_edit.set_text(
             f"Last change: {store.last_edit.description}" if store.last_edit else "Nothing to undo"
         )
+        problem = commands.latest_problem(store.settings.rules)
+        problem_label.set_text(f"A command didn't run: {problem}" if problem else "")
+        problem_label.set_visibility(problem is not None)
 
     ui.timer(REFRESH_SECONDS, update)

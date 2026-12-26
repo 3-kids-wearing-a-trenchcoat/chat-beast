@@ -1,6 +1,7 @@
 """Traits: the pieces of the beast's state that chat can influence, such as its mood."""
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Self
 
 from pydantic import Field, model_validator
@@ -26,6 +27,15 @@ class TraitSettings(Settings):
         if self.default not in self.values:
             raise ValueError(f'the default "{self.default}" isn\'t one of the values')
         return self
+
+
+@dataclass(frozen=True)
+class TraitChange:
+    """A trait's value changed, e.g. the mood from neutral to angry."""
+
+    trait: str
+    old: str
+    new: str
 
 
 class Trait:

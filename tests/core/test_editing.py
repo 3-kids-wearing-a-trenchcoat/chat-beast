@@ -2,7 +2,7 @@ from typing import Any
 
 import pytest
 
-from chat_beast.core.beast import Beast, BeastSettings, TraitChange
+from chat_beast.core.beast import Beast, BeastSettings
 from chat_beast.core.editing import (
     MAX_NAME_LENGTH,
     Edit,
@@ -18,6 +18,7 @@ from chat_beast.core.editing import (
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.meter import MeterSettings
 from chat_beast.core.modes import InstantSettings, VoteSettings
+from chat_beast.core.traits import TraitChange
 
 DATA: dict[str, Any] = {
     "traits": {

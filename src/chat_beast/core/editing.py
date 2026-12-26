@@ -4,7 +4,7 @@ An edit gives new settings and says how the old ones map to them, so that the ru
 it on without losing what chat asked for (ADR 0023).
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -14,6 +14,7 @@ from chat_beast.core.beast import BeastSettings
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.meter import MeterSettings
 from chat_beast.core.modes import ModeSettings
+from chat_beast.core.rules import Rule
 from chat_beast.core.traits import TraitSettings
 from chat_beast.core.triggers import Group, TriggerSettings
 
@@ -67,6 +68,15 @@ def uses(settings: BeastSettings, trait: str, value: str) -> list[Use]:
     return found
 
 
+def rules_using(settings: BeastSettings, trait: str, value: str) -> list[Rule]:
+    """The rules that wait for a trait to change from or to a value."""
+    return [
+        rule
+        for rule in settings.rules
+        if rule.when.trait == trait and value in rule.when.possible_values()
+    ]
+
+
 def image_of(settings: BeastSettings, trait: str, value: str) -> str | None:
     """The image that belongs to a value, or None if it has none."""
     values = {name: other.default for name, other in settings.traits.items()}
@@ -101,6 +111,9 @@ def change_value(
     for trigger in data["triggers"]:
         if trigger["trait"] == trait:
             _change_trigger(trigger, rename)
+    for rule in data["rules"]:
+        if rule["when"]["trait"] == trait:
+            _change_rule(rule, rename)
     for layer in data["layers"]:
         for rule in layer["images"]:
             if trait in rule["when"]:
@@ -112,8 +125,9 @@ def change_value(
 
 
 def delete_value(settings: BeastSettings, trait: str, value: str, replacement: str | None) -> Edit:
-    """Delete a value. The triggers that use it switch to the replacement, or without one, they
-    lose what refers to the value and are deleted if nothing is left."""
+    """Delete a value. The triggers and rules that use it switch to the replacement. Without one,
+    triggers lose what refers to the value and are deleted if nothing is left, and rules are
+    deleted."""
     before = _existing(settings, trait, value)
     if value == before.default:
         raise EditError(f'"{value}" is the default. Make another one the default first.')
@@ -131,6 +145,11 @@ def delete_value(settings: BeastSettings, trait: str, value: str, replacement: s
         if trigger["trait"] != trait or _change_trigger(trigger, replace)
     ]
     data["triggers"] = [data["triggers"][position] for position in kept]
+    data["rules"] = [
+        rule
+        for rule in data["rules"]
+        if rule["when"]["trait"] != trait or _change_rule(rule, replace)
+    ]
     for layer in data["layers"]:
         layer["images"] = [rule for rule in layer["images"] if rule["when"].get(trait) != value]
     data["layers"] = [layer for layer in data["layers"] if layer["images"]]
@@ -251,6 +270,30 @@ def hidden_by(settings: BeastSettings, position: int) -> int | None:
     return None
 
 
+def make_rule(data: Mapping[str, Any]) -> Rule:
+    """A rule from its fields, as in the config file."""
+    try:
+        return Rule.model_validate(data)
+    except ValidationError as error:
+        raise _edit_error(error) from error
+
+
+def add_rule(settings: BeastSettings, rule: Rule) -> Edit:
+    return _edit_rules("Added a command", settings, [*settings.rules, rule])
+
+
+def change_rule(settings: BeastSettings, old: Rule, new: Rule) -> Edit:
+    position = _position_of_rule(settings, old)
+    rules = [*settings.rules[:position], new, *settings.rules[position + 1 :]]
+    return _edit_rules("Changed a command", settings, rules)
+
+
+def delete_rule(settings: BeastSettings, rule: Rule) -> Edit:
+    position = _position_of_rule(settings, rule)
+    rules = [*settings.rules[:position], *settings.rules[position + 1 :]]
+    return _edit_rules("Deleted a command", settings, rules)
+
+
 _TRIGGER: TypeAdapter[TriggerSettings] = TypeAdapter(TriggerSettings)
 
 type _Ranked = dict[Group, list[tuple[int | None, TriggerSettings]]]
@@ -270,6 +313,19 @@ def _edit_triggers(description: str, before: BeastSettings, ranked: _Ranked) -> 
     data["triggers"] = [trigger.model_dump() for _, trigger in entries]
     moved = {old: new for new, (old, _) in enumerate(entries) if old is not None}
     return _edit(description, before, data, moved=moved)
+
+
+def _position_of_rule(settings: BeastSettings, rule: Rule) -> int:
+    """An error if it's gone or changed, such as in another tab. Equal rules are interchangeable."""
+    if rule not in settings.rules:
+        raise EditError("This rule was changed or deleted meanwhile.")
+    return settings.rules.index(rule)
+
+
+def _edit_rules(description: str, before: BeastSettings, rules: Sequence[Rule]) -> Edit:
+    data = before.model_dump()
+    data["rules"] = [rule.model_dump() for rule in rules]
+    return _edit(description, before, data)
 
 
 def _edit_error(error: ValidationError) -> EditError:
@@ -311,6 +367,15 @@ def _change_trigger(trigger: dict[str, Any], change: Callable[[str], str | None]
         return bool(trigger["emotes"])
     trigger["value"] = change(trigger["value"])
     return trigger["value"] is not None
+
+
+def _change_rule(rule: dict[str, Any], change: Callable[[str], str | None]) -> bool:
+    """Change the values a rule waits for. False if it can't apply anymore: one is gone, or both
+    are now the same."""
+    when = rule["when"]
+    values = {side: change(when[side]) for side in ("old", "new") if when[side] is not None}
+    when.update(values)
+    return None not in values.values() and (when["old"] is None or when["old"] != when["new"])
 
 
 def _set_image(

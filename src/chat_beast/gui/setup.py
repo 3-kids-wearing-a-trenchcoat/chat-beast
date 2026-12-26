@@ -5,6 +5,7 @@ from datetime import datetime
 
 from nicegui import ui
 
+from chat_beast.core.rules import CommandError
 from chat_beast.gui.parts import REFRESH_SECONDS, EventCommand, MixItUp, Store, keep_fresh
 
 
@@ -15,6 +16,7 @@ def setup_tab[Command: EventCommand](
     _obs(f"{address}/beast")
     ui.label("Mix It Up").classes("heading")
     _MixItUpPart(store, mix_it_up)
+    _Commands(mix_it_up)
 
 
 def _obs(url: str) -> None:
@@ -121,6 +123,34 @@ class _MixItUpPart[Command: EventCommand]:
         for label, status in self._statuses.items():
             status.set_text(_received(self._mix_it_up.last_received.get(label)))
             self._warnings[label].set_visibility(label in twice)
+
+
+class _Commands[Command: EventCommand]:
+    """Whether the beast can run commands in Mix It Up (ADR 0042)."""
+
+    def __init__(self, mix_it_up: MixItUp[Command]) -> None:
+        self._mix_it_up = mix_it_up
+        ui.label("Running commands").classes("subheading")
+        ui.label(
+            "Only needed for the Commands tab. In Mix It Up, open Services, then Developer API, "
+            "and click Connect."
+        )
+        with ui.element("div").classes("connection"):
+            self._status = ui.label("Not checked yet").props("role=status")
+            self._button = ui.button("Check", on_click=self._check).props("outline no-caps")
+        ui.timer(0, self._check, once=True)
+
+    async def _check(self) -> None:
+        self._button.disable()
+        try:
+            await self._mix_it_up.check()
+        except CommandError as error:
+            status = f"Not connected: {error}"
+        else:
+            status = "Connected: the beast can run commands in Mix It Up."
+        if not self._status.is_deleted:
+            self._status.set_text(status)
+            self._button.enable()
 
 
 def _received(time: datetime | None) -> str:

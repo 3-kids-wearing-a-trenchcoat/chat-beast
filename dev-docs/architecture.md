@@ -2,7 +2,7 @@
 
 > [!IMPORTANT]
 > **Partially implemented.** Events change the beast's mood with triggers and the instant or vote mode, and the overlay
-> shows it. Beast events are only logged, not sent to a bot yet. Images have no attachment points, and there are no saved app
+> shows it. The streamer's rules run commands in Mix It Up. Images have no attachment points, and there are no saved app
 > settings: the port is a command-line option. See the [status table](README.md#implementation-status).
 
 Chat Beast is an on-stream mascot whose state is controlled collectively by a streamer's chat. It runs
@@ -37,7 +37,8 @@ The beast owns the **character's state**; the bot owns **everything else**.
 | Moods, images, decision modes, overrides | Beast |
 | Mapping events to beast behaviors | Beast |
 | Rendering the character (OBS Browser Source) | Beast |
-| Reacting to beast state changes (e.g. a scene change when the beast gets angry) | Bot, triggered by beast events |
+| Deciding which command runs when the beast's state changes | Beast |
+| What the command does (e.g. a scene change when the beast gets angry) | Bot |
 
 ## Overview
 
@@ -51,10 +52,10 @@ flowchart TB
         Triggers -->|requests, overrides| Modes["Decision mode per trait<br/>(instant, vote, …)"]
         Modes --> State["Beast state<br/>each trait's current value"]
         State --> Overlay["Overlay server (localhost)<br/>/beast · mode displays · /admin"]
-        State --> Out["Beast events"]
+        State --> Out["Rules about the beast's state"]
     end
     BotWork -->|"platform events (chat, redeem, cheer, …)"| Adapters
-    Out -->|"via the adapter (e.g. mood changed)"| BotWork
+    Out -->|"commands, via the adapter"| BotWork
     Overlay --> OBS["OBS Browser Sources"]
 ```
 
@@ -143,7 +144,8 @@ returns what changed. A runner outside the core calls it in two cases
 * **on a fixed tick**, 10 times a second, so requests expire on time even when chat is silent.
 
 The runner handles these one at a time, in order. Overlay updates and calls to the bot are sent separately, and only
-when something changed, so slow output never holds up the beast.
+when something changed, so slow output never holds up the beast. A command that would run more than 5 seconds late, because the
+bot is slow to answer, is skipped ([ADR 0043](decisions/0043-commands-that-cant-run-are-skipped-and-shown.md)).
 
 ## Code layout
 
@@ -152,10 +154,10 @@ One package, `src/chat_beast/`, divided into parts with strict rules about what 
 
 | Part | Contains | May import from Chat Beast |
 |---|---|---|
-| `core` | Events, triggers, traits, decision modes, edits, the history of received events | Nothing |
+| `core` | Events, triggers, traits, decision modes, rules, edits, the history of received events | Nothing |
 | `config` | Loading, validating and migrating the config file | `core` |
 | `adapters` | Bot-specific code, one module per bot | `core` |
-| `server` | Event intake, overlay WebSocket | `core` |
+| `server` | Event intake, overlay WebSocket, running the rules' commands | `core` |
 | `gui` | Admin GUI | `core` |
 | `overlay` | The overlay's HTML, CSS and JavaScript | Not Python |
 | `app.py` | Connects the parts and starts the program | Everything |
