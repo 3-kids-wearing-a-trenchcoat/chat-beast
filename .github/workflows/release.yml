@@ -1,0 +1,83 @@
+# Tests pull requests into main and builds their installer. Merging one that changes the program releases
+# it as a new version (ADR 0047).
+name: Release
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Two versions are never built at the same time.
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # for the version tags
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - id: check
+        run: |
+          python tools/check_release.py > result.txt
+          cat result.txt
+          cat result.txt >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: github.event_name == 'pull_request' || needs.check.outputs.release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash -el {0}  # activates the Conda environment
+    steps:
+      - uses: actions/checkout@v7
+      - uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniforge-version: latest
+          environment-file: environment.yml
+          activate-environment: chat-beast
+      - run: pip install --no-build-isolation --no-deps -e .
+      - run: playwright install chromium --only-shell
+      - run: ruff check
+      - run: ruff format --check
+      - run: mypy
+      - run: pytest
+      - if: needs.check.outputs.release == 'true'
+        run: python tools/build_windows.py
+      - if: needs.check.outputs.release == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: dist/ChatBeastSetup-*.exe
+          if-no-files-found: error
+
+  publish:
+    needs: [check, build]
+    if: github.event_name == 'push' && needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: >
+          gh release create "v$VERSION" "ChatBeastSetup-$VERSION.exe"
+          --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
+          --title "Chat Beast $VERSION" --generate-notes
