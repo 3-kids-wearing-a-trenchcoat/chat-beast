@@ -19,8 +19,8 @@ asks for, decided the way you choose.
 * **Big moments.** A raid or a big donation can set a mood for a few seconds, whatever chat is asking for.
 * **A vote meter**, which you can show on stream so chat can see the race.
 * **Works with your stream bot.** Chat Beast doesn't replace your bot; your bot tells the beast what happens on
-  stream. *Planned:* the beast tells your bot when its mood changes, so the bot can react (switch a scene, play a
-  sound, post in chat).
+  stream. The other way around, the beast can run your bot's commands when its mood changes, to switch a scene, play a
+  sound or post in chat.
 
 ## What you'll need
 

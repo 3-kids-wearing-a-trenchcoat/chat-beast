@@ -4,7 +4,8 @@
 > **Implemented.** Everything on this page works. It was tried with Mix It Up 1.9.6.
 
 Mix It Up tells your beast what happens on your stream: chat messages, redeems, raids and so on. You connect each kind of
-event once, with a file you download from Chat Beast.
+event once, with a file you download from Chat Beast. If you like, the beast can also
+[run commands in Mix It Up](#let-the-beast-run-commands) when its mood changes.
 
 Before you start, Chat Beast and Mix It Up must both be running, on the same computer.
 
@@ -55,6 +56,42 @@ Mix It Up's generic events, which cover several platforms. Which ones depends on
 
 Connect either the Twitch version or the generic version of an event, never both, or it counts twice. If you connected the
 Twitch version before, delete that command in Mix It Up, or only its "Chat Beast" action if the command does other things too.
+
+## Let the beast run commands
+
+The beast can run your Mix It Up commands when its mood changes, for example to play a roar when it becomes angry. For that,
+turn on Mix It Up's Developer API once:
+
+1. In Mix It Up, open **Services** in the menu, then **Developer API**.
+2. Click **Connect**.
+3. In Chat Beast's Setup tab, click **Check** under **Running commands**. It should say **Connected**.
+
+Leave Mix It Up's option **Open To Local Network** off. The beast doesn't need it, and with it on, other devices could run your
+commands.
+
+Then choose what runs when in the [Commands tab](admin.md#what-the-beast-can-do-the-commands-tab).
+
+### One command for many moods
+
+A command can use these texts wherever Mix It Up accepts its special identifiers, such as in a chat message, a scene's name or
+the path of a sound file:
+
+| In Mix It Up | What it is |
+|---|---|
+| `$beastnew` | The new mood, such as `angry` |
+| `$beastold` | The mood before |
+| `$beasttrait` | What changed. For now, that's always `mood` |
+| `$beast` and a name | A value of your own, such as `$beastmessage` |
+
+Say you want the beast to announce its mood in chat, with other words for each mood:
+
+1. In Mix It Up, create an Action Group called "Beast reacts" with a **Chat** action that says `$beastmessage`.
+2. In the Commands tab, add a command from any mood to "angry" that runs "Beast reacts". Click **Add value**, and give it the name
+   `message` and the value `RUN! It's furious!`.
+3. Add another one to "sleepy" with the value `Shhh...`, and so on.
+
+Names can only have letters and digits. If a command uses a value that you didn't add, its name appears as it is, such as
+`$beastmessage` in chat.
 
 ## If something doesn't work
 

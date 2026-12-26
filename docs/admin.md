@@ -59,8 +59,8 @@ Click a mood to change it, or **Add mood** for a new one. A mood needs a name an
 * **Name:** when you rename a mood, everything that uses it is updated too.
 * **Default mood:** the mood the beast shows when nothing else is active.
 
-To delete a mood, open it and click **Delete**. If triggers use it, you choose whether to switch them to another mood or
-delete them too. The default mood can't be deleted until you make another one the default.
+To delete a mood, open it and click **Delete**. If triggers or commands use it, you choose whether to switch them to another
+mood or delete them too. The default mood can't be deleted until you make another one the default.
 
 ## What chat can do: the Triggers tab
 
@@ -91,6 +91,47 @@ low priority. To make a trigger an override, or an override a request, open it.
   "Cheer of 1,000+ Bits" belongs above "Any cheer".
 * **"Any single chatter can set this off":** you made emotes an override, so one chatter can change the mood, even while
   the others are voting.
+
+## What the beast can do: the Commands tab
+
+Your beast can run a command in Mix It Up when its mood changes. The command can do anything Mix It Up can: switch a scene,
+play a sound, post in chat, change your lights. This is optional, and needs a
+[one-time setup](mix-it-up.md#let-the-beast-run-commands).
+
+Click **Add command** and choose:
+
+* **When the mood changes from ... to ...:** leave one at **Any mood** if it doesn't matter. "From any mood to angry" runs when
+  the beast becomes angry, and "from angry to any mood" when it stops being angry.
+* **Run this command:** one of your commands in Mix It Up, such as a chat command or an Action Group. Commands that belong to
+  Mix It Up's events aren't offered, nor are its ready-made ones.
+* **Values for the command:** optional texts that the command can use, so that one command can serve many moods.
+  [Here's an example](mix-it-up.md#one-command-for-many-moods).
+* **At most once every:** an optional limit. A lively chat can change the mood every few seconds, which is too much for a chat
+  message or a sound.
+
+> [!WARNING]
+> Don't set a limit for commands that come in pairs, such as "lights red" and "lights back to normal". If one of them is
+> skipped, the lights stay wrong.
+
+When a raid surprises an angry beast for a few seconds, it becomes angry again afterwards. That counts as a change too, so a
+command for "becomes angry" runs again.
+
+### Testing a command
+
+Click **Test** next to it. The command really runs, so it can post in chat or change your scene, but the beast's mood stays as
+it is. Mix It Up only says that it accepted the command, so check yourself that it did what you want. Events you simulate in
+the Live tab run commands too.
+
+### If a command didn't run
+
+The side panel shows a warning, and the Commands tab says why:
+
+* **"Mix It Up isn't running, or its Developer API is turned off":** start Mix It Up, or
+  [turn its Developer API on](mix-it-up.md#let-the-beast-run-commands).
+* **"... no longer exists in Mix It Up":** the command was deleted there. Click the line and choose another one.
+* **"... is turned off in Mix It Up":** switch the command on in Mix It Up.
+
+The beast doesn't try again, since a late reaction would no longer fit. The warning goes away once a command runs again.
 
 ## How chat decides: the Decision mode tab
 
@@ -140,7 +181,8 @@ Set its width and height to the size of your stream, such as 1920 and 1080. The 
 Position tab sets where on it the beast stands.
 
 **Mix It Up:** the tab lists the events that Mix It Up can send to your beast, those your triggers need first. Each line has a
-file to download, and shows when the event last arrived. [Connect Mix It Up](mix-it-up.md) explains the steps.
+file to download, and shows when the event last arrived. [Connect Mix It Up](mix-it-up.md) explains the steps. Below the
+events, you see whether the beast can run commands in Mix It Up.
 
 ## If the beast doesn't show in OBS
 

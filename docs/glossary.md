@@ -20,6 +20,6 @@
 | **Rank** | A trigger's position in your list of triggers. When two overrides overlap, or one event sets off several triggers, the one higher in the list wins. |
 | **Behavior** | What a trigger does to the beast: send a request, set an override, and so on. |
 | **Stream bot** | The automation program you already use, such as Mix It Up. It tells the beast what happens on stream. |
-| **Beast event** | *Planned.* Something the beast tells your stream bot, such as "my mood changed", so the bot can react. |
+| **Command** | Something your stream bot does, such as playing a sound or switching a scene. You choose which ones the beast runs when its mood changes. |
 | **Beast pack** | *Planned.* A single file holding a beast's moods, images and triggers, to back it up or share it. |
 | **Vote meter** | An optional display on your stream that shows how the votes currently stand, for a trait using the vote mode. |
