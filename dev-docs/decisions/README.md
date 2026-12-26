@@ -67,3 +67,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0038](0038-a-rule-holds-its-commands-id-and-name.md) | A rule holds its command's id and name | Accepted |
 | [0039](0039-commands-get-the-change-and-the-streamers-own-values.md) | Commands get the change and the streamer's own values | Accepted |
 | [0040](0040-each-rule-can-have-a-cooldown.md) | Each rule can have a cooldown | Accepted |
+| [0041](0041-each-rule-can-be-tested-on-its-own.md) | Each rule can be tested on its own | Accepted |
