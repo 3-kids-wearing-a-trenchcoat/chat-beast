@@ -134,7 +134,7 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 > [!NOTE]
 > **Built.** The first release, 1.0, comes with the first merge into `main`. Before that, [beast packs](#starter-set) and
 > settings for the program itself will be built, such as the port
-> ([ADR 0048](decisions/0048-streamers-can-change-the-port.md)).
+> ([ADR 0048](decisions/0048-streamers-can-change-the-port.md), [ADR 0049](decisions/0049-three-app-settings-to-start-with.md)).
 
 An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
 asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise

@@ -1,6 +1,7 @@
 # 0046. On Windows, the program is a tray icon
 
-**Status:** Accepted (2026-12-26).
+**Status:** Accepted (2026-12-26). Amended by [ADR 0049](0049-three-app-settings-to-start-with.md): opening the admin GUI at the
+start can be turned off.
 
 ## Context
 
