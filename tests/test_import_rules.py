@@ -1,6 +1,7 @@
 """The import rules from ADR 0008."""
 
 import ast
+import logging
 import sys
 from pathlib import Path
 
@@ -22,7 +23,11 @@ def imported_packages(file: Path) -> set[str]:
 
 
 def test_parts_only_import_what_they_may() -> None:
-    assert lint_imports(config_filename=str(ROOT / "pyproject.toml"), no_cache=True) == 0
+    result = lint_imports(config_filename=str(ROOT / "pyproject.toml"), no_cache=True)
+    # It turns off every logger there is, which later tests would notice.
+    for name in logging.getLogger().manager.loggerDict:
+        logging.getLogger(name).disabled = False
+    assert result == 0
 
 
 def test_core_uses_only_the_standard_library_and_pydantic() -> None:

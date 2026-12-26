@@ -18,6 +18,7 @@ from chat_beast.gui.parts import (
     EventCommand,
     LiveBeast,
     MixItUp,
+    Program,
     Store,
 )
 from chat_beast.gui.position import position_tab
@@ -25,6 +26,7 @@ from chat_beast.gui.setup import setup_tab
 from chat_beast.gui.triggers import triggers_tab
 
 STYLE = Path(__file__).with_name("admin.css")
+ICON = Path(__file__).parents[1] / "icon.ico"
 
 
 def add_admin[Command: EventCommand](
@@ -34,6 +36,7 @@ def add_admin[Command: EventCommand](
     address: str,
     mix_it_up: MixItUp[Command],
     commands: CommandRunner,
+    program: Program,
 ) -> None:
     """Add the admin GUI to the web app, at `/admin`. The address is the web app's own."""
 
@@ -48,7 +51,7 @@ def add_admin[Command: EventCommand](
                     store,
                     beast,
                     lambda: commands_tab(store, mix_it_up, commands),
-                    lambda: setup_tab(store, address, mix_it_up),
+                    lambda: setup_tab(store, address, mix_it_up, program),
                 )
 
     # The welcome message would announce NiceGUI's own address instead of ours.
@@ -56,6 +59,7 @@ def add_admin[Command: EventCommand](
         app,
         mount_path="/admin",
         title="Chat Beast",
+        favicon=ICON,
         dark=None,
         tailwind=False,
         show_welcome_message=False,

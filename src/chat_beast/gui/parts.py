@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
+from pathlib import Path
 from typing import Protocol
 
 from nicegui import ui
@@ -103,6 +104,21 @@ class CommandRunner(Protocol):
 
     def latest_problem(self, rules: Sequence[Rule]) -> str | None:
         """Why the last command couldn't run, of any of these rules."""
+
+
+class Program(Protocol):
+    """The running program itself, which `app.py` hands to the GUI."""
+
+    @property
+    def version(self) -> str: ...
+
+    @property
+    def folder(self) -> Path:
+        """Where everything is saved."""
+
+    def open_folder(self) -> None: ...
+
+    def quit(self) -> None: ...
 
 
 def unit_for(seconds: float) -> int:

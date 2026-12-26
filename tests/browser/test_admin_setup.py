@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
+from chat_beast import __version__
 from conftest import Program
 
 pytestmark = pytest.mark.browser
@@ -122,3 +123,22 @@ def test_a_donation_without_its_currency_says_so(setup: Page, program: Program) 
     expect(setup.locator(".event").first).to_contain_text(
         "Donation: 12.34 (the currency is missing)"
     )
+
+
+def test_the_version_and_the_folder_are_shown(setup: Page, folder: Path) -> None:
+    expect(setup.get_by_text(__version__, exact=True)).to_be_visible()
+    expect(setup.get_by_text(str(folder), exact=True)).to_be_visible()
+
+
+def test_the_program_can_be_quit(setup: Page, program: Program) -> None:
+    button = setup.get_by_role("button", name="Quit Chat Beast")
+    button.click()
+    setup.get_by_role("button", name="Keep it running").click()
+    expect(setup.get_by_text("Quit Chat Beast?")).to_have_count(0)
+
+    button.click()
+    setup.get_by_role("button", name="Quit", exact=True).click()
+    expect(setup.get_by_text("Chat Beast has stopped")).to_be_visible()
+    program.wait_for_exit()
+    expect(setup.get_by_text("Chat Beast has stopped")).to_be_visible()
+    expect(setup.get_by_text("Connection lost.")).to_be_hidden()

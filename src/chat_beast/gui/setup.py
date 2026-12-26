@@ -1,4 +1,5 @@
-"""The Setup tab: adding the beast to OBS, and connecting the stream bot (ADR 0033)."""
+"""The Setup tab: adding the beast to OBS, connecting the stream bot (ADR 0033), and the program
+itself."""
 
 from collections.abc import Sequence
 from datetime import datetime
@@ -6,17 +7,28 @@ from datetime import datetime
 from nicegui import ui
 
 from chat_beast.core.rules import CommandError
-from chat_beast.gui.parts import REFRESH_SECONDS, EventCommand, MixItUp, Store, keep_fresh
+from chat_beast.gui.parts import (
+    REFRESH_SECONDS,
+    EventCommand,
+    MixItUp,
+    Program,
+    Store,
+    keep_fresh,
+)
+
+DOWNLOADS = "https://github.com/3-kids-wearing-a-trenchcoat/chat-beast/releases"
 
 
 def setup_tab[Command: EventCommand](
-    store: Store, address: str, mix_it_up: MixItUp[Command]
+    store: Store, address: str, mix_it_up: MixItUp[Command], program: Program
 ) -> None:
     ui.label("OBS").classes("heading")
     _obs(f"{address}/beast")
     ui.label("Mix It Up").classes("heading")
     _MixItUpPart(store, mix_it_up)
     _Commands(mix_it_up)
+    ui.label("Chat Beast").classes("heading")
+    _program(program)
 
 
 def _obs(url: str) -> None:
@@ -151,6 +163,41 @@ class _Commands[Command: EventCommand]:
         if not self._status.is_deleted:
             self._status.set_text(status)
             self._button.enable()
+
+
+def _program(program: Program) -> None:
+    with ui.element("div").classes("properties"):
+        ui.label("Version")
+        with ui.element("div").classes("buttons"):
+            ui.label(program.version)
+            ui.link("All versions", DOWNLOADS, new_tab=True)
+        ui.label("Saved in")
+        with ui.element("div").classes("buttons"):
+            ui.label(str(program.folder)).classes("url")
+            ui.button("Open folder", on_click=program.open_folder).props("outline no-caps")
+    ui.button("Quit Chat Beast", on_click=lambda: _ask_to_quit(program)).props("outline no-caps")
+
+
+def _ask_to_quit(program: Program) -> None:
+    def quit_program() -> None:
+        card.clear()
+        with card:
+            ui.label("Chat Beast has stopped").classes("heading")
+            ui.label("You can close this page.")
+            ui.add_css("#popup { display: none !important }")  # "Connection lost"
+            ui.timer(0.5, program.quit, once=True)  # The page has to get this message first.
+
+    with ui.dialog().props("persistent") as dialog, ui.card().classes("form") as card:
+        ui.label("Quit Chat Beast?").classes("heading")
+        ui.label(
+            "The beast stops reacting to your stream. OBS keeps showing its last picture until you "
+            "hide it there or start Chat Beast again."
+        )
+        with ui.element("div").classes("buttons"):
+            ui.button("Quit", on_click=quit_program).props("no-caps color=negative")
+            ui.button("Keep it running", on_click=dialog.close).props("no-caps flat")
+    dialog.on("hide", dialog.delete)
+    dialog.open()
 
 
 def _received(time: datetime | None) -> str:
