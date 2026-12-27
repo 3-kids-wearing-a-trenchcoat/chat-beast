@@ -190,6 +190,13 @@ def change_mode(
     return _edit(description, settings, data)
 
 
+def replace_beast(settings: BeastSettings, new: BeastSettings, description: str) -> Edit:
+    """Put another beast in this one's place, which has nothing to do with it: all requests and
+    overrides are dropped, even for values of the same name."""
+    traits = settings.traits.keys() | new.traits.keys()
+    return Edit(description, settings, new, {trait: {} for trait in traits}, {})
+
+
 def make_trigger(data: Mapping[str, Any]) -> TriggerSettings:
     """A trigger from its fields, as in the config file."""
     try:

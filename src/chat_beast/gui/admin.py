@@ -14,28 +14,34 @@ from chat_beast.gui.moods import moods_tab
 from chat_beast.gui.parts import (
     MOOD,
     REFRESH_SECONDS,
+    Backup,
     CommandRunner,
     EventCommand,
     LiveBeast,
     MixItUp,
+    OpenedPack,
+    Packs,
     Program,
     Store,
+    keep_fresh,
 )
 from chat_beast.gui.position import position_tab
 from chat_beast.gui.setup import setup_tab
+from chat_beast.gui.share import share_tab
 from chat_beast.gui.triggers import triggers_tab
 
 STYLE = Path(__file__).with_name("admin.css")
 ICON = Path(__file__).parents[1] / "icon.ico"
 
 
-def add_admin[Command: EventCommand](
+def add_admin[Command: EventCommand, B: Backup, P: OpenedPack](
     app: FastAPI,
     store: Store,
     beast: LiveBeast,
     address: str,
     mix_it_up: MixItUp[Command],
     commands: CommandRunner,
+    packs: Packs[B, P],
     program: Program,
 ) -> None:
     """Add the admin GUI to the web app, at `/admin`. The address is the web app's own."""
@@ -51,6 +57,7 @@ def add_admin[Command: EventCommand](
                     store,
                     beast,
                     lambda: commands_tab(store, mix_it_up, commands),
+                    lambda: share_tab(packs),
                     lambda: setup_tab(store, address, mix_it_up, program),
                     tab,
                 )
@@ -71,6 +78,7 @@ def _tabs(
     store: Store,
     beast: LiveBeast,
     commands: Callable[[], None],
+    share: Callable[[], None],
     setup: Callable[[], None],
     first: str,
 ) -> None:
@@ -82,6 +90,7 @@ def _tabs(
         contents["Commands"] = commands
         contents["Decision mode"] = lambda: decision_tab(store)
     contents["Position"] = lambda: position_tab(store)
+    contents["Backup & share"] = share
     contents["Setup"] = setup
     with ui.tabs().props("align=left no-caps") as tabs:
         for name in contents:
@@ -90,6 +99,11 @@ def _tabs(
         for name, content in contents.items():
             with ui.tab_panel(name):
                 content()
+
+
+def _values(beast: LiveBeast) -> None:
+    for trait, value in beast.values.items():
+        ui.label(f"{trait.capitalize()}: {value}").classes("value")
 
 
 def _live_beast(store: Store, beast: LiveBeast, commands: CommandRunner) -> None:
@@ -106,7 +120,7 @@ def _live_beast(store: Store, beast: LiveBeast, commands: CommandRunner) -> None
             ui.notify(str(error), type="negative")
 
     ui.switch("Show the whole screen", on_change=lambda change: show_whole_screen(change.value))
-    values = {trait: ui.label().classes("value") for trait in beast.values}
+    keep_fresh(lambda: beast.values, lambda: _values(beast))
     with ui.element("div").classes("buttons"):
         ui.button("Back to default", on_click=beast.back_to_default).props("no-caps").tooltip(
             "Clears all requests and overrides"
@@ -116,8 +130,6 @@ def _live_beast(store: Store, beast: LiveBeast, commands: CommandRunner) -> None
     problem_label = ui.label().classes("warning").props("role=status")
 
     def update() -> None:
-        for trait, value in beast.values.items():
-            values[trait].set_text(f"{trait.capitalize()}: {value}")
         undo_button.set_enabled(store.last_edit is not None)
         last_edit.set_text(
             f"Last change: {store.last_edit.description}" if store.last_edit else "Nothing to undo"

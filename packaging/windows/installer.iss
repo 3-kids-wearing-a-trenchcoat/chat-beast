@@ -189,7 +189,7 @@ begin
     Option := TNewCheckBox.Create(Form);
     Option.Parent := Form;
     Option.SetBounds(ScaleX(16), ScaleY(92), Form.ClientWidth - ScaleX(32), ScaleY(20));
-    Option.Caption := 'Also delete my beast, with its moods, images and settings';
+    Option.Caption := 'Also delete my beast, with its images, settings and backups';
     Option.Checked := False;
 
     Button := TNewButton.Create(Form);
@@ -222,6 +222,9 @@ begin
   end;
   DeleteFile(AddBackslash(Folder) + 'chat-beast.log');
   DeleteFile(AddBackslash(Folder) + 'chat-beast.log.1');
+  DelTree(AddBackslash(Folder) + 'Backups\*.beastpack', False, True, False);
+  DelTree(AddBackslash(Folder) + 'Backups\.*.tmp', False, True, False);
+  RemoveDir(AddBackslash(Folder) + 'Backups');
   DeleteFile(AddBackslash(Folder) + 'settings.json');
   DelTree(AddBackslash(Folder) + '.settings.json.*', False, True, False);
   RemoveDir(Folder);

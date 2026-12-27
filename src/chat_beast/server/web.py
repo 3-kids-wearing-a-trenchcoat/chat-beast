@@ -3,7 +3,7 @@
 import asyncio
 import dataclasses
 import logging
-from collections.abc import AsyncIterator, Callable, Mapping
+from collections.abc import AsyncIterator, Callable, Collection, Mapping
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -33,8 +33,14 @@ type Receive = Callable[[Mapping[str, str]], Mapping[str, str]]
 """An adapter's chance to translate the query of an arriving event."""
 
 
-def create_app(images_folder: Path, runner: Runner, receive: Receive = dict) -> FastAPI:
-    """The web app for one beast. The runner runs for as long as the app does."""
+def create_app(
+    images_folder: Path,
+    runner: Runner,
+    receive: Receive = dict,
+    more_images: Callable[[], Collection[str]] = tuple,
+) -> FastAPI:
+    """The web app for one beast. The runner runs for as long as the app does. `more_images` gives
+    the names of images in the folder that the beast itself doesn't use."""
     known_extras: set[str] = set()
 
     @asynccontextmanager
@@ -71,7 +77,7 @@ def create_app(images_folder: Path, runner: Runner, receive: Receive = dict) -> 
 
     @app.get("/images/{name}")
     async def image(name: str) -> FileResponse:
-        if name not in runner.image_names:
+        if name not in runner.image_names and name not in more_images():
             raise HTTPException(404)
         return FileResponse(images_folder / name, headers=IMAGE_HEADERS)
 

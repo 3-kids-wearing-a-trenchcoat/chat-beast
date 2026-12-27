@@ -69,7 +69,7 @@ def test_a_failed_save_keeps_the_old_file(folder: Path, monkeypatch: pytest.Monk
     def fail(*_: object, **__: object) -> None:
         raise OSError("disk full")
 
-    monkeypatch.setattr("json.dump", fail)
+    monkeypatch.setattr("os.fsync", fail)
     with pytest.raises(OSError, match="disk full"):
         save_beast(settings, folder)
     assert (folder / "beast.json").read_bytes() == before

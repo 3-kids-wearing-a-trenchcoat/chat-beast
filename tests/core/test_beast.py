@@ -5,6 +5,7 @@ import pytest
 from pydantic import ValidationError
 
 from chat_beast.core.beast import Beast, BeastSettings, Fired
+from chat_beast.core.editing import replace_beast
 from chat_beast.core.events import StandardEvent, User
 from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Priority, Request
@@ -211,3 +212,44 @@ def test_it_tells_which_triggers_an_event_fires() -> None:
     )
     assert beast.fired(POG) == ()
     assert beast.values == {"mood": "neutral"}
+
+
+@pytest.mark.parametrize("mode", ["instant", "vote"])
+class TestReplacingTheBeast:
+    def replace(self, beast: Beast, before: BeastSettings, new: BeastSettings) -> list[TraitChange]:
+        edit = replace_beast(before, new, "Imported it")
+        changes = beast.change(edit.settings, edit.renamed, edit.moved, 10)
+        undone = edit.undone()
+        assert (undone.settings, undone.before) == (before, new)
+        return changes
+
+    def settings(self, mode: str, **traits: object) -> BeastSettings:
+        data: Any = deepcopy(SETTINGS)
+        data["traits"]["mood"]["mode"]["type"] = mode
+        data["traits"] |= traits
+        return BeastSettings.model_validate(data)
+
+    def test_it_forgets_what_chat_asked_for(self, mode: str) -> None:
+        """Even though the new beast has a mood of the same name."""
+        settings = self.settings(mode)
+        beast = Beast(settings)
+        beast.handle(REDEEM, 0)
+        assert self.replace(beast, settings, settings) == [TraitChange("mood", "angry", "neutral")]
+        assert beast.tick(11) == []
+
+    def test_it_ends_overrides(self, mode: str) -> None:
+        data = {**self.settings(mode).model_dump(), "triggers": [override("angry", 60)]}
+        settings = BeastSettings.model_validate(data)
+        beast = Beast(settings)
+        beast.handle(REDEEM, 0)
+        assert self.replace(beast, settings, settings) == [TraitChange("mood", "angry", "neutral")]
+
+    def test_the_new_beast_can_have_other_traits(self, mode: str) -> None:
+        pose = {"values": ["sit", "stand"], "default": "sit", "mode": {"type": "instant"}}
+        one, two = self.settings(mode), self.settings(mode, pose=pose)
+        beast = Beast(one)
+        assert self.replace(beast, one, two) == []
+        assert beast.values == {"mood": "neutral", "pose": "sit"}
+        assert self.replace(beast, two, one) == []
+        assert beast.values == {"mood": "neutral"}
+        assert beast.handle(REDEEM, 20) == [TraitChange("mood", "neutral", "angry")]

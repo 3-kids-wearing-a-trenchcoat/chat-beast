@@ -110,14 +110,17 @@ def _check_images(settings: BeastSettings, folder: Path) -> None:
         raise ConfigError(f"Images missing from {folder / IMAGES_FOLDER}: {', '.join(missing)}")
 
 
+def to_json(data: dict[str, Any]) -> str:
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
 def write(data: dict[str, Any], file: Path) -> None:
     """Write a file, replacing the old one only once the new one is complete."""
     handle, name = tempfile.mkstemp(dir=file.parent, prefix=f".{file.name}.")
     temporary = Path(name)
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as output:
-            json.dump(data, output, indent=2, ensure_ascii=False)
-            output.write("\n")
+            output.write(to_json(data))
             output.flush()
             os.fsync(output.fileno())
         replace(file, temporary)

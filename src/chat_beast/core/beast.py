@@ -120,13 +120,16 @@ class Beast:
         new_ranks: Mapping[int, int],
         now: float,
     ) -> list[TraitChange]:
-        """Take on edited settings for the same traits, keeping what chat asked for.
+        """Take on edited settings, keeping what chat asked for.
 
         `new_names` has the values that still exist for each trait, and `new_ranks` the triggers.
         """
         # A value that only got a new name hasn't changed.
         before = {name: new_names[name].get(value, value) for name, value in self.values.items()}
         self._settings = settings
+        self._traits = {
+            name: self._traits.get(name) or Trait(trait) for name, trait in settings.traits.items()
+        }
         for name, trait in self._traits.items():
             trait.change(settings.traits[name], new_names[name], new_ranks)
             trait.tick(now)
@@ -174,5 +177,5 @@ class Beast:
         return [
             TraitChange(name, before[name], new)
             for name, new in self.values.items()
-            if new != before[name]
+            if new != before.get(name, new)  # A new trait hasn't changed.
         ]

@@ -9,6 +9,7 @@ from chat_beast.config.files import (
     load_beast,
     save_beast,
 )
+from chat_beast.config.packs import Backup, OpenedPack, Packs
 from chat_beast.config.store import BeastStore
 
 __all__ = [
@@ -17,8 +18,11 @@ __all__ = [
     "IMAGES_FOLDER",
     "AppSettings",
     "AppSettingsStore",
+    "Backup",
     "BeastStore",
     "ConfigError",
+    "OpenedPack",
+    "Packs",
     "copy_sample",
     "load_beast",
     "save_beast",

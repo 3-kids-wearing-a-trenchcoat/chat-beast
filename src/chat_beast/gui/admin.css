@@ -81,7 +81,8 @@
   opacity: 0.7;
 }
 
-.hint + .q-btn {
+.hint + .q-btn,
+.q-tab-panel .upload + .q-btn {
   margin-top: 12px;
 }
 
@@ -149,6 +150,21 @@
 
 .card .name {
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cards.small .picture {
+  width: 100%;
+}
+
+.cards.small {
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  max-height: 40vh;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.cards.small .name {
   overflow-wrap: anywhere;
 }
 
@@ -284,7 +300,7 @@
   opacity: 0.4;
 }
 
-.form .picture {
+.form > .picture {
   width: 200px;
   align-self: center;
 }

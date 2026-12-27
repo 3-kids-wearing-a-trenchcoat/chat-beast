@@ -21,6 +21,7 @@ from chat_beast.config import (
     AppSettingsStore,
     BeastStore,
     ConfigError,
+    Packs,
     copy_sample,
     load_beast,
 )
@@ -28,6 +29,8 @@ from chat_beast.core.beast import Beast
 from chat_beast.core.editing import EditError
 from chat_beast.gui import add_admin
 from chat_beast.server import CommandRunner, PortTaken, Runner, create_app, listen, why_not
+
+BACKUPS_FOLDER = "Backups"
 
 logger = logging.getLogger(__name__)
 
@@ -92,9 +95,12 @@ class Program:
         mix_it_up = MixItUp(self.address, mix_it_up_address)
         commands = CommandRunner(mix_it_up)
         runner = Runner(Beast(settings), outputs=[DummyAdapter().send], run_command=commands.run)
-        app = create_app(beast / IMAGES_FOLDER, runner, mix_it_up.receive)
         store = BeastStore(settings, beast, runner.apply)
-        add_admin(app, store, runner, self.address, mix_it_up, commands, self)
+        packs = Packs(store, beast, self.folder / BACKUPS_FOLDER)
+        app = create_app(
+            beast / IMAGES_FOLDER, runner, mix_it_up.receive, lambda: packs.opened_images
+        )
+        add_admin(app, store, runner, self.address, mix_it_up, commands, packs, self)
         # Without a log config of its own, uvicorn logs like everything else.
         config = uvicorn.Config(
             app, log_config=None, log_level="warning", timeout_graceful_shutdown=3
