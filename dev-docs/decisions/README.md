@@ -77,3 +77,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0048](0048-streamers-can-change-the-port.md) | Streamers can change the port | Accepted |
 | [0049](0049-three-app-settings-to-start-with.md) | Three app settings to start with | Accepted |
 | [0050](0050-importing-a-beast-pack-replaces-the-beast.md) | Importing a beast pack replaces the beast | Accepted |
+| [0051](0051-backups-keep-the-links-to-commands.md) | Backups keep the links to commands | Accepted |
