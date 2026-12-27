@@ -189,6 +189,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Waypoints: spots on the screen the streamer defines, which triggers or votes send the beast to | After the starter set. The overlay already covers the whole stream ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)). |
 | Wandering: the beast strolls around by itself, between waypoints or within an area | After waypoints. |
 | Integrations beyond Mix It Up (Streamer.bot first) | After the Mix It Up path works end to end. |
+| A Linux version, as an AppImage: one file for nearly all distros | Together with the first integration of a bot that supports Linux, such as Firebot, as Mix It Up is Windows-only. A trial build with PyInstaller started on Arch Linux (2026-12-27). Still needed: replacements for `windows.py`, and a way to quit without a tray icon, which GNOME doesn't show. |
 | A built-in platform connection, for streamers without a bot | Only if streamers ask for it. |
 
 ## Open questions
