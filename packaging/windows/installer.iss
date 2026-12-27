@@ -1,14 +1,17 @@
-; The Windows installer (ADRs 0044 and 0045), for Inno Setup 6. tools/build_windows.py runs it.
+; The Windows installer (ADRs 0044, 0045 and 0053), for Inno Setup 6. tools/build_windows.py runs it.
 
 #define Name "Chat Beast"
 #define Exe "ChatBeast.exe"
 #define Address "https://github.com/3-kids-wearing-a-trenchcoat/chat-beast"
 ; The program reads the chosen folder from here (windows.py).
 #define Key "Software\Chat Beast"
+; This id makes a newer version replace an older one, so it must never change.
+#define Id "{7A0C2C0B-5B0F-4E55-9C0E-5D8A6C1E3B42}"
+; Windows lists the installed version here.
+#define InstalledKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Id + "_is1"
 
 [Setup]
-; This id makes a newer version replace an older one, so it must never change.
-AppId={{7A0C2C0B-5B0F-4E55-9C0E-5D8A6C1E3B42}
+AppId={{#Id}
 AppName={#Name}
 AppVersion={#Version}
 AppPublisher={#Name}
@@ -61,8 +64,19 @@ Root: HKCU; Subkey: "{#Key}"; ValueType: string; ValueName: "Folder"; ValueData:
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+const
+  Replace = 0;
+  ReplaceAndMove = 1;
+  Uninstall = 2;
+
 var
+  // Only if Chat Beast is already installed.
+  ChoicePage: TInputOptionWizardPage;
+  InstalledVersion: String;
   FolderPage: TInputDirWizardPage;
+  // The folder that was chosen before, or nothing.
+  OldFolder: String;
+  Uninstalling: Boolean;
   DeleteBeast: Boolean;
 
 function ChosenFolder(Param: String): String;
@@ -75,23 +89,148 @@ begin
   Result := FileExists(AddBackslash(Folder) + 'beast\beast.json');
 end;
 
+// The version that's already there, or nothing. The program's files can be gone, if someone deleted them.
+function FindInstalledVersion: String;
+var
+  Folder: String;
+begin
+  if not RegQueryStringValue(HKCU, '{#InstalledKey}', 'InstallLocation', Folder)
+      or not FileExists(AddBackslash(Folder) + '{#Exe}')
+      or not RegQueryStringValue(HKCU, '{#InstalledKey}', 'DisplayVersion', Result) then
+    Result := '';
+end;
+
+// Below 0 if this installer has a newer version than the installed one, and above 0 if it has an older one.
+function CompareInstalled: Integer;
+var
+  Installed, This: Int64;
+begin
+  if StrToVersion(InstalledVersion, Installed) and StrToVersion('{#Version}', This) then
+    Result := ComparePackedVersion(Installed, This)
+  else
+    Result := -1;
+end;
+
+procedure CreateChoicePage;
+var
+  About, Verb: String;
+begin
+  if CompareInstalled < 0 then
+  begin
+    About := 'This updates it to version {#Version}. Your beast and your settings stay as they are.';
+    Verb := 'Update';
+  end
+  else if CompareInstalled = 0 then
+  begin
+    About := 'This installer has the same version. Installing it again repairs Chat Beast if something doesn''t work. ' +
+      'Your beast and your settings stay as they are.';
+    Verb := 'Reinstall';
+  end
+  else
+  begin
+    About := 'Careful: this installer has the older version {#Version}. It may not be able to open a beast that was saved ' +
+      'by version ' + InstalledVersion + '. If so, Chat Beast won''t start until you install the newer version again. ' +
+      'Your beast isn''t changed or deleted.';
+    Verb := 'Go back';
+  end;
+  ChoicePage := CreateInputOptionPage(wpWelcome, '{#Name} is already installed',
+    'Version ' + InstalledVersion + ' is on this computer.', About, True, False);
+  if Verb = 'Reinstall' then
+    ChoicePage.Add('&Reinstall version {#Version}')
+  else
+    ChoicePage.Add('&' + Verb + ' to version {#Version}');
+  ChoicePage.Add(Verb + ', and &change where my beast is saved');
+  ChoicePage.Add('&Uninstall {#Name}');
+  ChoicePage.SelectedValueIndex := Replace;
+end;
+
 procedure InitializeWizard;
 var
-  Before, Moved: String;
+  Moved, About: String;
 begin
-  FolderPage := CreateInputDirPage(wpSelectDir, 'Where should your beast be saved?',
-    'Its moods, images and settings go into this folder.',
-    'It stays there when you update Chat Beast. If the folder already has a beast, that one is used.' + #13#10#13#10 +
-    'To choose another folder, click Browse. Otherwise, click Next.', False, '{#Name}');
-  FolderPage.Add('');
-  if not RegQueryStringValue(HKCU, '{#Key}', 'Folder', Before) or (Before = '') then
-    Before := ExpandConstant('{userdocs}\{#Name}');
+  InstalledVersion := FindInstalledVersion;
+  if InstalledVersion <> '' then
+    CreateChoicePage;
+
+  if not RegQueryStringValue(HKCU, '{#Key}', 'Folder', OldFolder) then
+    OldFolder := '';
   // Windows moves the documents when OneDrive's backup is turned on (installed.py).
-  Moved := AddBackslash(ExpandConstant('{userdocs}')) + ExtractFileName(Before);
-  if not DirExists(Before) and HasBeast(Moved) then
-    Before := Moved;
+  Moved := AddBackslash(ExpandConstant('{userdocs}')) + ExtractFileName(OldFolder);
+  if (OldFolder <> '') and not DirExists(OldFolder) and HasBeast(Moved) then
+    OldFolder := Moved;
+
+  if (OldFolder <> '') and not DirExists(OldFolder) then
+    About := 'The folder with your beast isn''t there anymore. If you moved it, click Browse and choose its new place. ' +
+      'Otherwise, Chat Beast starts with a sample beast.'
+  else
+    About := 'It stays there when you update Chat Beast. If the folder already has a beast, that one is used.' + #13#10#13#10 +
+      'To choose another folder, click Browse. Otherwise, click Next.';
+  FolderPage := CreateInputDirPage(wpSelectDir, 'Where should your beast be saved?',
+    'Its moods, images and settings go into this folder.', About, False, '{#Name}');
+  FolderPage.Add('');
   // /SavedIn="..." chooses the folder when installing without the wizard.
-  FolderPage.Values[0] := ExpandConstant('{param:SavedIn|' + Before + '}');
+  if OldFolder <> '' then
+    FolderPage.Values[0] := ExpandConstant('{param:SavedIn|' + OldFolder + '}')
+  else
+    FolderPage.Values[0] := ExpandConstant('{param:SavedIn|{userdocs}\{#Name}}');
+end;
+
+// Whether it only replaces the program, without any more questions.
+function OnlyReplaces: Boolean;
+begin
+  Result := (InstalledVersion <> '') and (ChoicePage.SelectedValueIndex = Replace) and DirExists(ChosenFolder(''));
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := False;
+  if PageID = FolderPage.ID then
+    Result := OnlyReplaces
+  else if PageID = wpReady then
+    Result := OnlyReplaces
+  else if PageID = wpSelectTasks then
+    Result := InstalledVersion <> '';  // The choice from before is used.
+end;
+
+procedure NameNextButton(Sender: TObject);
+begin
+  if ChoicePage.SelectedValueIndex = Uninstall then
+    WizardForm.NextButton.Caption := '&Uninstall'
+  else if OnlyReplaces then
+    WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall)
+  else
+    WizardForm.NextButton.Caption := SetupMessage(msgButtonNext);
+end;
+
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if (InstalledVersion <> '') and (CurPageID = ChoicePage.ID) then
+  begin
+    ChoicePage.CheckListBox.OnClickCheck := @NameNextButton;
+    NameNextButton(nil);
+  end;
+end;
+
+// Starts the uninstaller, which asks before it does anything, and closes this installer.
+procedure StartUninstaller;
+var
+  Command: String;
+  Error: Integer;
+begin
+  if RegQueryStringValue(HKCU, '{#InstalledKey}', 'UninstallString', Command)
+      and Exec(RemoveQuotes(Command), '', '', SW_SHOWNORMAL, ewNoWait, Error) then
+  begin
+    Uninstalling := True;
+    WizardForm.Close;
+  end
+  else
+    MsgBox('The uninstaller doesn''t start. Choose Reinstall or Update first, and then try again.', mbError, MB_OK);
+end;
+
+procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
+begin
+  if Uninstalling then
+    Confirm := False;
 end;
 
 function FolderIsEmpty(Folder: String): Boolean;
@@ -128,19 +267,35 @@ begin
     DeleteFile(Test);
 end;
 
+// Choosing another folder doesn't move the beast, so it would look as if it was lost.
+function LeavesBeastBehind(Folder: String): Boolean;
+begin
+  Result := HasBeast(OldFolder) and not HasBeast(Folder);
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
   Problem: String;
 begin
   Result := True;
-  if CurPageID = FolderPage.ID then
+  if (InstalledVersion <> '') and (CurPageID = ChoicePage.ID) and (ChoicePage.SelectedValueIndex = Uninstall) then
+  begin
+    StartUninstaller;
+    Result := False;
+  end
+  else if CurPageID = FolderPage.ID then
   begin
     Problem := FolderProblem(ChosenFolder(''));
     if Problem <> '' then
     begin
       SuppressibleMsgBox(Problem, mbError, MB_OK, IDOK);
       Result := False;
-    end;
+    end
+    else if not WizardSilent and LeavesBeastBehind(ChosenFolder('')) then
+      Result := MsgBox('There''s no beast in this folder, so Chat Beast would start with a sample beast there.' + #13#10#13#10 +
+        'Your own beast stays in:' + #13#10 + OldFolder + #13#10#13#10 +
+        'To take it with you, click No, copy everything in that folder to the new one, and then click Next again.' + #13#10#13#10 +
+        'Do you want to start with a sample beast?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
   end;
 end;
 

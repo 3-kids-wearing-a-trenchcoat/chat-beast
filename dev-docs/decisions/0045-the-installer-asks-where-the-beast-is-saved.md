@@ -1,6 +1,7 @@
 # 0045. The installer asks where the beast is saved
 
 **Status:** Accepted (2026-12-26). Amends the location in [ADR 0016](0016-config-as-json-in-one-folder-per-beast.md).
+Amended by [ADR 0053](0053-the-installer-recognizes-an-installed-version.md).
 
 ## Context
 

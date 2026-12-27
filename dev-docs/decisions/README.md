@@ -71,7 +71,7 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0042](0042-the-rules-get-a-commands-tab.md) | The rules get a Commands tab | Accepted |
 | [0043](0043-commands-that-cant-run-are-skipped-and-shown.md) | Commands that can't run are skipped, and the admin GUI shows it | Accepted |
 | [0044](0044-windows-gets-an-installer.md) | Windows gets an installer | Accepted |
-| [0045](0045-the-installer-asks-where-the-beast-is-saved.md) | The installer asks where the beast is saved | Accepted |
+| [0045](0045-the-installer-asks-where-the-beast-is-saved.md) | The installer asks where the beast is saved | Accepted, amended by [0053](0053-the-installer-recognizes-an-installed-version.md) |
 | [0046](0046-on-windows-the-program-is-a-tray-icon.md) | On Windows, the program is a tray icon | Accepted, amended by [0049](0049-three-app-settings-to-start-with.md) |
 | [0047](0047-merging-into-main-releases-a-version.md) | Merging into main releases a version | Accepted |
 | [0048](0048-streamers-can-change-the-port.md) | Streamers can change the port | Accepted |
@@ -79,3 +79,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0050](0050-importing-a-beast-pack-replaces-the-beast.md) | Importing a beast pack replaces the beast | Accepted |
 | [0051](0051-backups-keep-the-links-to-commands.md) | Backups keep the links to commands | Accepted |
 | [0052](0052-beast-packs-are-zip-files-with-their-own-tab.md) | Beast packs are ZIP files, with their own tab | Accepted |
+| [0053](0053-the-installer-recognizes-an-installed-version.md) | The installer recognizes an installed version | Accepted |

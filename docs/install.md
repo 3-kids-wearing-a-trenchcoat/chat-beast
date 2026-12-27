@@ -39,7 +39,11 @@ After you quit, OBS keeps showing the beast's last picture until you hide it the
 The admin page's Setup tab shows which version you have, with a link to all versions. Chat Beast doesn't look for new ones by
 itself.
 
-To update, quit Chat Beast, then download the newest version and run it like the first time. Your beast stays as it is.
+To update, quit Chat Beast, then download the newest version and run it. It shows which version you have. Leave **Update**
+selected, click **Install**, then **Finish**. Your beast and your settings stay as they are.
+
+If Chat Beast doesn't work properly, run the installer of the same version and choose **Reinstall**. You can also go back to an
+older version, but it may not be able to open a beast that a newer version saved.
 
 ## Where your beast is saved
 
@@ -47,12 +51,16 @@ Everything about your beast is in the folder you chose, along with its backups a
 and can open it. Copy this folder to back up everything, or
 [export your beast](admin.md#keeping-and-sharing-beasts-the-backup-share-tab) as one file.
 
-**To move it,** quit Chat Beast, move the folder, and run the installer again to choose the new place. If the folder already has
-a beast, Chat Beast uses that one.
+**To move it,** quit Chat Beast, move the folder, and run the installer again. It says that the folder isn't there anymore, and asks for
+its new place.
+
+**To use another folder,** run the installer again and select the choice that ends with **change where my beast is saved**. If that
+folder already has a beast, Chat Beast uses it. Otherwise, it starts there with a sample beast, and your own stays in the old
+folder. The installer asks before it does that.
 
 ## Uninstalling
 
-Uninstall Chat Beast in Windows' settings, under **Apps**. Your beast is kept, so it's back when you install Chat Beast again. To
+Uninstall Chat Beast in Windows' settings, under **Apps**, or run its installer again and choose **Uninstall**. Your beast is kept, so it's back when you install Chat Beast again. To
 delete it too, with its backups, select **Also delete my beast** when you're asked.
 
 ## If Chat Beast doesn't start
