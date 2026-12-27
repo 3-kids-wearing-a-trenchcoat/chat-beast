@@ -101,14 +101,17 @@ class TestMoods:
             admin.get_by_role("button", name="angry").click()
             form.get_by_role("button", name="Delete").click()
             question = admin.get_by_role("dialog").filter(has_text="These use it")
-            expect(question).to_contain_text("Trigger 4: Chat: BabyRage, Chat: SwiftRage")
-            expect(question).to_contain_text("Trigger 2: Redeem: Make it angry")
+            expect(question).to_contain_text('Trigger in "Emotes": Chat: BabyRage, Chat: SwiftRage')
+            expect(question).to_contain_text('Trigger in "Redeems": Redeem: Make it angry')
             return question
+
+        def redeems() -> Any:
+            return saved(folder)["traits"]["mood"]["groups"][1]["triggers"]
 
         delete_angry().get_by_role("button", name="Delete mood").click()
         expect(admin.get_by_text('Last change: Deleted "angry"')).to_be_visible()
         assert "angry" not in moods(folder)
-        assert saved(folder)["triggers"][1]["value"] == "neutral"
+        assert redeems()[0]["value"] == "neutral"
         admin.get_by_role("button", name="Undo").click()
         expect(admin.get_by_text("Nothing to undo")).to_be_visible()
 
@@ -116,7 +119,7 @@ class TestMoods:
         question.get_by_text("Delete them too").click()
         question.get_by_role("button", name="Delete mood").click()
         expect(admin.get_by_text('Last change: Deleted "angry"')).to_be_visible()
-        assert len(saved(folder)["triggers"]) == 3
+        assert len(redeems()) == 1
 
     def test_the_default_mood_has_no_delete_button(self, admin: Page, form: Locator) -> None:
         admin.get_by_role("button", name="neutral").click()
@@ -154,11 +157,11 @@ class TestPosition:
         assert 0 < placement["y_percent"] < 100
 
     def test_buttons_and_keyboard_place_it_too(self, admin: Page, folder: Path) -> None:
-        admin.get_by_role("button", name="Top left").click()
+        admin.get_by_role("group", name="Beast").get_by_role("button", name="Top left").click()
         expect(admin.get_by_text("Last change: Moved or resized the beast")).to_be_visible()
         placement = {"height_percent": 35, "x_percent": 0, "y_percent": 0}
         assert saved(folder)["placement"] == placement
-        size = admin.get_by_role("slider", name="Size")
+        size = admin.get_by_role("group", name="Beast").get_by_role("slider", name="Size")
         size.press("ArrowRight")  # Undone right away below, before the page has refreshed.
         expect(admin.get_by_text("Size: 36% of the height")).to_be_visible()
         admin.get_by_role("button", name="Undo").click()

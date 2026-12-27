@@ -41,26 +41,22 @@ def with_values(**values: str) -> Rule:
 
 
 def make_settings(*rules: Rule) -> BeastSettings:
+    def group(name: str, trigger: dict[str, Any]) -> dict[str, Any]:
+        return {"name": name, "mode": {"type": "interrupt"}, "triggers": [trigger]}
+
     return BeastSettings.model_validate(
         {
             "traits": {
                 "mood": {
                     "values": ["neutral", "sleepy", "angry", "surprised"],
                     "default": "neutral",
-                    "mode": {"type": "instant", "minimum_seconds": 0},
+                    "groups": [
+                        group("Thanks", {"type": "raid", "value": "surprised", "lasts_seconds": 5}),
+                        group("Others", {"type": "follow", "value": "angry", "lasts_seconds": 60}),
+                    ],
                 }
             },
             "layers": [{"name": "beast", "images": [{"show": "neutral.png"}]}],
-            "triggers": [
-                {"type": "follow", "trait": "mood", "value": "angry", "lasts_seconds": 60},
-                {
-                    "type": "raid",
-                    "trait": "mood",
-                    "value": "surprised",
-                    "lasts_seconds": 5,
-                    "action": "override",
-                },
-            ],
             "rules": [rule.model_dump() for rule in rules],
         }
     )

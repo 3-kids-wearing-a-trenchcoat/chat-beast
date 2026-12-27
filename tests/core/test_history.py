@@ -3,11 +3,11 @@ from datetime import datetime
 from chat_beast.core.beast import Fired
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.history import History
-from chat_beast.core.overrides import Override
+from chat_beast.core.requests import Request
 
 NOW = datetime(2026, 12, 21, 20, 0)
 CHAT = StandardEvent(kind="chat", text="hello")
-FIRED = (Fired(0, "mood", Override("happy", 5)),)
+FIRED = (Fired("mood", "Thanks", Request("happy", 5)),)
 
 
 def numbers(history: History, idle_chat: bool) -> list[int]:

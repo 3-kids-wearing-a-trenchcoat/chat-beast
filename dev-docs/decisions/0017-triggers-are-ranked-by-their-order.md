@@ -1,6 +1,6 @@
 # 0017. Triggers are ranked by their order in the list
 
-**Status:** Accepted (2026-12-20).
+**Status:** Superseded by [ADR 0054](0054-triggers-live-in-ranked-groups.md) (accepted 2026-12-20).
 
 ## Context
 

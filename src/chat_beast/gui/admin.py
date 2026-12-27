@@ -8,7 +8,6 @@ from nicegui import ui
 
 from chat_beast.core.editing import EditError
 from chat_beast.gui.commands import commands_tab
-from chat_beast.gui.decision import decision_tab
 from chat_beast.gui.live import live_tab
 from chat_beast.gui.moods import moods_tab
 from chat_beast.gui.parts import (
@@ -88,7 +87,6 @@ def _tabs(
         contents["Moods"] = lambda: moods_tab(store)
         contents["Triggers"] = lambda: triggers_tab(store)
         contents["Commands"] = commands
-        contents["Decision mode"] = lambda: decision_tab(store)
     contents["Position"] = lambda: position_tab(store)
     contents["Backup & share"] = share
     contents["Setup"] = setup
@@ -123,7 +121,7 @@ def _live_beast(store: Store, beast: LiveBeast, commands: CommandRunner) -> None
     keep_fresh(lambda: beast.values, lambda: _values(beast))
     with ui.element("div").classes("buttons"):
         ui.button("Back to default", on_click=beast.back_to_default).props("no-caps").tooltip(
-            "Clears all requests and overrides"
+            "Clears everything that's active or still waiting for its turn"
         )
         undo_button = ui.button("Undo", on_click=undo).props("no-caps outline")
     last_edit = ui.label().classes("hint")

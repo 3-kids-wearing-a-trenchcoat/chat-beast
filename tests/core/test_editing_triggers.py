@@ -1,4 +1,4 @@
-"""Edits to the ranked list of triggers (ADR 0027)."""
+"""Edits to the triggers and their groups (ADRs 0054 and 0055)."""
 
 from typing import Any
 
@@ -8,166 +8,239 @@ from chat_beast.core.beast import Beast, BeastSettings
 from chat_beast.core.editing import (
     Edit,
     EditError,
+    Place,
+    add_group,
     add_trigger,
+    change_group,
     change_trigger,
+    delete_group,
     delete_trigger,
     hidden_by,
     make_trigger,
+    move_group,
     move_trigger,
-    position_of,
+    place_of,
 )
 from chat_beast.core.events import StandardEvent
+from chat_beast.core.modes import InterruptSettings, ReplaceSettings, TurnsSettings, VoteSettings
 from chat_beast.core.traits import TraitChange
-from chat_beast.core.triggers import CustomTrigger, Group, TriggerSettings
+from chat_beast.core.triggers import CustomTrigger, TriggerSettings
 
 
-def custom(name: str, group: Group = Group.HIGH, value: str = "happy") -> TriggerSettings:
-    data: dict[str, Any] = {
-        "type": "custom",
-        "name": name,
-        "trait": "mood",
-        "value": value,
-        "lasts_seconds": 60,
-    }
-    if group is Group.OVERRIDES:
-        return make_trigger({**data, "action": "override"})
-    return make_trigger({**data, "priority": group.name.lower()})
+def custom(name: str, value: str = "happy", lasts_seconds: float = 60) -> TriggerSettings:
+    return make_trigger(
+        {"type": "custom", "name": name, "value": value, "lasts_seconds": lasts_seconds}
+    )
 
 
-def beast_with(*triggers: TriggerSettings) -> BeastSettings:
+def beast_with(*groups: tuple[str, str, list[TriggerSettings]]) -> BeastSettings:
+    """Groups with these names, decision modes and triggers."""
+    data: list[dict[str, Any]] = [
+        {
+            "name": name,
+            "mode": {"type": mode},
+            "triggers": [trigger.model_dump() for trigger in triggers],
+        }
+        for name, mode, triggers in groups
+    ]
+    mood = {"values": ["neutral", "happy", "angry"], "default": "neutral", "groups": data}
     return BeastSettings.model_validate(
         {
-            "traits": {
-                "mood": {
-                    "values": ["neutral", "happy", "angry"],
-                    "default": "neutral",
-                    "mode": {"type": "instant", "minimum_seconds": 0},
-                }
-            },
+            "traits": {"mood": mood},
             "layers": [{"name": "beast", "images": [{"show": "neutral.png"}]}],
-            "triggers": [trigger.model_dump() for trigger in triggers],
         }
     )
 
 
-# On purpose, this isn't sorted by group.
 SETTINGS = beast_with(
-    custom("low", Group.LOW),
-    custom("high 1"),
-    custom("override", Group.OVERRIDES),
-    custom("high 2"),
+    ("Top", "turns", [custom("a")]),
+    ("Middle", "replace", [custom("b"), custom("c")]),
+    ("Bottom", "vote", [custom("d")]),
 )
+INTERRUPT = InterruptSettings(type="interrupt")
 
 
-def names(edit: Edit) -> list[str]:
-    triggers = edit.settings.triggers
-    return [trigger.name for trigger in triggers if isinstance(trigger, CustomTrigger)]
+def names(settings: BeastSettings) -> dict[str, str]:
+    """The names of the triggers in each group, one letter each."""
+    return {
+        group.name: "".join(
+            trigger.name for trigger in group.triggers if isinstance(trigger, CustomTrigger)
+        )
+        for group in settings.traits["mood"].groups
+    }
 
 
 def event(name: str) -> StandardEvent:
     return StandardEvent(kind="custom", name=name)
 
 
-def test_a_new_trigger_goes_to_the_top_of_its_group() -> None:
-    edit = add_trigger(SETTINGS, custom("new"))
-    assert names(edit) == ["override", "new", "high 1", "high 2", "low"]
-    assert edit.moved == {2: 0, 1: 2, 3: 3, 0: 4}
-    assert edit.undone().settings == SETTINGS
+def apply(beast: Beast, edit: Edit, now: float = 1) -> list[TraitChange]:
+    return beast.change(edit.settings, edit.renamed, edit.groups, now)
 
 
-def test_a_changed_trigger_keeps_its_rank() -> None:
-    edit = change_trigger(SETTINGS, 3, custom("changed"))
-    assert names(edit) == ["override", "high 1", "changed", "low"]
+class TestTriggers:
+    def test_a_new_one_goes_to_the_top_of_its_group(self) -> None:
+        edit = add_trigger(SETTINGS, "mood", "Middle", custom("x"))
+        assert names(edit.settings) == {"Top": "a", "Middle": "xbc", "Bottom": "d"}
+        assert edit.undone().settings == SETTINGS
+
+    def test_a_changed_one_keeps_its_place(self) -> None:
+        edit = change_trigger(SETTINGS, "mood", Place(1, 1), "Middle", custom("x"))
+        assert names(edit.settings) == {"Top": "a", "Middle": "bx", "Bottom": "d"}
+
+    def test_one_that_is_put_in_another_group_goes_to_its_top(self) -> None:
+        edit = change_trigger(SETTINGS, "mood", Place(1, 1), "Bottom", custom("x"))
+        assert names(edit.settings) == {"Top": "a", "Middle": "b", "Bottom": "xd"}
+
+    @pytest.mark.parametrize(
+        ("place", "to", "expected"),
+        [
+            (Place(1, 1), Place(1, 0), {"Top": "a", "Middle": "cb", "Bottom": "d"}),
+            (Place(1, 0), Place(1, 1), {"Top": "a", "Middle": "cb", "Bottom": "d"}),
+            (Place(1, 0), Place(2, 1), {"Top": "a", "Middle": "c", "Bottom": "db"}),
+            (Place(0, 0), Place(1, 1), {"Top": "", "Middle": "bac", "Bottom": "d"}),
+        ],
+    )
+    def test_moving(self, place: Place, to: Place, expected: dict[str, str]) -> None:
+        assert names(move_trigger(SETTINGS, "mood", place, to).settings) == expected
+
+    def test_deleting(self) -> None:
+        edit = delete_trigger(SETTINGS, "mood", Place(1, 0))
+        assert names(edit.settings) == {"Top": "a", "Middle": "c", "Bottom": "d"}
+
+    def test_one_for_a_mood_that_is_gone_is_refused(self) -> None:
+        with pytest.raises(EditError, match='no value called "sleepy"'):
+            add_trigger(SETTINGS, "mood", "Top", custom("x", "sleepy"))
+
+    def test_one_for_a_group_that_is_gone_is_refused(self) -> None:
+        with pytest.raises(EditError, match="meanwhile"):
+            add_trigger(SETTINGS, "mood", "Other", custom("x"))
+
+    def test_one_is_found_again_after_other_edits(self) -> None:
+        trigger, place = custom("c"), Place(1, 1)
+        assert place_of(SETTINGS, "mood", trigger, place) == place
+        fewer = delete_trigger(SETTINGS, "mood", Place(1, 0)).settings
+        assert place_of(fewer, "mood", trigger, place) == Place(1, 0)
+        elsewhere = move_group(SETTINGS, "mood", "Middle", 2).settings
+        assert place_of(elsewhere, "mood", trigger, place) == Place(2, 1)
+        with pytest.raises(EditError, match="meanwhile"):
+            place_of(delete_trigger(SETTINGS, "mood", place).settings, "mood", trigger, place)
+
+    def test_equal_ones_are_told_apart_by_their_place(self) -> None:
+        twins = beast_with(("One", "turns", [custom("a"), custom("b"), custom("a")]))
+        assert place_of(twins, "mood", custom("a"), Place(0, 2)) == Place(0, 2)
 
 
-def test_a_trigger_changed_to_another_group_goes_to_its_top() -> None:
-    edit = change_trigger(SETTINGS, 3, custom("changed", Group.OVERRIDES))
-    assert names(edit) == ["changed", "override", "high 1", "low"]
+class TestGroups:
+    def test_a_new_one_goes_to_the_top(self) -> None:
+        edit = add_group(SETTINGS, "mood", "  New  one ", INTERRUPT)
+        assert list(names(edit.settings)) == ["New one", "Top", "Middle", "Bottom"]
+        assert edit.groups == {"mood": {0: 1, 1: 2, 2: 3}}
+        assert edit.undone().groups == {"mood": {1: 0, 2: 1, 3: 2}}
 
+    @pytest.mark.parametrize("name", ["", "middle", "x" * 41])
+    def test_a_bad_name_is_refused(self, name: str) -> None:
+        with pytest.raises(EditError):
+            add_group(SETTINGS, "mood", name, INTERRUPT)
+        with pytest.raises(EditError):
+            change_group(SETTINGS, "mood", "Top", name, INTERRUPT)
 
-def test_moving_within_a_group() -> None:
-    assert names(move_trigger(SETTINGS, 3, Group.HIGH, 0)) == [
-        "override",
-        "high 2",
-        "high 1",
-        "low",
-    ]
+    def test_only_the_case_of_a_name_can_be_changed(self) -> None:
+        edit = change_group(SETTINGS, "mood", "Top", "TOP", TurnsSettings(type="turns"))
+        assert names(edit.settings) == {"TOP": "a", "Middle": "bc", "Bottom": "d"}
 
+    def test_moving(self) -> None:
+        edit = move_group(SETTINGS, "mood", "Bottom", 0)
+        assert names(edit.settings) == {"Bottom": "d", "Top": "a", "Middle": "bc"}
+        assert edit.groups == {"mood": {2: 0, 0: 1, 1: 2}}
 
-def test_moving_to_the_other_request_group_changes_the_priority() -> None:
-    edit = move_trigger(SETTINGS, 1, Group.LOW, 1)
-    assert names(edit) == ["override", "high 2", "low", "high 1"]
-    assert edit.settings.triggers[3].group is Group.LOW
+    def test_deleting_one_with_its_triggers(self) -> None:
+        edit = delete_group(SETTINGS, "mood", "Middle", None)
+        assert names(edit.settings) == {"Top": "a", "Bottom": "d"}
+        assert edit.groups == {"mood": {0: 0, 2: 1}}
 
+    @pytest.mark.parametrize(
+        ("move_to", "expected"),
+        [("Top", {"Top": "abc", "Bottom": "d"}), ("Bottom", {"Top": "a", "Bottom": "dbc"})],
+    )
+    def test_deleting_one_can_move_its_triggers(
+        self, move_to: str, expected: dict[str, str]
+    ) -> None:
+        assert names(delete_group(SETTINGS, "mood", "Middle", move_to).settings) == expected
 
-@pytest.mark.parametrize(("position", "group"), [(1, Group.OVERRIDES), (2, Group.HIGH)])
-def test_moving_into_or_out_of_the_overrides_is_refused(position: int, group: Group) -> None:
-    with pytest.raises(EditError, match="Open the trigger"):
-        move_trigger(SETTINGS, position, group, 0)
-
-
-def test_deleting() -> None:
-    edit = delete_trigger(SETTINGS, 1)
-    assert names(edit) == ["override", "high 2", "low"]
-    assert 1 not in edit.moved
-
-
-def test_a_trigger_for_a_mood_that_is_gone_is_refused() -> None:
-    with pytest.raises(EditError, match='no value called "sleepy"'):
-        add_trigger(SETTINGS, custom("new", value="sleepy"))
-
-
-def test_a_trigger_is_found_again_after_other_edits() -> None:
-    trigger = SETTINGS.triggers[3]
-    assert position_of(SETTINGS, trigger, 3) == 3
-    assert position_of(delete_trigger(SETTINGS, 1).settings, trigger, 3) == 1
-    with pytest.raises(EditError, match="meanwhile"):
-        position_of(delete_trigger(SETTINGS, 3).settings, trigger, 3)
-
-
-def test_equal_triggers_are_told_apart_by_their_position() -> None:
-    twins = beast_with(custom("same"), custom("other"), custom("same"))
-    assert position_of(twins, twins.triggers[2], 2) == 2
-    assert names(change_trigger(twins, 2, custom("changed"))) == ["same", "other", "changed"]
-    assert names(delete_trigger(twins, 2)) == ["same", "other"]
+    def test_one_that_is_gone_cannot_be_edited(self) -> None:
+        with pytest.raises(EditError, match="meanwhile"):
+            change_group(SETTINGS, "mood", "Other", "New", INTERRUPT)
+        with pytest.raises(EditError, match="meanwhile"):
+            delete_group(SETTINGS, "mood", "Other", None)
+        with pytest.raises(EditError, match="meanwhile"):
+            delete_group(SETTINGS, "mood", "Top", "Other")
+        with pytest.raises(EditError, match="meanwhile"):
+            move_group(SETTINGS, "mood", "Other", 0)
 
 
 class TestTriggersThatNeverCount:
-    def test_one_below_a_trigger_for_the_same_events(self) -> None:
-        settings = beast_with(custom("same"), custom("other"), custom("same"))
-        assert [hidden_by(settings, position) for position in range(3)] == [None, None, 0]
+    def hidden(self, mode: str, *triggers: TriggerSettings) -> list[int | None]:
+        settings = beast_with(("One", mode, list(triggers)))
+        [group] = settings.traits["mood"].groups
+        return [hidden_by(group, rank) for rank in range(len(triggers))]
 
-    def test_high_priority_ranks_above_low_wherever_it_is_listed(self) -> None:
-        settings = beast_with(custom("same", Group.LOW), custom("same"))
-        assert [hidden_by(settings, position) for position in range(2)] == [1, None]
+    @pytest.mark.parametrize(
+        ("mode", "winner"), [("replace", 0), ("vote", 0), ("interrupt", 0), ("turns", None)]
+    )
+    def test_one_below_a_trigger_for_the_same_events(self, mode: str, winner: int | None) -> None:
+        same = custom("same")
+        assert self.hidden(mode, same, custom("other"), same) == [None, None, winner]
 
-    def test_an_override_does_not_hide_a_request(self) -> None:
-        settings = beast_with(custom("same", Group.OVERRIDES), custom("same"))
-        assert hidden_by(settings, 1) is None
+    def test_an_interrupted_one_counts_if_it_lasts_longer(self) -> None:
+        short, long = custom("same", lasts_seconds=5), custom("same", lasts_seconds=60)
+        assert self.hidden("interrupt", short, long) == [None, None]
+        assert self.hidden("interrupt", long, short) == [None, 0]
+        assert self.hidden("replace", short, long) == [None, 0]
 
 
 class TestTheRunningBeast:
-    def test_deleting_a_trigger_ends_its_override_but_not_its_requests(self) -> None:
-        beast = Beast(SETTINGS)
-        beast.handle(event("override"), 0)
-        edit = delete_trigger(SETTINGS, 2)
-        assert beast.change(edit.settings, edit.renamed, edit.moved, 1) == [
-            TraitChange("mood", "happy", "neutral")
-        ]
-        beast = Beast(SETTINGS)
-        beast.handle(event("high 1"), 0)
-        edit = delete_trigger(SETTINGS, 1)
-        assert beast.change(edit.settings, edit.renamed, edit.moved, 1) == []
+    def test_editing_triggers_leaves_what_is_active(self) -> None:
+        for edit in (
+            delete_trigger(SETTINGS, "mood", Place(1, 0)),
+            move_trigger(SETTINGS, "mood", Place(1, 0), Place(0, 0)),
+            add_trigger(SETTINGS, "mood", "Top", custom("x")),
+        ):
+            beast = Beast(SETTINGS)
+            beast.handle(event("b"), 0)
+            assert apply(beast, edit) == []
+            assert beast.tick(59) == []
+            assert beast.tick(60) == [TraitChange("mood", "happy", "neutral")]
 
-    def test_reordering_overrides_changes_which_one_shows(self) -> None:
-        settings = beast_with(
-            custom("a", Group.OVERRIDES), custom("b", Group.OVERRIDES, value="angry")
-        )
+    def test_reordering_groups_changes_which_one_shows(self) -> None:
+        settings = beast_with(("A", "turns", [custom("a")]), ("B", "turns", [custom("b", "angry")]))
         beast = Beast(settings)
         beast.handle(event("a"), 0)
         beast.handle(event("b"), 0)
         assert beast.values == {"mood": "happy"}
-        edit = move_trigger(settings, 1, Group.OVERRIDES, 0)
-        assert beast.change(edit.settings, edit.renamed, edit.moved, 1) == [
-            TraitChange("mood", "happy", "angry")
-        ]
+        edit = move_group(settings, "mood", "B", 0)
+        assert apply(beast, edit) == [TraitChange("mood", "happy", "angry")]
+        assert apply(beast, edit.undone()) == [TraitChange("mood", "angry", "happy")]
+
+    def test_another_decision_mode_drops_only_that_groups_requests(self) -> None:
+        settings = beast_with(("A", "turns", [custom("a")]), ("B", "turns", [custom("b", "angry")]))
+        beast = Beast(settings)
+        beast.handle(event("a"), 0)
+        beast.handle(event("b"), 0)
+        edit = change_group(settings, "mood", "A", "A", VoteSettings(type="vote"))
+        assert apply(beast, edit) == [TraitChange("mood", "happy", "angry")]
+
+    def test_other_settings_and_a_new_name_keep_requests(self) -> None:
+        beast = Beast(SETTINGS)
+        beast.handle(event("b"), 0)
+        longer = ReplaceSettings(type="replace", minimum_seconds=100)
+        assert apply(beast, change_group(SETTINGS, "mood", "Middle", "New name", longer)) == []
+        assert beast.tick(99) == []
+        assert beast.tick(100) == [TraitChange("mood", "happy", "neutral")]
+
+    def test_deleting_a_group_ends_what_it_shows(self) -> None:
+        for move_to in (None, "Bottom"):
+            beast = Beast(SETTINGS)
+            beast.handle(event("b"), 0)
+            edit = delete_group(SETTINGS, "mood", "Middle", move_to)
+            assert apply(beast, edit) == [TraitChange("mood", "happy", "neutral")]

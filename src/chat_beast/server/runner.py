@@ -101,13 +101,13 @@ class Runner:
         return True
 
     def back_to_default(self) -> None:
-        """Drop all of the beast's requests and overrides at once, ahead of any waiting events."""
+        """Drop all of the beast's requests at once, ahead of any waiting events."""
         self._announce(self._beast.reset(), time.monotonic())
 
     def apply(self, edit: Edit) -> None:
         """Change the beast's settings at once, keeping what chat asked for."""
         now = time.monotonic()
-        self._announce(self._beast.change(edit.settings, edit.renamed, edit.moved, now), now)
+        self._announce(self._beast.change(edit.settings, edit.renamed, edit.groups, now), now)
 
     async def run(self) -> None:
         """Run until cancelled."""

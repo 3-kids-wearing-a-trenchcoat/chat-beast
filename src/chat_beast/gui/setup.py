@@ -127,7 +127,8 @@ class _MixItUpPart[Command: EventCommand]:
 
     def _used_kinds(self) -> set[str]:
         """The kinds of events that fire the beast's triggers."""
-        triggers = self._store.settings.triggers
+        traits = self._store.settings.traits.values()
+        triggers = [trigger for trait in traits for trigger in trait.triggers]
         return {event.kind for trigger in triggers for event in trigger.examples()}
 
     def _events(self) -> None:

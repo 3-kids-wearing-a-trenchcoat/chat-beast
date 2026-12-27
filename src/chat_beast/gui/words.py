@@ -1,7 +1,6 @@
 """Describes events and what they do, in words meant for the streamer."""
 
 from chat_beast.core.events import Amount, StandardEvent
-from chat_beast.core.overrides import Override
 from chat_beast.core.requests import Request
 from chat_beast.core.rules import Rule, TraitChanged
 from chat_beast.core.triggers import (
@@ -29,13 +28,9 @@ def describe_event(event: StandardEvent) -> str:
     return f"{kind}: {detail}" if detail else kind
 
 
-def describe_action(action: Request | Override) -> str:
-    """What a trigger does, e.g. "angry for 2 min (high priority)"."""
-    if isinstance(action, Override):
-        note = "override"
-    else:
-        note = f"{action.priority.name.lower()} priority"
-    return f"{action.value} for {_duration(action.lifetime)} ({note})"
+def describe_request(request: Request) -> str:
+    """What a trigger asks for, e.g. "angry for 2 min"."""
+    return f"{request.value} for {_duration(request.lifetime)}"
 
 
 def describe_trigger(trigger: TriggerSettings) -> str:
@@ -73,18 +68,30 @@ def _condition(trigger: TriggerSettings) -> str:
             return f"{len(emotes)} emotes" if len(emotes) > 1 else f"Emote {next(iter(emotes))}"
         case RedeemTrigger(reward=reward):
             return f'Redeem "{reward}"'
-        case CheerTrigger(minimum_bits=minimum):
-            return f"Cheer of {_number(minimum)}+ Bits" if minimum else "Any cheer"
-        case RaidTrigger(minimum_viewers=minimum):
-            return f"Raid of {_number(minimum)}+ viewers" if minimum else "Any raid"
-        case DonationTrigger(minimum_amount=minimum, currency=currency):
-            return f"Donation of {_number(minimum)}+ {currency}" if minimum else "Any donation"
+        case CheerTrigger(minimum_bits=minimum, maximum_bits=maximum):
+            return _with_limits("cheer", minimum, maximum, "Bits")
+        case RaidTrigger(minimum_viewers=minimum, maximum_viewers=maximum):
+            return _with_limits("raid", minimum, maximum, "viewers")
+        case DonationTrigger(minimum_amount=minimum, maximum_amount=maximum, currency=currency):
+            return _with_limits("donation", minimum, maximum, currency)
         case SubTrigger():
             return "Any sub"
         case FollowTrigger():
             return "Any follow"
         case CustomTrigger(name=name):
             return f'Custom event "{name}"'
+
+
+def _with_limits(event: str, minimum: float | None, maximum: float | None, unit: str | None) -> str:
+    if minimum is not None and maximum is not None:
+        amount = f"{_number(minimum)} to {_number(maximum)}"
+    elif minimum is not None:
+        amount = f"{_number(minimum)}+"
+    elif maximum is not None:
+        amount = f"up to {_number(maximum)}"
+    else:
+        return f"Any {event}"
+    return f"{event.capitalize()} of {amount} {unit}"
 
 
 def _amount(amount: Amount) -> str:

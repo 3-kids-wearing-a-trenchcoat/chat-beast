@@ -6,17 +6,17 @@ it on without losing what chat asked for (ADR 0023).
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 from pydantic import TypeAdapter, ValidationError
 
 from chat_beast.core.beast import BeastSettings
 from chat_beast.core.events import StandardEvent
-from chat_beast.core.meter import MeterSettings
+from chat_beast.core.groups import GroupSettings
 from chat_beast.core.modes import ModeSettings
 from chat_beast.core.rules import Rule
 from chat_beast.core.traits import TraitSettings
-from chat_beast.core.triggers import Group, TriggerSettings
+from chat_beast.core.triggers import TriggerSettings
 
 MAX_NAME_LENGTH = 40
 
@@ -33,8 +33,8 @@ class Edit:
     settings: BeastSettings
     renamed: Mapping[str, Mapping[str, str]]
     """For each trait, its old values that still exist, with their new names."""
-    moved: Mapping[int, int]
-    """The old positions of the triggers that still exist, with their new positions."""
+    groups: Mapping[str, Mapping[int, int]]
+    """For each trait, the old positions of its groups that still exist, with their new ones."""
 
     def undone(self) -> "Edit":
         """The edit that takes this one back."""
@@ -43,16 +43,23 @@ class Edit:
             self.settings,
             self.before,
             {trait: _swapped(names) for trait, names in self.renamed.items()},
-            _swapped(self.moved),
+            {trait: _swapped(groups) for trait, groups in self.groups.items()},
         )
+
+
+class Place(NamedTuple):
+    """Where a trigger is. Both positions start from 0."""
+
+    group: int
+    rank: int
+    """Inside the group."""
 
 
 @dataclass(frozen=True)
 class Use:
     """A trigger that uses a value."""
 
-    position: int
-    """In the list of triggers, starting from 0."""
+    group: str
     events: tuple[StandardEvent, ...]
     """Examples of the events that make it ask for the value."""
 
@@ -60,11 +67,12 @@ class Use:
 def uses(settings: BeastSettings, trait: str, value: str) -> list[Use]:
     """The triggers that use a trait's value."""
     found = []
-    for position, trigger in enumerate(settings.triggers):
-        if trigger.trait == trait and value in trigger.possible_values():
-            actions = [(event, trigger.match(event)) for event in trigger.examples()]
-            events = tuple(event for event, action in actions if action and action.value == value)
-            found.append(Use(position, events))
+    for group in settings.traits[trait].groups:
+        for trigger in group.triggers:
+            if value in trigger.possible_values():
+                asked = [(event, trigger.match(event)) for event in trigger.examples()]
+                events = tuple(event for event, one in asked if one and one.value == value)
+                found.append(Use(group.name, events))
     return found
 
 
@@ -108,8 +116,8 @@ def change_value(
     changed = data["traits"][trait]
     changed["values"] = [rename(other) for other in before.values]
     changed["default"] = name if default else rename(before.default)
-    for trigger in data["triggers"]:
-        if trigger["trait"] == trait:
+    for group in changed["groups"]:
+        for trigger in group["triggers"]:
             _change_trigger(trigger, rename)
     for rule in data["rules"]:
         if rule["when"]["trait"] == trait:
@@ -139,12 +147,10 @@ def delete_value(settings: BeastSettings, trait: str, value: str, replacement: s
     def replace(other: str) -> str | None:
         return replacement if other == value else other
 
-    kept = [
-        position
-        for position, trigger in enumerate(data["triggers"])
-        if trigger["trait"] != trait or _change_trigger(trigger, replace)
-    ]
-    data["triggers"] = [data["triggers"][position] for position in kept]
+    for group in data["traits"][trait]["groups"]:
+        group["triggers"] = [
+            trigger for trigger in group["triggers"] if _change_trigger(trigger, replace)
+        ]
     data["rules"] = [
         rule
         for rule in data["rules"]
@@ -153,8 +159,7 @@ def delete_value(settings: BeastSettings, trait: str, value: str, replacement: s
     for layer in data["layers"]:
         layer["images"] = [rule for rule in layer["images"] if rule["when"].get(trait) != value]
     data["layers"] = [layer for layer in data["layers"] if layer["images"]]
-    moved = {old: new for new, old in enumerate(kept)}
-    return _edit(f'Deleted "{value}"', settings, data, deleted={trait: value}, moved=moved)
+    return _edit(f'Deleted "{value}"', settings, data, deleted={trait: value})
 
 
 def place(settings: BeastSettings, placement: Mapping[str, float]) -> Edit:
@@ -167,34 +172,18 @@ def place(settings: BeastSettings, placement: Mapping[str, float]) -> Edit:
 def place_meter(settings: BeastSettings, trait: str, placement: Mapping[str, float]) -> Edit:
     """Change the fields of the vote meter's placement that are given."""
     data = settings.model_dump()
-    meter = data["traits"][trait]["meter"]
-    meter["placement"] = {**meter["placement"], **placement}
+    changed = data["traits"][trait]
+    changed["meter_placement"] = {**changed["meter_placement"], **placement}
     return _edit("Moved or resized the vote meter", settings, data)
 
 
-def change_mode(
-    settings: BeastSettings, trait: str, mode: ModeSettings, meter: MeterSettings
-) -> Edit:
-    """Change how a trait is decided, and when its vote meter shows. Switching to another decision
-    mode drops the live requests."""
-    before = settings.traits[trait].mode
-    data = settings.model_dump()
-    data["traits"][trait]["mode"] = mode.model_dump()
-    data["traits"][trait]["meter"] = meter.model_dump()
-    if mode.type != before.type:
-        description = f"Switched to the {mode.type} mode"
-    elif mode != before:
-        description = f"Changed the {mode.type} mode"
-    else:
-        description = "Changed when the vote meter shows"
-    return _edit(description, settings, data)
-
-
 def replace_beast(settings: BeastSettings, new: BeastSettings, description: str) -> Edit:
-    """Put another beast in this one's place, which has nothing to do with it: all requests and
-    overrides are dropped, even for values of the same name."""
-    traits = settings.traits.keys() | new.traits.keys()
-    return Edit(description, settings, new, {trait: {} for trait in traits}, {})
+    """Put another beast in this one's place, which has nothing to do with it: all requests are
+    dropped, even for values of the same name."""
+    nothing: dict[str, dict[Any, Any]] = {
+        trait: {} for trait in settings.traits.keys() | new.traits.keys()
+    }
+    return Edit(description, settings, new, nothing, nothing)
 
 
 def make_trigger(data: Mapping[str, Any]) -> TriggerSettings:
@@ -205,76 +194,107 @@ def make_trigger(data: Mapping[str, Any]) -> TriggerSettings:
         raise _edit_error(error) from error
 
 
-def add_trigger(settings: BeastSettings, trigger: TriggerSettings) -> Edit:
-    """Add a trigger at the top of its group."""
-    ranked = _ranked(settings)
-    ranked[trigger.group].insert(0, (None, trigger))
-    return _edit_triggers("Added a trigger", settings, ranked)
+def add_trigger(settings: BeastSettings, trait: str, group: str, trigger: TriggerSettings) -> Edit:
+    """Add a trigger at the top of a group."""
+    triggers = _triggers(settings, trait)
+    triggers[_position_of_group(settings, trait, group)].insert(0, trigger)
+    return _edit_triggers("Added a trigger", settings, trait, triggers)
 
 
-def change_trigger(settings: BeastSettings, position: int, trigger: TriggerSettings) -> Edit:
-    """Replace a trigger. It keeps its rank, unless it's now in another group: then it goes to the
+def change_trigger(
+    settings: BeastSettings, trait: str, place: Place, group: str, trigger: TriggerSettings
+) -> Edit:
+    """Replace a trigger. It keeps its place, unless it's now in another group: then it goes to the
     top of that one."""
-    old = settings.triggers[position]
-    ranked = _ranked(settings)
-    index = ranked[old.group].index((position, old))
-    del ranked[old.group][index]
-    ranked[trigger.group].insert(index if trigger.group == old.group else 0, (position, trigger))
-    return _edit_triggers("Changed a trigger", settings, ranked)
+    to = _position_of_group(settings, trait, group)
+    triggers = _triggers(settings, trait)
+    del triggers[place.group][place.rank]
+    triggers[to].insert(place.rank if to == place.group else 0, trigger)
+    return _edit_triggers("Changed a trigger", settings, trait, triggers)
 
 
-def delete_trigger(settings: BeastSettings, position: int) -> Edit:
-    ranked = _ranked(settings)
-    old = settings.triggers[position]
-    ranked[old.group].remove((position, old))
-    return _edit_triggers("Deleted a trigger", settings, ranked)
+def delete_trigger(settings: BeastSettings, trait: str, place: Place) -> Edit:
+    triggers = _triggers(settings, trait)
+    del triggers[place.group][place.rank]
+    return _edit_triggers("Deleted a trigger", settings, trait, triggers)
 
 
-def move_trigger(settings: BeastSettings, position: int, group: Group, index: int) -> Edit:
-    """Move a trigger to a place in its own group or, for a request, in the other request group."""
-    trigger = settings.triggers[position]
-    if group != trigger.group:
-        if Group.OVERRIDES in (group, trigger.group):
-            raise EditError("Open the trigger to make it an override or a request.")
-        trigger = make_trigger({**trigger.model_dump(), "priority": group.name.lower()})
-    ranked = _ranked(settings)
-    old = settings.triggers[position]
-    ranked[old.group].remove((position, old))
-    ranked[group].insert(index, (position, trigger))
-    return _edit_triggers("Moved a trigger", settings, ranked)
+def move_trigger(settings: BeastSettings, trait: str, place: Place, to: Place) -> Edit:
+    """Move a trigger to another place, in its own group or in another one."""
+    triggers = _triggers(settings, trait)
+    trigger = triggers[place.group].pop(place.rank)
+    triggers[to.group].insert(to.rank, trigger)
+    return _edit_triggers("Moved a trigger", settings, trait, triggers)
 
 
-def position_of(settings: BeastSettings, trigger: TriggerSettings, position: int) -> int:
-    """Where a trigger is now that was at this position before. An error if it's gone or changed,
-    such as in another tab."""
-    if settings.triggers[position : position + 1] == (trigger,):
-        return position
-    if trigger in settings.triggers:
-        return settings.triggers.index(trigger)
-    raise EditError("This trigger was changed or deleted meanwhile.")
+def place_of(settings: BeastSettings, trait: str, trigger: TriggerSettings, place: Place) -> Place:
+    """Where a trigger is now that was at this place before. An error if it's gone or changed, such
+    as in another tab."""
+    places = [
+        Place(group, rank)
+        for group, triggers in enumerate(_triggers(settings, trait))
+        for rank, other in enumerate(triggers)
+        if other == trigger
+    ]
+    if not places:
+        raise EditError("This trigger was changed or deleted meanwhile.")
+    return place if place in places else places[0]
 
 
-def ranks_in_groups(settings: BeastSettings) -> dict[Group, list[int]]:
-    """The positions of the triggers in each group, highest rank first."""
-    return {
-        group: [position for position, _ in entries if position is not None]
-        for group, entries in _ranked(settings).items()
-    }
-
-
-def hidden_by(settings: BeastSettings, position: int) -> int | None:
-    """The position of a trigger that always wins from this one, so that it never counts."""
-    trigger = settings.triggers[position]
-    for group, positions in ranks_in_groups(settings).items():
-        for other_position in positions:
-            if other_position == position:
-                return None
-            other = settings.triggers[other_position]
-            # An event can give both an override and a request, so they don't hide each other.
-            same_action = (group is Group.OVERRIDES) == (trigger.group is Group.OVERRIDES)
-            if same_action and other.trait == trigger.trait and other.includes(trigger):
-                return other_position
+def hidden_by(group: GroupSettings, index: int) -> int | None:
+    """The position of a trigger in the same group that always beats this one, so that this one
+    never counts."""
+    if group.mode.type == "turns":
+        return None  # Everyone gets a turn.
+    trigger = group.triggers[index]
+    for position, other in enumerate(group.triggers[:index]):
+        # If this one lasts longer, it shows after the interruption.
+        returns = group.mode.type == "interrupt" and trigger.lasts_seconds > other.lasts_seconds
+        if other.includes(trigger) and not returns:
+            return position
     return None
+
+
+def add_group(settings: BeastSettings, trait: str, name: str, mode: ModeSettings) -> Edit:
+    """Add an empty group at the top."""
+    name = _checked_group_name(settings, trait, name, current=None)
+    groups = settings.traits[trait].groups
+    return _edit_groups(
+        f'Added the group "{name}"',
+        settings,
+        trait,
+        [(None, GroupSettings(name=name, mode=mode)), *enumerate(groups)],
+    )
+
+
+def change_group(
+    settings: BeastSettings, trait: str, group: str, name: str, mode: ModeSettings
+) -> Edit:
+    """Change a group's name and settings. Another decision mode drops its live requests."""
+    position = _position_of_group(settings, trait, group)
+    name = _checked_group_name(settings, trait, name, current=group)
+    groups = list(settings.traits[trait].groups)
+    groups[position] = groups[position].model_copy(update={"name": name, "mode": mode})
+    return _edit_groups(f'Changed the group "{name}"', settings, trait, list(enumerate(groups)))
+
+
+def delete_group(settings: BeastSettings, trait: str, group: str, move_to: str | None) -> Edit:
+    """Delete a group. Its triggers go to the end of another group, or are deleted with it."""
+    position = _position_of_group(settings, trait, group)
+    groups = list(settings.traits[trait].groups)
+    if move_to is not None:
+        to = _position_of_group(settings, trait, move_to)
+        triggers = (*groups[to].triggers, *groups[position].triggers)
+        groups[to] = groups[to].model_copy(update={"triggers": triggers})
+    kept = [entry for entry in enumerate(groups) if entry[0] != position]
+    return _edit_groups(f'Deleted the group "{group}"', settings, trait, kept)
+
+
+def move_group(settings: BeastSettings, trait: str, group: str, index: int) -> Edit:
+    """Move a group to another place, starting from 0 at the top."""
+    entries = list(enumerate(settings.traits[trait].groups))
+    entries.insert(index, entries.pop(_position_of_group(settings, trait, group)))
+    return _edit_groups(f'Moved the group "{group}"', settings, trait, entries)
 
 
 def make_rule(data: Mapping[str, Any]) -> Rule:
@@ -303,23 +323,40 @@ def delete_rule(settings: BeastSettings, rule: Rule) -> Edit:
 
 _TRIGGER: TypeAdapter[TriggerSettings] = TypeAdapter(TriggerSettings)
 
-type _Ranked = dict[Group, list[tuple[int | None, TriggerSettings]]]
-"""The triggers in each group with their old positions, which new ones don't have."""
+
+def _triggers(settings: BeastSettings, trait: str) -> list[list[TriggerSettings]]:
+    """The triggers of each group."""
+    return [list(group.triggers) for group in settings.traits[trait].groups]
 
 
-def _ranked(settings: BeastSettings) -> _Ranked:
-    ranked: _Ranked = {group: [] for group in Group}
-    for position, trigger in enumerate(settings.triggers):
-        ranked[trigger.group].append((position, trigger))
-    return ranked
-
-
-def _edit_triggers(description: str, before: BeastSettings, ranked: _Ranked) -> Edit:
-    entries = [entry for group in Group for entry in ranked[group]]
+def _edit_triggers(
+    description: str, before: BeastSettings, trait: str, triggers: list[list[TriggerSettings]]
+) -> Edit:
     data = before.model_dump()
-    data["triggers"] = [trigger.model_dump() for _, trigger in entries]
-    moved = {old: new for new, (old, _) in enumerate(entries) if old is not None}
-    return _edit(description, before, data, moved=moved)
+    for group, new in zip(data["traits"][trait]["groups"], triggers, strict=True):
+        group["triggers"] = [trigger.model_dump() for trigger in new]
+    return _edit(description, before, data)
+
+
+def _position_of_group(settings: BeastSettings, trait: str, name: str) -> int:
+    """An error if it's gone, such as in another tab."""
+    names = [group.name for group in settings.traits[trait].groups]
+    if name not in names:
+        raise EditError(f'The group "{name}" was renamed or deleted meanwhile.')
+    return names.index(name)
+
+
+def _edit_groups(
+    description: str,
+    before: BeastSettings,
+    trait: str,
+    groups: Sequence[tuple[int | None, GroupSettings]],
+) -> Edit:
+    """Each group comes with its old position, which a new one doesn't have."""
+    data = before.model_dump()
+    data["traits"][trait]["groups"] = [group.model_dump() for _, group in groups]
+    moved = {old: new for new, (old, _) in enumerate(groups) if old is not None}
+    return _edit(description, before, data, groups={trait: moved})
 
 
 def _position_of_rule(settings: BeastSettings, rule: Rule) -> int:
@@ -346,7 +383,7 @@ def _edit(
     data: dict[str, Any],
     renamed: Mapping[str, Mapping[str, str]] | None = None,
     deleted: Mapping[str, str] | None = None,
-    moved: Mapping[int, int] | None = None,
+    groups: Mapping[str, Mapping[int, int]] | None = None,
 ) -> Edit:
     try:
         settings = BeastSettings.model_validate(data)
@@ -360,9 +397,11 @@ def _edit(
         }
         for trait, old in before.traits.items()
     }
-    if moved is None:
-        moved = {position: position for position in range(len(before.triggers))}
-    return Edit(description, before, settings, names, moved)
+    unmoved = {
+        trait: {position: position for position in range(len(old.groups))}
+        for trait, old in before.traits.items()
+    }
+    return Edit(description, before, settings, names, {**unmoved, **(groups or {})})
 
 
 def _change_trigger(trigger: dict[str, Any], change: Callable[[str], str | None]) -> bool:
@@ -415,13 +454,21 @@ def _existing(settings: BeastSettings, trait: str, value: str) -> TraitSettings:
 
 
 def _checked_name(settings: BeastSettings, trait: str, name: str, current: str | None) -> str:
+    return _unused(name, settings.traits[trait].values, current)
+
+
+def _checked_group_name(settings: BeastSettings, trait: str, name: str, current: str | None) -> str:
+    return _unused(name, [group.name for group in settings.traits[trait].groups], current)
+
+
+def _unused(name: str, taken: Sequence[str], current: str | None) -> str:
+    """The name without needless spaces. An error if it can't be used."""
     name = " ".join(name.split())
     if not name:
         raise EditError("Give it a name.")
     if len(name) > MAX_NAME_LENGTH:
         raise EditError(f"The name can have at most {MAX_NAME_LENGTH} characters.")
-    others = (other for other in settings.traits[trait].values if other != current)
-    if name.casefold() in (other.casefold() for other in others):
+    if name.casefold() in (other.casefold() for other in taken if other != current):
         raise EditError(f'There\'s already one called "{name}".')
     return name
 

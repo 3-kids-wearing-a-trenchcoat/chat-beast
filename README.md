@@ -1,8 +1,8 @@
 # Chat Beast
 
 Chat Beast is an on-stream mascot that a streamer's chat controls together. Channel point redeems, Bits, subs,
-raids, donations and emotes in chat send requests for the beast's mood, and a decision mode the streamer chooses
-(instant or vote) turns them into the mood the overlay shows. It runs alongside the streamer's existing stream bot
+raids, donations and emotes in chat send requests for the beast's mood. The streamer chooses what beats what, and how
+requests are decided, such as by a vote. The overlay shows the resulting mood. It runs alongside the streamer's existing stream bot
 (Mix It Up first) and appears in OBS as a Browser Source.
 
 ## Status
@@ -11,7 +11,7 @@ raids, donations and emotes in chat send requests for the beast's mood, and a de
 > **Ready to use on Windows.** [Install it](https://3-kids-wearing-a-trenchcoat.github.io/chat-beast/install/) with the installer
 > from the [newest version](https://github.com/3-kids-wearing-a-trenchcoat/chat-beast/releases/latest).
 
-* **Works:** moods with your own images, triggers, the instant and vote modes, the vote meter, sharing a beast as one file, and
+* **Works:** moods with your own images, triggers in groups that beat each other or vote, the vote meter, sharing a beast as one file, and
   an admin page to set everything up and test it. The overlay was checked in OBS on Linux and Windows.
 * **Mix It Up:** the admin page has ready-made files that connect its events to the beast. This was tested with real chat
   messages, and with simulated redeems, cheers, raids, subs, follows and donations. The beast can also run Mix It Up commands

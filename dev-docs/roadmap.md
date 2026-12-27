@@ -101,7 +101,8 @@ was visible as it was added:
 2. **Moods and images (built)** ([ADR 0024](decisions/0024-deleting-a-mood-asks-about-its-uses.md)), and the beast's
    size and position ([ADR 0025](decisions/0025-the-beast-is-placed-on-a-large-view.md)).
 3. **The ranked trigger list (built)** ([ADR 0027](decisions/0027-triggers-are-edited-in-one-ranked-list.md)).
-4. **The decision mode and its settings (built)** ([ADR 0028](decisions/0028-switching-the-decision-mode-asks-first.md)).
+4. **The decision mode and its settings (built)** ([ADR 0028](decisions/0028-switching-the-decision-mode-asks-first.md)). Since then,
+   these moved into groups of triggers that the streamer makes ([ADR 0055](decisions/0055-groups-are-edited-in-the-triggers-tab.md)).
 
 The live beast stays visible beside the tabs that hold everything else
 ([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). Each item is saved on
@@ -159,13 +160,14 @@ The first features, built as vertical slices. Each one brings its streamer guide
 |---|---|
 | **User-defined moods** | A mood is a name and an image, defined by the streamer. Animated GIF/WebP/APNG works for free. |
 | **Default mood** | Required; the beast falls back to it when nothing else is active. |
-| **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests with a priority level and a lifetime, or overrides. Their order in the list is their rank ([ADR 0017](decisions/0017-triggers-are-ranked-by-their-order.md)). |
+| **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests that last a set time. |
+| **Groups of triggers** | The streamer makes groups and puts them in order. A higher group beats a lower one, and each has its own decision mode ([ADR 0054](decisions/0054-triggers-live-in-ranked-groups.md)). |
 | **Emote requests** | Emotes in chat count as mood requests. In each message, the last emote linked to a mood counts. |
-| **Mood as the first trait** | The mood is decided by a decision mode the streamer chooses ([Architecture](architecture.md#traits-and-decision-modes)). |
-| **Instant mode** | The newest live request wins at once, and stays for a minimum time. |
-| **Vote mode** | One active request per chatter and priority level; their newest replaces the old one. Requests expire. The value with the most votes wins, with a margin against flicker. |
-| **Overrides** | A trigger can set a trait's value for N seconds, whatever its mode says, e.g. surprised on a raid or ecstatic on a big donation. |
-| **Vote meter** | The vote mode's display: the current tallies, on the same overlay as the beast. The streamer chooses when it shows, and which triggers bring it up ([ADR 0029](decisions/0029-the-vote-meter-is-part-of-the-overlay.md)). |
+| **Mood as the first trait** | The mood is decided by groups of triggers ([Architecture](architecture.md#traits-groups-and-decision-modes)). |
+| **Interrupt and Replace** | The newest request shows at once. Then the one before shows again, or it's lost. |
+| **Take turns** | Each request waits until the ones before are done, e.g. to thank for raids and donations one after another. |
+| **Vote** | One active request per chatter; their newest replaces the old one. Requests expire. The value with the most votes wins, with a margin against flicker. |
+| **Vote meter** | A vote's display: the current tallies, on the same overlay as the beast. The streamer chooses when it shows, and which triggers bring it up ([ADR 0029](decisions/0029-the-vote-meter-is-part-of-the-overlay.md)). |
 | **Commands in the bot** | Optional rules run commands in the bot when the beast's state changes ([Standard events](standard-events.md#beast-events)). |
 | **Admin preview** | The live overlay embedded in the admin GUI. |
 | **Simulate panel** | Fire fake events of any kind from the GUI, at the real beast. |
@@ -181,14 +183,16 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Text-to-speech (several providers, moderation, audio sync) | A project of its own. |
 | Text-to-speech profiles that switch on a timer | Mostly matters once text-to-speech exists. |
 | Charge meter mode: requests fill a draining bar; a full bar switches the value for a while | After the starter modes. |
-| Queue mode: each request gets its turn for a set time, in order | After the starter modes. |
+| Groups inside groups | Only if streamers need more than one level. |
+| A limit to how many requests can wait in *Take turns* | Only if long lines turn out to be a problem. |
 | Lottery mode: a random pick, with chances in proportion to the requests | After the starter modes. |
 | Further decision modes | Added as ideas come up ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md)). |
 | Several layers and attachment points ([ADR 0015](decisions/0015-images-chosen-by-layers-with-rules.md)) | The format supports them from the start; built once moods are solid. |
 | Further traits: poses and toggleable accessories | Most useful with several layers. |
-| Requests that last until changed, e.g. "sit" | Needed for poses, not for moods. Must not block lower priority levels forever. |
+| Requests that last until changed, e.g. "sit" | Needed for poses, not for moods. Must not block lower groups forever. |
 | Waypoints: spots on the screen the streamer defines, which triggers or votes send the beast to | After the starter set. The overlay already covers the whole stream ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)). |
 | Wandering: the beast strolls around by itself, between waypoints or within an area | After waypoints. |
+| Actions beside the mood: a redeem makes the beast bounce around the screen like a DVD screensaver, while its expression still follows the emotes | A trait of its own. Needs smarter handling of the beast's position on the screen, like waypoints and wandering. |
 | Integrations beyond Mix It Up (Streamer.bot first) | After the Mix It Up path works end to end. |
 | A Linux version, as an AppImage: one file for nearly all distros | Together with the first integration of a bot that supports Linux, such as Firebot, as Mix It Up is Windows-only. A trial build with PyInstaller started on Arch Linux (2026-12-27). Still needed: replacements for `windows.py`, and a way to quit without a tray icon, which GNOME doesn't show. |
 | A built-in platform connection, for streamers without a bot | Only if streamers ask for it. |
@@ -199,7 +203,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
   anonymous cheer or gift sends as the user, which donation services give the currency, or whether a real mass gift arrives
   once, as Mix It Up's docs say. Redeems and Bits need an Affiliate or Partner channel.
 * **The platform of real events:** whether `$streamingplatform` is the same for a chatter's messages, redeems and donations.
-  If it isn't, they count as different chatters in the vote mode.
+  If it isn't, they count as different chatters in a vote.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel
   points and Bits need it).
 

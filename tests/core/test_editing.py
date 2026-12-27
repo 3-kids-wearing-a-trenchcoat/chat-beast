@@ -8,7 +8,6 @@ from chat_beast.core.editing import (
     Edit,
     EditError,
     add_value,
-    change_mode,
     change_value,
     delete_value,
     image_of,
@@ -16,8 +15,6 @@ from chat_beast.core.editing import (
     uses,
 )
 from chat_beast.core.events import StandardEvent
-from chat_beast.core.meter import MeterSettings
-from chat_beast.core.modes import InstantSettings, VoteSettings
 from chat_beast.core.traits import TraitChange
 
 DATA: dict[str, Any] = {
@@ -25,7 +22,25 @@ DATA: dict[str, Any] = {
         "mood": {
             "values": ["neutral", "happy", "angry"],
             "default": "neutral",
-            "mode": {"type": "instant", "minimum_seconds": 0},
+            "groups": [
+                {
+                    "name": "Thanks",
+                    "mode": {"type": "turns"},
+                    "triggers": [{"type": "follow", "value": "happy", "lasts_seconds": 60}],
+                },
+                {
+                    "name": "Others",
+                    "mode": {"type": "interrupt"},
+                    "triggers": [
+                        {"type": "raid", "value": "angry", "lasts_seconds": 60},
+                        {
+                            "type": "emotes",
+                            "lasts_seconds": 60,
+                            "emotes": {"PogChamp": "happy", "BabyRage": "angry"},
+                        },
+                    ],
+                },
+            ],
         }
     },
     "layers": [
@@ -37,22 +52,6 @@ DATA: dict[str, Any] = {
                 {"when": {"mood": "angry"}, "show": "angry.png"},
             ],
         }
-    ],
-    "triggers": [
-        {"type": "raid", "trait": "mood", "value": "angry", "lasts_seconds": 60},
-        {
-            "type": "emotes",
-            "trait": "mood",
-            "lasts_seconds": 60,
-            "emotes": {"PogChamp": "happy", "BabyRage": "angry"},
-        },
-        {
-            "type": "follow",
-            "trait": "mood",
-            "value": "happy",
-            "lasts_seconds": 60,
-            "action": "override",
-        },
     ],
 }
 SETTINGS = BeastSettings.model_validate(DATA)
@@ -67,7 +66,7 @@ def change(value: str, name: str, image: str | None = None, default: bool = Fals
 
 
 def apply(beast: Beast, edit: Edit, now: float = 1) -> list[TraitChange]:
-    return beast.change(edit.settings, edit.renamed, edit.moved, now)
+    return beast.change(edit.settings, edit.renamed, edit.groups, now)
 
 
 def test_adding_a_mood() -> None:
@@ -97,10 +96,10 @@ def test_a_bad_name_is_refused(name: str, problem: str) -> None:
 def test_renaming_updates_everything_that_uses_the_mood() -> None:
     settings = change("angry", "furious").settings
     assert settings.traits["mood"].values == ("neutral", "happy", "furious")
-    assert [trigger.possible_values() for trigger in settings.triggers] == [
+    assert [trigger.possible_values() for trigger in settings.traits["mood"].triggers] == [
+        {"happy"},
         {"furious"},
         {"happy", "furious"},
-        {"happy"},
     ]
     assert image_of(settings, "mood", "furious") == "angry.png"
 
@@ -131,8 +130,8 @@ def test_the_former_default_keeps_its_image() -> None:
 
 def test_the_uses_of_a_mood_are_found() -> None:
     raid, emotes = uses(SETTINGS, "mood", "angry")
-    assert (raid.position, [event.kind for event in raid.events]) == (0, ["raid"])
-    assert (emotes.position, [event.text for event in emotes.events]) == (1, ["BabyRage"])
+    assert (raid.group, [event.kind for event in raid.events]) == ("Others", ["raid"])
+    assert (emotes.group, [event.text for event in emotes.events]) == ("Others", ["BabyRage"])
     assert uses(SETTINGS, "mood", "neutral") == []
 
 
@@ -140,24 +139,25 @@ def test_deleting_a_mood_can_switch_its_uses() -> None:
     settings = delete_value(SETTINGS, "mood", "angry", "neutral").settings
     assert settings.traits["mood"].values == ("neutral", "happy")
     assert len(settings.layers[0].images) == 2
-    assert [trigger.possible_values() for trigger in settings.triggers] == [
+    assert [trigger.possible_values() for trigger in settings.traits["mood"].triggers] == [
+        {"happy"},
         {"neutral"},
         {"happy", "neutral"},
-        {"happy"},
     ]
 
 
 def test_deleting_a_mood_can_delete_its_uses() -> None:
-    edit = delete_value(SETTINGS, "mood", "angry", None)
-    assert [trigger.type for trigger in edit.settings.triggers] == ["emotes", "follow"]
-    assert edit.settings.triggers[0].possible_values() == {"happy"}
-    assert edit.moved == {1: 0, 2: 1}
+    settings = delete_value(SETTINGS, "mood", "angry", None).settings
+    follow, emotes = settings.traits["mood"].triggers
+    assert (follow.type, emotes.type) == ("follow", "emotes")
+    assert emotes.possible_values() == {"happy"}
 
 
 def test_an_emote_trigger_without_emotes_left_is_deleted() -> None:
     settings = delete_value(SETTINGS, "mood", "angry", None).settings
     settings = delete_value(settings, "mood", "happy", None).settings
-    assert settings.triggers == ()
+    assert settings.traits["mood"].triggers == []
+    assert len(settings.traits["mood"].groups) == 2
 
 
 def test_the_default_mood_cannot_be_deleted() -> None:
@@ -180,7 +180,7 @@ def test_placing_the_beast() -> None:
 
 
 class TestTheRunningBeast:
-    def test_requests_and_overrides_follow_a_rename(self) -> None:
+    def test_requests_follow_a_rename(self) -> None:
         beast = Beast(SETTINGS)
         beast.handle(POG, 0)
         assert apply(beast, change("happy", "joyful")) == []
@@ -194,40 +194,10 @@ class TestTheRunningBeast:
         edit = delete_value(SETTINGS, "mood", "angry", "neutral")
         assert apply(beast, edit) == [TraitChange("mood", "angry", "happy")]
 
-    def test_an_override_follows_its_trigger(self) -> None:
-        beast = Beast(SETTINGS)
-        beast.handle(FOLLOW, 0)
-        edit = delete_value(SETTINGS, "mood", "angry", None)
-        assert apply(beast, edit) == []
-        beast.handle(FOLLOW, 30)  # Replaces the earlier one instead of adding to it.
-        assert beast.tick(89) == []
-        assert beast.tick(90) == [TraitChange("mood", "happy", "neutral")]
-
-    def test_an_edit_that_leaves_the_mode_alone_keeps_requests(self) -> None:
+    def test_an_edit_of_something_else_keeps_requests(self) -> None:
         beast = Beast(SETTINGS)
         beast.handle(POG, 0)
         assert apply(beast, place(SETTINGS, {"x_percent": 0})) == []
-        assert beast.values == {"mood": "happy"}
-
-    def test_another_mode_drops_requests_but_not_overrides(self) -> None:
-        beast = Beast(SETTINGS)
-        beast.handle(RAID, 0)
-        beast.handle(FOLLOW, 0)
-        edit = change_mode(SETTINGS, "mood", VoteSettings(type="vote"), MeterSettings())
-        assert edit.description == "Switched to the vote mode"
-        assert apply(beast, edit, now=30) == []
-        assert beast.values == {"mood": "happy"}
-        beast = Beast(SETTINGS)
-        beast.handle(RAID, 0)
-        assert apply(beast, edit) == [TraitChange("mood", "angry", "neutral")]
-
-    def test_other_settings_for_the_same_mode_keep_requests(self) -> None:
-        beast = Beast(SETTINGS)
-        beast.handle(POG, 0)
-        longer = InstantSettings(type="instant", minimum_seconds=5)
-        edit = change_mode(SETTINGS, "mood", longer, MeterSettings())
-        assert edit.description == "Changed the instant mode"
-        assert apply(beast, edit) == []
         assert beast.values == {"mood": "happy"}
 
     def test_undoing_brings_everything_back(self) -> None:

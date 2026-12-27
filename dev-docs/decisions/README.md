@@ -33,18 +33,18 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0004](0004-python-stack.md) | Python stack: FastAPI, pydantic, NiceGUI and a plain HTML/JS overlay | Accepted |
 | [0005](0005-conda-for-environments.md) | Conda for environments | Accepted |
 | [0006](0006-documentation-for-two-audiences.md) | Documentation for two audiences: a streamer site and developer docs | Accepted |
-| [0007](0007-state-decided-by-pluggable-decision-modes.md) | State is decided by pluggable decision modes | Accepted, amended by [0014](0014-priority-levels-and-the-starter-mode-rules.md) |
+| [0007](0007-state-decided-by-pluggable-decision-modes.md) | State is decided by pluggable decision modes | Accepted, amended by [0014](0014-priority-levels-and-the-starter-mode-rules.md) and [0054](0054-triggers-live-in-ranked-groups.md) |
 | [0008](0008-one-package-with-checked-import-rules.md) | One package with checked import rules | Accepted |
 | [0009](0009-synchronous-core-driven-by-a-fixed-tick.md) | A synchronous core driven by a fixed tick | Accepted |
-| [0010](0010-decision-modes-keep-their-own-state.md) | Decision modes keep their own state behind a small interface | Accepted, amended by [0026](0026-decision-modes-follow-edited-values.md) and [0028](0028-switching-the-decision-mode-asks-first.md) |
+| [0010](0010-decision-modes-keep-their-own-state.md) | Decision modes keep their own state behind a small interface | Accepted, amended by [0026](0026-decision-modes-follow-edited-values.md), [0028](0028-switching-the-decision-mode-asks-first.md) and [0054](0054-triggers-live-in-ranked-groups.md) |
 | [0011](0011-events-arrive-as-get-requests.md) | Events arrive as GET requests with everything in the URL | Accepted |
 | [0012](0012-refuse-requests-from-other-websites.md) | Local endpoints refuse requests from other websites | Accepted |
 | [0013](0013-test-every-behavior-mostly-with-fast-tests.md) | Test every behavior, mostly with fast tests | Accepted |
-| [0014](0014-priority-levels-and-the-starter-mode-rules.md) | Priority levels replace weights, and the rules of the starter modes | Accepted |
+| [0014](0014-priority-levels-and-the-starter-mode-rules.md) | Priority levels replace weights, and the rules of the starter modes | Accepted, amended by [0054](0054-triggers-live-in-ranked-groups.md) |
 | [0015](0015-images-chosen-by-layers-with-rules.md) | Images are chosen by layers with rules | Accepted |
 | [0016](0016-config-as-json-in-one-folder-per-beast.md) | The config is JSON, in one folder per beast | Accepted, amended by [0045](0045-the-installer-asks-where-the-beast-is-saved.md) |
-| [0017](0017-triggers-are-ranked-by-their-order.md) | Triggers are ranked by their order in the list | Accepted |
-| [0018](0018-one-action-per-trigger.md) | A trigger has one action: a request or an override | Accepted |
+| [0017](0017-triggers-are-ranked-by-their-order.md) | Triggers are ranked by their order in the list | Superseded by [0054](0054-triggers-live-in-ranked-groups.md) |
+| [0018](0018-one-action-per-trigger.md) | A trigger has one action: a request or an override | Superseded by [0054](0054-triggers-live-in-ranked-groups.md) |
 | [0019](0019-one-trigger-type-per-kind-of-event.md) | One trigger type for each kind of event | Accepted |
 | [0020](0020-admin-gui-in-tabs-beside-the-live-beast.md) | The admin GUI has tabs beside an always visible beast | Accepted |
 | [0021](0021-simulated-events-act-on-the-real-beast.md) | Simulated events act on the real beast | Accepted |
@@ -53,9 +53,9 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0024](0024-deleting-a-mood-asks-about-its-uses.md) | Moods are edited as cards, and deleting one asks about its uses | Accepted |
 | [0025](0025-the-beast-is-placed-on-a-large-view.md) | The beast is placed on a large view of the screen | Accepted |
 | [0026](0026-decision-modes-follow-edited-values.md) | Decision modes follow edited values | Accepted |
-| [0027](0027-triggers-are-edited-in-one-ranked-list.md) | Triggers are edited in one ranked list | Accepted |
-| [0028](0028-switching-the-decision-mode-asks-first.md) | Switching the decision mode asks first | Accepted |
-| [0029](0029-the-vote-meter-is-part-of-the-overlay.md) | The vote meter is part of the overlay, and triggers can bring it up | Accepted |
+| [0027](0027-triggers-are-edited-in-one-ranked-list.md) | Triggers are edited in one ranked list | Accepted, amended by [0055](0055-groups-are-edited-in-the-triggers-tab.md) |
+| [0028](0028-switching-the-decision-mode-asks-first.md) | Switching the decision mode asks first | Accepted, amended by [0055](0055-groups-are-edited-in-the-triggers-tab.md) |
+| [0029](0029-the-vote-meter-is-part-of-the-overlay.md) | The vote meter is part of the overlay, and triggers can bring it up | Accepted, amended by [0054](0054-triggers-live-in-ranked-groups.md) |
 | [0030](0030-the-words-of-a-message-count-as-emotes.md) | The words of a message always count as emotes | Accepted |
 | [0031](0031-the-streamer-docs-are-published-by-github-actions.md) | The streamer docs are published by GitHub Actions | Accepted |
 | [0032](0032-unfilled-placeholders-count-as-missing.md) | Unfilled placeholders count as missing | Accepted |
@@ -80,3 +80,5 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0051](0051-backups-keep-the-links-to-commands.md) | Backups keep the links to commands | Accepted |
 | [0052](0052-beast-packs-are-zip-files-with-their-own-tab.md) | Beast packs are ZIP files, with their own tab | Accepted |
 | [0053](0053-the-installer-recognizes-an-installed-version.md) | The installer recognizes an installed version | Accepted |
+| [0054](0054-triggers-live-in-ranked-groups.md) | Triggers live in ranked groups, each with its own decision mode | Accepted |
+| [0055](0055-groups-are-edited-in-the-triggers-tab.md) | Groups are edited in the Triggers tab | Accepted |

@@ -20,14 +20,19 @@ NEUTRAL = TraitChange("mood", "happy", "neutral")
 
 
 def make_settings(lasts_seconds: float) -> BeastSettings:
-    trigger = {"type": "emotes", "trait": "mood", "emotes": {"PogChamp": "happy"}}
+    trigger = {"type": "emotes", "emotes": {"PogChamp": "happy"}}
+    group = {
+        "name": "Emotes",
+        "mode": {"type": "interrupt"},
+        "triggers": [{**trigger, "lasts_seconds": lasts_seconds}],
+    }
     return BeastSettings.model_validate(
         {
             "traits": {
                 "mood": {
                     "values": ["neutral", "happy"],
                     "default": "neutral",
-                    "mode": {"type": "instant", "minimum_seconds": 0},
+                    "groups": [group],
                 }
             },
             "layers": [
@@ -39,7 +44,6 @@ def make_settings(lasts_seconds: float) -> BeastSettings:
                     ],
                 }
             ],
-            "triggers": [{**trigger, "lasts_seconds": lasts_seconds}],
         }
     )
 

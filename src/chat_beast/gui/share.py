@@ -48,6 +48,7 @@ class _ShareTab[B: Backup, P: OpenedPack]:
         )
         self._list = ui.refreshable(self._backups)
         self._list()
+
         # Forms are kept apart from the list, so that they stay open when it's refreshed.
         self._forms = ui.element("div")
 
@@ -214,12 +215,10 @@ class _waiting:
 
 def _summary(settings: BeastSettings) -> str:
     trait = settings.traits[MOOD]
-    counts = (
-        _count(trait.values, "mood"),
-        _count(settings.triggers, "trigger"),
-        _count(settings.rules, "command"),
-    )
-    return f"It has {counts[0]}, {counts[1]} and {counts[2]}, and uses the {trait.mode.type} mode."
+    moods, triggers = _count(trait.values, "mood"), _count(trait.triggers, "trigger")
+    if trait.groups:
+        triggers += f" in {_count(trait.groups, 'group')}"
+    return f"It has {moods}, {triggers} and {_count(settings.rules, 'command')}."
 
 
 def _count(items: Sequence[object], name: str) -> str:

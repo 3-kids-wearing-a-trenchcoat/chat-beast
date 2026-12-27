@@ -99,13 +99,13 @@ def test_the_overlay_reconnects_after_a_restart(chromium_page: Page, folder: Pat
         expect_image(chromium_page, "neutral.svg")
 
 
-def use_vote_mode(folder: Path, emotes_last_seconds: float) -> Path:
-    """Edit the config, which is all it takes to change modes."""
+def change_votes(folder: Path, last_seconds: float) -> Path:
+    """Let the mood follow the votes at once, and set how long they last."""
     file = folder / "beast.json"
     data: Any = json.loads(file.read_text(encoding="utf-8"))
-    data["traits"]["mood"]["mode"] = {"type": "vote", "minimum_seconds": 0}
-    emotes = next(trigger for trigger in data["triggers"] if trigger["type"] == "emotes")
-    emotes["lasts_seconds"] = emotes_last_seconds
+    emotes = data["traits"]["mood"]["groups"][2]
+    emotes["mode"]["minimum_seconds"] = 0
+    emotes["triggers"][0]["lasts_seconds"] = last_seconds
     file.write_text(json.dumps(data), encoding="utf-8")
     return folder
 
@@ -113,7 +113,7 @@ def use_vote_mode(folder: Path, emotes_last_seconds: float) -> Path:
 class TestVoteMode:
     @pytest.fixture
     def folder(self, folder: Path) -> Path:
-        return use_vote_mode(folder, emotes_last_seconds=60)
+        return change_votes(folder, last_seconds=60)
 
     def test_the_right_mood_wins(self, page: Page, program: Program) -> None:
         def emote(user: str, name: str) -> None:
@@ -130,7 +130,7 @@ class TestVoteMode:
 class TestVoteModeWithShortVotes:
     @pytest.fixture
     def folder(self, folder: Path) -> Path:
-        return use_vote_mode(folder, emotes_last_seconds=0.5)
+        return change_votes(folder, last_seconds=0.5)
 
     def test_the_default_mood_returns_when_all_votes_expire(
         self, page: Page, program: Program

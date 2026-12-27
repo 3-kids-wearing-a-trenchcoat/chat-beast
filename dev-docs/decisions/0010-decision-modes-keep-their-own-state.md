@@ -2,6 +2,7 @@
 
 **Status:** Accepted (2026-12-19). Amended by [ADR 0026](0026-decision-modes-follow-edited-values.md) and
 [ADR 0028](0028-switching-the-decision-mode-asks-first.md), which each add an operation to the interface.
+Also amended by [ADR 0054](0054-triggers-live-in-ranked-groups.md): overrides are gone, and an event's requests arrive together.
 
 ## Context
 

@@ -7,8 +7,7 @@ from pydantic import ValidationError
 from chat_beast.core.beast import Beast, BeastSettings, Fired
 from chat_beast.core.editing import replace_beast
 from chat_beast.core.events import StandardEvent, User
-from chat_beast.core.overrides import Override
-from chat_beast.core.requests import Priority, Request
+from chat_beast.core.requests import Request
 from chat_beast.core.traits import TraitChange
 
 SETTINGS: dict[str, Any] = {
@@ -16,7 +15,27 @@ SETTINGS: dict[str, Any] = {
         "mood": {
             "values": ["neutral", "happy", "angry"],
             "default": "neutral",
-            "mode": {"type": "instant", "minimum_seconds": 0},
+            "groups": [
+                {
+                    "name": "Redeems",
+                    "mode": {"type": "replace"},
+                    "triggers": [
+                        {
+                            "type": "redeem",
+                            "lasts_seconds": 120,
+                            "reward": "Make it angry",
+                            "value": "angry",
+                        }
+                    ],
+                },
+                {
+                    "name": "Emotes",
+                    "mode": {"type": "vote", "minimum_seconds": 0},
+                    "triggers": [
+                        {"type": "emotes", "lasts_seconds": 30, "emotes": {"PogChamp": "happy"}}
+                    ],
+                },
+            ],
         }
     },
     "layers": [
@@ -28,21 +47,6 @@ SETTINGS: dict[str, Any] = {
                 {"when": {"mood": "angry"}, "show": "angry.png"},
             ],
         }
-    ],
-    "triggers": [
-        {
-            "type": "emotes",
-            "trait": "mood",
-            "lasts_seconds": 30,
-            "emotes": {"PogChamp": "happy"},
-        },
-        {
-            "type": "redeem",
-            "trait": "mood",
-            "lasts_seconds": 120,
-            "reward": "Make it angry",
-            "value": "angry",
-        },
     ],
 }
 
@@ -73,110 +77,119 @@ def test_an_event_without_a_matching_trigger_changes_nothing() -> None:
     assert beast.handle(StandardEvent(kind="raid"), 0) == []
 
 
-def redeem(value: str, **fields: object) -> dict[str, Any]:
+def redeem(value: str, lasts_seconds: float = 30, reward: str = "Make it angry") -> dict[str, Any]:
     """A trigger that asks for this value. Without another reward, REDEEM fires it."""
-    trigger = {"type": "redeem", "reward": "Make it angry", "trait": "mood", "value": value}
-    return {**trigger, "lasts_seconds": 30, **fields}
+    return {"type": "redeem", "reward": reward, "value": value, "lasts_seconds": lasts_seconds}
 
 
-def override(value: str, lasts_seconds: float, **fields: object) -> dict[str, Any]:
-    return redeem(value, action="override", lasts_seconds=lasts_seconds, **fields)
+def group(mode: str, *triggers: dict[str, Any], **settings: object) -> dict[str, Any]:
+    if mode != "turns":
+        settings = {"minimum_seconds": 0, **settings}
+    return {"mode": {"type": mode, **settings}, "triggers": triggers}
+
+
+def beast_with(*groups: dict[str, Any]) -> Beast:
+    settings: Any = deepcopy(SETTINGS)
+    settings["traits"]["mood"]["groups"] = [
+        {"name": f"Group {number}", **group} for number, group in enumerate(groups, start=1)
+    ]
+    return Beast(BeastSettings.model_validate(settings))
 
 
 def reward(name: str) -> StandardEvent:
     return StandardEvent(kind="redeem", user=User(id="3"), reward=name)
 
 
-def beast_with(*triggers: dict[str, Any], mode: str = "instant") -> Beast:
-    settings: Any = deepcopy(SETTINGS)
-    settings["traits"]["mood"]["mode"]["type"] = mode
-    settings["triggers"] = triggers
-    return Beast(BeastSettings.model_validate(settings))
+MODES = ["turns", "replace", "interrupt", "vote"]
 
 
-@pytest.mark.parametrize("mode", ["instant", "vote"])
+@pytest.mark.parametrize("mode", MODES)
 class TestOneEventFiresSeveralTriggers:
-    def test_only_the_first_one_listed_counts(self, mode: str) -> None:
-        beast = beast_with(redeem("happy"), redeem("angry", lasts_seconds=60), mode=mode)
+    def test_the_first_one_in_a_group_wins(self, mode: str) -> None:
+        beast = beast_with(group(mode, redeem("happy"), redeem("angry")))
         assert beast.handle(REDEEM, 0) == [TraitChange("mood", "neutral", "happy")]
-        assert beast.tick(30) == [TraitChange("mood", "happy", "neutral")]
 
-    def test_a_higher_priority_level_beats_the_order(self, mode: str) -> None:
-        beast = beast_with(redeem("happy", priority="low"), redeem("angry"), mode=mode)
-        assert beast.handle(REDEEM, 0) == [TraitChange("mood", "neutral", "angry")]
-
-    def test_it_can_give_both_an_override_and_a_request(self, mode: str) -> None:
-        beast = beast_with(redeem("happy"), override("angry", 5), mode=mode)
+    def test_all_groups_get_their_request(self, mode: str) -> None:
+        beast = beast_with(group(mode, redeem("angry", 5)), group(mode, redeem("happy", 60)))
         assert beast.handle(REDEEM, 0) == [TraitChange("mood", "neutral", "angry")]
         assert beast.tick(5) == [TraitChange("mood", "angry", "happy")]
-
-    def test_only_the_first_override_listed_counts(self, mode: str) -> None:
-        beast = beast_with(override("happy", 5), override("angry", 10), mode=mode)
-        assert beast.handle(REDEEM, 0) == [TraitChange("mood", "neutral", "happy")]
-        assert beast.tick(5) == [TraitChange("mood", "happy", "neutral")]
+        assert beast.tick(60) == [TraitChange("mood", "happy", "neutral")]
 
 
-class TestOverrides:
-    def test_it_beats_every_request_and_then_ends(self) -> None:
-        beast = beast_with(redeem("happy", reward="A"), override("angry", 5, reward="B"))
+@pytest.mark.parametrize("mode", MODES)
+class TestRankedGroups:
+    def test_a_higher_one_wins_until_it_is_done(self, mode: str) -> None:
+        beast = beast_with(
+            group("interrupt", redeem("angry", 5, "B")), group(mode, redeem("happy", 30, "A"))
+        )
         beast.handle(reward("A"), 0)
         assert beast.handle(reward("B"), 1) == [TraitChange("mood", "happy", "angry")]
         assert beast.handle(reward("A"), 2) == []
         assert beast.tick(5.9) == []
         assert beast.tick(6) == [TraitChange("mood", "angry", "happy")]
 
-    def test_requests_made_meanwhile_count_when_it_ends(self) -> None:
-        beast = beast_with(redeem("happy", reward="A"), override("angry", 5, reward="B"))
+    def test_requests_made_meanwhile_count_afterwards(self, mode: str) -> None:
+        beast = beast_with(
+            group(mode, redeem("angry", 5, "B")), group(mode, redeem("happy", 30, "A"))
+        )
         beast.handle(reward("B"), 0)
         assert beast.handle(reward("A"), 1) == []
         assert beast.tick(5) == [TraitChange("mood", "angry", "happy")]
 
-    def test_the_minimum_time_of_the_mode_does_not_delay_it(self) -> None:
-        settings: Any = deepcopy(SETTINGS)
-        settings["traits"]["mood"]["mode"]["minimum_seconds"] = 60
-        settings["triggers"] = [redeem("happy", reward="A"), override("angry", 5, reward="B")]
-        beast = Beast(BeastSettings.model_validate(settings))
-        beast.handle(reward("A"), 0)
-        assert beast.handle(reward("B"), 1) == [TraitChange("mood", "happy", "angry")]
-        assert beast.tick(6) == [TraitChange("mood", "angry", "happy")]
-
-    def test_one_higher_in_the_list_covers_one_below(self) -> None:
-        beast = beast_with(override("happy", 5, reward="A"), override("angry", 10, reward="B"))
-        assert beast.handle(reward("B"), 0) == [TraitChange("mood", "neutral", "angry")]
-        assert beast.handle(reward("A"), 3) == [TraitChange("mood", "angry", "happy")]
-        assert beast.handle(reward("B"), 4) == []
-        assert beast.tick(8) == [TraitChange("mood", "happy", "angry")]
-        assert beast.tick(14) == [TraitChange("mood", "angry", "neutral")]
-
-    def test_time_runs_out_while_covered(self) -> None:
-        beast = beast_with(override("happy", 10, reward="A"), override("angry", 5, reward="B"))
+    def test_time_runs_out_while_covered(self, mode: str) -> None:
+        beast = beast_with(
+            group(mode, redeem("happy", 10, "A")), group(mode, redeem("angry", 5, "B"))
+        )
         beast.handle(reward("A"), 0)
         assert beast.handle(reward("B"), 1) == []
         assert beast.tick(10) == [TraitChange("mood", "happy", "neutral")]
 
-    def test_repeats_restart_the_time_and_do_not_add_up(self) -> None:
-        beast = beast_with(override("angry", 5))
-        for second in range(3):
-            beast.handle(REDEEM, second)
-        assert beast.tick(6.9) == []
-        assert beast.tick(7) == [TraitChange("mood", "angry", "neutral")]
+
+def test_turns_also_go_by_while_covered() -> None:
+    beast = beast_with(
+        group("interrupt", redeem("neutral", 7, "A")),
+        group("turns", redeem("happy", 5, "B"), redeem("angry", 5, "C")),
+    )
+    beast.handle(reward("B"), 0)
+    beast.handle(reward("C"), 0)
+    beast.handle(reward("A"), 0)
+    assert beast.tick(7) == [TraitChange("mood", "neutral", "angry")]
+    assert beast.tick(10) == [TraitChange("mood", "angry", "neutral")]
+
+
+def test_a_minimum_time_does_not_delay_a_higher_group() -> None:
+    beast = beast_with(
+        group("interrupt", redeem("angry", 5, "B")),
+        group("interrupt", redeem("happy", 30, "A"), minimum_seconds=60),
+    )
+    beast.handle(reward("A"), 0)
+    assert beast.handle(reward("B"), 1) == [TraitChange("mood", "happy", "angry")]
+    assert beast.tick(6) == [TraitChange("mood", "angry", "happy")]
+
+
+MOOD = ("traits", "mood")
+GROUPS = (*MOOD, "groups")
+REDEEM_TRIGGER = (*GROUPS, 0, "triggers", 0)
 
 
 @pytest.mark.parametrize(
     ("path", "value", "message"),
     [
-        (("traits", "mood", "default"), "sad", 'the default "sad" isn\'t one of the values'),
-        (("traits", "mood", "values"), ["neutral", "neutral"], "listed twice"),
-        (("triggers", 0, "trait"), "pose", 'there\'s no trait called "pose"'),
-        (("triggers", 0, "emotes"), {"LUL": "sad"}, '"mood" has no value called "sad"'),
-        (("triggers", 1, "value"), "sad", 'trigger 2 (redeem): "mood" has no value called "sad"'),
-        (("triggers", 1, "priority"), "urgent", 'a priority must be "low" or "high"'),
-        (("triggers", 1, "lasts_seconds"), 0, "greater than 0"),
-        (("triggers", 0, "action"), "explode", "'request' or 'override'"),
-        (("triggers", 1), override("angry", 5, priority="high"), "an override has no priority"),
-        (("triggers", 1), override("sad", 5), '"mood" has no value called "sad"'),
+        ((*MOOD, "default"), "sad", 'the default "sad" isn\'t one of the values'),
+        ((*MOOD, "values"), ["neutral", "neutral"], "the same value is listed twice"),
+        ((*GROUPS, 1, "name"), "REDEEMS", "two groups have the same name"),
+        ((*GROUPS, 1, "name"), "", "at least 1 character"),
+        ((*GROUPS, 0, "mode"), {"type": "dice"}, "'turns', 'replace', 'interrupt', 'vote'"),
+        ((*GROUPS, 0, "mode"), {"type": "turns", "minimum_seconds": 3}, "Extra inputs"),
+        ((*GROUPS, 1, "triggers", 0, "emotes"), {"LUL": "sad"}, 'no value called "sad"'),
+        (
+            (*REDEEM_TRIGGER, "value"),
+            "sad",
+            'group "Redeems", trigger 1 (redeem): there\'s no value called "sad"',
+        ),
+        ((*REDEEM_TRIGGER, "lasts_seconds"), 0, "greater than 0"),
+        ((*REDEEM_TRIGGER, "priority"), "high", "Extra inputs"),
         (("layers", 0, "images", 1, "when"), {"mood": "sad"}, 'image "happy.png"'),
-        (("traits", "mood", "mode"), {"type": "dice"}, "'instant', 'vote'"),
         (("layers", 0, "color"), "red", "Extra inputs"),
     ],
 )
@@ -193,9 +206,17 @@ def test_mistakes_in_the_settings_are_explained(
     assert message in str(error.value)
 
 
-@pytest.mark.parametrize("mode", ["instant", "vote"])
-def test_a_reset_drops_requests_and_overrides_at_once(mode: str) -> None:
-    beast = beast_with(redeem("happy", reward="A"), override("angry", 60, reward="B"), mode=mode)
+def test_a_beast_can_be_without_groups_or_triggers() -> None:
+    assert beast_with().handle(REDEEM, 0) == []
+    assert beast_with(group("vote")).handle(REDEEM, 0) == []
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_a_reset_drops_all_requests_at_once(mode: str) -> None:
+    beast = beast_with(
+        group(mode, redeem("angry", 60, "B")),
+        group(mode, redeem("happy", 60, "A"), redeem("angry", 60, "A")),
+    )
     beast.handle(reward("A"), 0)
     beast.handle(reward("B"), 1)
     assert beast.reset() == [TraitChange("mood", "angry", "neutral")]
@@ -205,48 +226,41 @@ def test_a_reset_drops_requests_and_overrides_at_once(mode: str) -> None:
 
 
 def test_it_tells_which_triggers_an_event_fires() -> None:
-    beast = beast_with(redeem("happy", priority="low"), redeem("angry"), override("happy", 5))
+    beast = beast_with(
+        group("turns", redeem("happy"), redeem("angry", 5)),
+        group("vote", redeem("happy", reward="Other")),
+        group("replace", redeem("angry")),
+    )
+    who = ("", "id", "2")
     assert beast.fired(REDEEM) == (
-        Fired(1, "mood", Request("angry", Priority.HIGH, 30, ("", "id", "2"))),
-        Fired(2, "mood", Override("happy", 5)),
+        Fired("mood", "Group 1", Request("happy", 30, who)),
+        Fired("mood", "Group 1", Request("angry", 5, who)),
+        Fired("mood", "Group 3", Request("angry", 30, who)),
     )
     assert beast.fired(POG) == ()
     assert beast.values == {"mood": "neutral"}
 
 
-@pytest.mark.parametrize("mode", ["instant", "vote"])
 class TestReplacingTheBeast:
     def replace(self, beast: Beast, before: BeastSettings, new: BeastSettings) -> list[TraitChange]:
         edit = replace_beast(before, new, "Imported it")
-        changes = beast.change(edit.settings, edit.renamed, edit.moved, 10)
+        changes = beast.change(edit.settings, edit.renamed, edit.groups, 10)
         undone = edit.undone()
         assert (undone.settings, undone.before) == (before, new)
         return changes
 
-    def settings(self, mode: str, **traits: object) -> BeastSettings:
-        data: Any = deepcopy(SETTINGS)
-        data["traits"]["mood"]["mode"]["type"] = mode
-        data["traits"] |= traits
-        return BeastSettings.model_validate(data)
-
-    def test_it_forgets_what_chat_asked_for(self, mode: str) -> None:
-        """Even though the new beast has a mood of the same name."""
-        settings = self.settings(mode)
+    def test_it_forgets_what_chat_asked_for(self) -> None:
+        """Even though the new beast has the same mood and groups."""
+        settings = BeastSettings.model_validate(SETTINGS)
         beast = Beast(settings)
         beast.handle(REDEEM, 0)
         assert self.replace(beast, settings, settings) == [TraitChange("mood", "angry", "neutral")]
         assert beast.tick(11) == []
 
-    def test_it_ends_overrides(self, mode: str) -> None:
-        data = {**self.settings(mode).model_dump(), "triggers": [override("angry", 60)]}
-        settings = BeastSettings.model_validate(data)
-        beast = Beast(settings)
-        beast.handle(REDEEM, 0)
-        assert self.replace(beast, settings, settings) == [TraitChange("mood", "angry", "neutral")]
-
-    def test_the_new_beast_can_have_other_traits(self, mode: str) -> None:
-        pose = {"values": ["sit", "stand"], "default": "sit", "mode": {"type": "instant"}}
-        one, two = self.settings(mode), self.settings(mode, pose=pose)
+    def test_the_new_beast_can_have_other_traits(self) -> None:
+        data: Any = deepcopy(SETTINGS)
+        data["traits"]["pose"] = {"values": ["sit", "stand"], "default": "sit"}
+        one, two = BeastSettings.model_validate(SETTINGS), BeastSettings.model_validate(data)
         beast = Beast(one)
         assert self.replace(beast, one, two) == []
         assert beast.values == {"mood": "neutral", "pose": "sit"}

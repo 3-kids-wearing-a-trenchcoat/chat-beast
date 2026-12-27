@@ -53,13 +53,19 @@ def test_a_placement_outside_the_screen_is_a_mistake(folder: Path, field: dict[s
         load_beast(folder)
 
 
-def test_an_override_can_be_saved(folder: Path) -> None:
-    trigger = {**read(folder)["triggers"][1], "action": "override"}
-    del trigger["priority"]
-    change(folder, triggers=[trigger])
+def test_the_groups_are_saved_in_their_order(folder: Path) -> None:
+    traits = read(folder)["traits"]
+    traits["mood"]["groups"].reverse()
+    change(folder, traits=traits)
     settings = load_beast(folder)
     save_beast(settings, folder)
-    assert read(folder)["triggers"] == [trigger]
+    groups = read(folder)["traits"]["mood"]["groups"]
+    assert [(group["name"], group["mode"]["type"]) for group in groups] == [
+        ("Emotes", "vote"),
+        ("Redeems", "replace"),
+        ("Thanks", "turns"),
+    ]
+    assert groups[1]["triggers"] == traits["mood"]["groups"][1]["triggers"]
 
 
 def test_a_failed_save_keeps_the_old_file(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -111,9 +117,10 @@ def test_every_mistake_is_listed(folder: Path) -> None:
 
 
 def test_a_mood_that_does_not_exist_is_explained(folder: Path) -> None:
-    trigger = {**read(folder)["triggers"][1], "value": "hungry"}
-    change(folder, triggers=[trigger])
-    with pytest.raises(ConfigError, match=r'trigger 1.*no value called "hungry"'):
+    traits = read(folder)["traits"]
+    traits["mood"]["groups"][1]["triggers"][1]["value"] = "hungry"
+    change(folder, traits=traits)
+    with pytest.raises(ConfigError, match=r'"Redeems", trigger 2.*no value called "hungry"'):
         load_beast(folder)
 
 

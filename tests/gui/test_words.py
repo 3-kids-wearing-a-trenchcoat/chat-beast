@@ -2,9 +2,8 @@ import pytest
 
 from chat_beast.core.editing import make_rule, make_trigger
 from chat_beast.core.events import Amount, StandardEvent
-from chat_beast.core.overrides import Override
-from chat_beast.core.requests import Priority, Request
-from chat_beast.gui.words import describe_action, describe_event, describe_rule, describe_trigger
+from chat_beast.core.requests import Request
+from chat_beast.gui.words import describe_event, describe_request, describe_rule, describe_trigger
 
 
 @pytest.mark.parametrize(
@@ -28,12 +27,10 @@ def test_an_event_without_details_is_just_its_kind() -> None:
     assert describe_event(StandardEvent(kind="chat")) == "Chat"
 
 
-def test_actions_say_what_for_how_long_and_how_strongly() -> None:
-    assert (
-        describe_action(Request("angry", Priority.HIGH, 120)) == "angry for 2 min (high priority)"
-    )
-    assert describe_action(Request("happy", Priority.LOW, 90)) == "happy for 90 s (low priority)"
-    assert describe_action(Override("surprised", 0.5)) == "surprised for 0.50 s (override)"
+def test_requests_say_what_and_for_how_long() -> None:
+    assert describe_request(Request("angry", 120)) == "angry for 2 min"
+    assert describe_request(Request("happy", 90)) == "happy for 90 s"
+    assert describe_request(Request("surprised", 0.5)) == "surprised for 0.50 s"
 
 
 @pytest.mark.parametrize(
@@ -42,6 +39,11 @@ def test_actions_say_what_for_how_long_and_how_strongly() -> None:
         ({"type": "raid", "minimum_viewers": 10}, "Raid of 10+ viewers → happy for 5 s"),
         ({"type": "raid"}, "Any raid → happy for 5 s"),
         ({"type": "cheer", "minimum_bits": 1000}, "Cheer of 1,000+ Bits → happy for 5 s"),
+        ({"type": "cheer", "maximum_bits": 999}, "Cheer of up to 999 Bits → happy for 5 s"),
+        (
+            {"type": "cheer", "minimum_bits": 100, "maximum_bits": 999},
+            "Cheer of 100 to 999 Bits → happy for 5 s",
+        ),
         (
             {"type": "donation", "minimum_amount": 2.5, "currency": "EUR"},
             "Donation of 2.50+ EUR → happy for 5 s",
@@ -53,12 +55,12 @@ def test_actions_say_what_for_how_long_and_how_strongly() -> None:
     ],
 )
 def test_triggers_read_like_a_sentence(fields: dict[str, object], sentence: str) -> None:
-    shared = {"trait": "mood", "value": "happy", "lasts_seconds": 5}
+    shared = {"value": "happy", "lasts_seconds": 5}
     assert describe_trigger(make_trigger({**shared, **fields})) == sentence
 
 
 def test_an_emote_trigger_lists_each_mood_once() -> None:
-    trigger = {"type": "emotes", "trait": "mood", "lasts_seconds": 60}
+    trigger = {"type": "emotes", "lasts_seconds": 60}
     emotes = {"PogChamp": "happy", "BabyRage": "angry", "SeemsGood": "happy"}
     one = make_trigger({**trigger, "emotes": {"PogChamp": "happy"}})
     assert describe_trigger(one) == "Emote PogChamp → happy for 1 min"

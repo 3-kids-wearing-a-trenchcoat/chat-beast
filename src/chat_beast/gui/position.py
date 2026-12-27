@@ -9,6 +9,7 @@ from nicegui import ui
 
 from chat_beast.core.beast import BeastSettings
 from chat_beast.core.editing import Edit, EditError, place, place_meter
+from chat_beast.core.modes import VoteSettings
 from chat_beast.gui.parts import MOOD, REFRESH_SECONDS, Store, keep_fresh
 
 SPOTS = [
@@ -39,7 +40,7 @@ class _Item:
     def size(self, settings: BeastSettings) -> float:
         if self.trait is None:
             return settings.placement.height_percent
-        return settings.traits[self.trait].meter.placement.width_percent
+        return settings.traits[self.trait].meter_placement.width_percent
 
 
 BEAST = _Item("Beast", None, "height_percent", "height")
@@ -84,10 +85,10 @@ def position_tab(store: Store) -> None:
 
 
 def _uses_meter(settings: BeastSettings) -> bool:
-    if MOOD not in settings.traits:
-        return False
-    trait = settings.traits[MOOD]
-    return trait.mode.type == "vote" and trait.meter.show != "never"
+    return MOOD in settings.traits and any(
+        isinstance(group.mode, VoteSettings) and group.mode.meter.show != "never"
+        for group in settings.traits[MOOD].groups
+    )
 
 
 def _controls(

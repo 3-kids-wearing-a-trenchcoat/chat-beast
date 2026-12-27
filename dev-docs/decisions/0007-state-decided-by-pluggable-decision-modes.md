@@ -3,6 +3,7 @@
 **Status:** Accepted (2026-12-17). Amends [ADR 0001](0001-run-alongside-an-existing-stream-bot.md): voting and
 forced moods become one decision mode and overrides. Amended by [ADR 0014](0014-priority-levels-and-the-starter-mode-rules.md): requests carry a
 priority level instead of a weight.
+Also amended by [ADR 0054](0054-triggers-live-in-ranked-groups.md): each group of triggers has its own decision mode.
 
 ## Context
 

@@ -65,7 +65,7 @@ def test_a_beast_is_exported_imported_undone_and_restored(
     expect(share.get_by_text("There are none yet.")).to_be_visible()
     choose(share, pack)
     dialog = share.get_by_role("dialog")
-    expect(dialog).to_contain_text("It has 7 moods, 4 triggers and 1 command")
+    expect(dialog).to_contain_text("It has 7 moods, 4 triggers in 3 groups and 1 command")
     expect(dialog).to_contain_text("Its commands do nothing until you choose")
     expect(dialog.get_by_text("happy")).to_be_visible()
     loaded = "images => images.length == 7 && images.every(image => image.naturalWidth > 0)"

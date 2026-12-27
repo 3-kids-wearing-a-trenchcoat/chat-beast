@@ -19,7 +19,7 @@ def read(folder: Path) -> Any:
 @pytest.fixture
 def folder(folder: Path) -> Path:
     data = read(folder)
-    data["traits"]["mood"]["mode"] = {"type": "vote", "minimum_seconds": 0}
+    data["traits"]["mood"]["groups"][2]["mode"]["minimum_seconds"] = 0
     (folder / "beast.json").write_text(json.dumps(data), encoding="utf-8")
     return folder
 
@@ -66,18 +66,26 @@ class TestAdmin:
         return chromium_page
 
     def test_when_it_shows(self, admin: Page, program: Program, folder: Path) -> None:
-        admin.get_by_role("tab", name="Decision mode").click()
-        votes = admin.get_by_label("Votes it takes to appear")
+        def open_group() -> Locator:
+            admin.get_by_role("group", name="Emotes").locator(".title").click()
+            return admin.get_by_role("dialog")
+
+        admin.get_by_role("tab", name="Triggers").click()
+        form = open_group()
+        votes = form.get_by_label("Votes it takes to appear")
         votes.fill("0")
-        admin.get_by_role("button", name="Save").click()
-        expect(admin.get_by_text("1 or more")).to_be_visible()
+        form.get_by_role("button", name="Save").click()
+        expect(form.get_by_text("1 or more")).to_be_visible()
         votes.fill("3")
-        admin.get_by_role("button", name="Save").click()
-        expect(admin.get_by_text("Last change: Changed when the vote meter")).to_be_visible()
-        assert read(folder)["traits"]["mood"]["meter"]["minimum_votes"] == 3
-        admin.get_by_role("radio", name="Never").click()
+        form.get_by_role("button", name="Save").click()
+        expect(admin.get_by_text('Last change: Changed the group "Emotes"')).to_be_visible()
+        expect(form).to_be_hidden()
+        assert read(folder)["traits"]["mood"]["groups"][2]["mode"]["meter"]["minimum_votes"] == 3
+        form = open_group()
+        form.get_by_role("radio", name="Never").click()
         expect(votes).to_be_hidden()
-        admin.get_by_role("button", name="Save").click()
+        form.get_by_role("button", name="Save").click()
+        expect(form).to_be_hidden()
         admin.get_by_role("tab", name="Position").click()
         expect(admin.get_by_role("group", name="Beast")).to_be_visible()
         expect(admin.get_by_role("group", name="Vote meter")).to_have_count(0)
@@ -100,7 +108,9 @@ class TestAdmin:
         switch.click()
         form.get_by_role("button", name="Save").click()
         expect(admin.get_by_text("Last change: Changed a trigger")).to_be_visible()
-        assert read(folder)["triggers"][3]["brings_up_meter"] is False
+        assert (
+            read(folder)["traits"]["mood"]["groups"][2]["triggers"][0]["brings_up_meter"] is False
+        )
         emotes.click()
         expect(switch).not_to_be_checked()
 
@@ -123,7 +133,7 @@ class TestAdmin:
         admin.mouse.up()
         expect(admin.get_by_text("Last change: Moved or resized the vote meter")).to_be_visible()
         data = read(folder)
-        assert 0 < data["traits"]["mood"]["meter"]["placement"]["x_percent"] < 100
+        assert 0 < data["traits"]["mood"]["meter_placement"]["x_percent"] < 100
         assert data["placement"]["x_percent"] == 100
 
         controls = admin.get_by_role("group", name="Vote meter")
@@ -133,4 +143,4 @@ class TestAdmin:
         placement = {"width_percent": 21, "x_percent": 100, "y_percent": 0}
         expect(meter).to_have_css("--width", "21")
         expect(meter).to_have_css("--x", "100")
-        assert read(folder)["traits"]["mood"]["meter"]["placement"] == placement
+        assert read(folder)["traits"]["mood"]["meter_placement"] == placement

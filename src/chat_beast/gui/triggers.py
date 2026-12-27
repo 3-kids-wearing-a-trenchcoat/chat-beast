@@ -1,4 +1,4 @@
-"""The Triggers tab: the ranked list of triggers, and the form to edit one (ADR 0027)."""
+"""The Triggers tab: the groups of triggers, and the form to edit a trigger (ADR 0055)."""
 
 from collections.abc import Callable
 from typing import Any
@@ -9,29 +9,22 @@ from chat_beast.core.beast import BeastSettings
 from chat_beast.core.editing import (
     Edit,
     EditError,
+    Place,
     add_trigger,
     change_trigger,
     delete_trigger,
     hidden_by,
     make_trigger,
+    move_group,
     move_trigger,
-    position_of,
-    ranks_in_groups,
+    place_of,
 )
-from chat_beast.core.triggers import EmotesTrigger, Group, TriggerSettings
+from chat_beast.core.groups import GroupSettings
+from chat_beast.core.triggers import EmotesTrigger, TriggerSettings
+from chat_beast.gui.groups import GroupForm, describe_mode
 from chat_beast.gui.parts import MOOD, UNITS, Store, keep_fresh, unit_for
 from chat_beast.gui.words import describe_trigger
 
-GROUPS = {
-    Group.OVERRIDES: ("Overrides", "Always win while they last."),
-    Group.HIGH: ("High priority", "Requests that count before any with low priority."),
-    Group.LOW: ("Low priority", "Requests that count when there are none with high priority."),
-}
-STRENGTHS = {
-    Group.OVERRIDES: "Override",
-    Group.HIGH: "High priority request",
-    Group.LOW: "Low priority request",
-}
 KINDS = {
     "redeem": "Someone redeems a reward",
     "emotes": "Emotes are used in chat",
@@ -48,106 +41,178 @@ def triggers_tab(store: Store) -> None:
     # Forms are kept apart from the list, so that they stay open when the list is refreshed.
     forms = ui.element("div")
 
-    def open_form(trigger: TriggerSettings | None, position: int | None) -> None:
+    def open_trigger(trigger: TriggerSettings, place: Place) -> None:
         with forms:
-            _TriggerForm(store, trigger, position)
+            group = store.settings.traits[MOOD].groups[place.group].name
+            _TriggerForm(store, trigger, place, group)
 
-    ui.label("Higher in the list wins. Saved changes also show on stream.").classes("warning")
-    ui.button("Add trigger", on_click=lambda: open_form(None, None)).props("no-caps")
-    _TriggerList(store, open_form)
+    def open_group(group: GroupSettings) -> None:
+        with forms:
+            GroupForm(store, group)
+
+    def add_trigger() -> None:
+        with forms:
+            _TriggerForm(store, None, None, None)
+
+    def add_group() -> None:
+        with forms:
+            GroupForm(store, None)
+
+    ui.label("Saved changes also show on stream.").classes("warning")
+    ui.label(
+        "A higher group always beats a lower one. When it's done, the lower one shows again if "
+        "it has time left. Inside a group, you choose what happens. If one event sets off several "
+        "triggers there, the higher one goes first."
+    ).classes("hint")
+    with ui.element("div").classes("buttons"):
+        add = ui.button("Add trigger", on_click=add_trigger).props("no-caps")
+        ui.button("Add group", on_click=add_group).props("no-caps outline")
+    add.bind_enabled_from(store, "settings", lambda settings: bool(settings.traits[MOOD].groups))
+    _GroupList(store, open_trigger, open_group)
 
 
-class _TriggerList:
+class _GroupList:
     def __init__(
-        self, store: Store, open_form: Callable[[TriggerSettings | None, int | None], None]
+        self,
+        store: Store,
+        open_trigger: Callable[[TriggerSettings, Place], None],
+        open_group: Callable[[GroupSettings], None],
     ) -> None:
         self._store = store
-        self._open_form = open_form
+        self._open_trigger = open_trigger
+        self._open_group = open_group
         self._redraws = 0
-        self._to_focus: int | None = None
-        """The position of the trigger that the arrow keys just moved."""
+        self._to_focus: Place | str | None = None
+        """The trigger, or the name of the group, that the arrow keys just moved."""
         self._update = keep_fresh(lambda: (store.settings, self._redraws), self._build)
 
     def _build(self) -> None:
         settings = self._store.settings
-        ranks = ranks_in_groups(settings)
-        columns: dict[int, Group] = {}
-        rows: dict[int, int] = {}
-        """The groups and the positions of the triggers, by the ids of their elements."""
+        groups = settings.traits[MOOD].groups
+        if not groups:
+            ui.label("There are no groups yet. Add one first, and then its triggers.")
+            return
+        names: dict[int, str] = {}
+        columns: dict[int, int] = {}
+        rows: dict[int, Place] = {}
+        """The groups and the places of the triggers, by the ids of their elements."""
 
-        def drop(event: events.SortableEventArguments) -> None:
-            position, group = rows[event.item.id], columns[event.target.id]
-            self._move(settings, position, group, event.new_index)
+        def drop_group(event: events.SortableEventArguments) -> None:
+            self._move_group(settings, names[event.item.id], event.new_index)
 
-        for group, (name, explanation) in GROUPS.items():
-            ui.label(name).classes("heading")
-            ui.label(explanation).classes("hint")
-            with ui.column().classes("rows").props(f'role=group aria-label="{name}"') as column:
-                for index, position in enumerate(ranks[group]):
-                    rows[self._row(settings, position, group, index).id] = position
-            columns[column.id] = group
-            # Triggers can only be dragged between columns with the same group name.
-            column.make_sortable(
-                on_end=drop,
-                handle=".grip",
-                group="overrides" if group is Group.OVERRIDES else "requests",
-                ghost_class="dragged",
-            )
+        def drop_trigger(event: events.SortableEventArguments) -> None:
+            to = Place(columns[event.target.id], event.new_index)
+            self._move_trigger(settings, rows[event.item.id], to)
 
-    def _row(self, settings: BeastSettings, position: int, group: Group, index: int) -> ui.element:
-        trigger = settings.triggers[position]
+        with ui.column().classes("groups") as outer:
+            for position, group in enumerate(groups):
+                box = ui.element("div").classes("group")
+                box.props["role"] = "group"
+                box.props["aria-label"] = group.name
+                names[box.id] = group.name
+                with box:
+                    self._header(settings, group, position)
+                    with ui.column().classes("rows") as column:
+                        for rank in range(len(group.triggers)):
+                            place = Place(position, rank)
+                            rows[self._row(settings, place).id] = place
+                columns[column.id] = position
+                # Triggers can be dragged between all columns that share this name.
+                column.make_sortable(
+                    on_end=drop_trigger, handle=".grip", group="triggers", ghost_class="dragged"
+                )
+        outer.make_sortable(on_end=drop_group, handle=".group-grip", ghost_class="dragged")
+
+    def _header(self, settings: BeastSettings, group: GroupSettings, position: int) -> None:
+        def step(event: events.GenericEventArguments) -> None:
+            to = position + (-1 if event.args == "ArrowUp" else 1)
+            if 0 <= to < len(settings.traits[MOOD].groups):
+                self._move_group(settings, group.name, to, keep_focus=True)
+
+        with ui.element("div").classes("ranked header"):
+            self._grip(f"group {group.name}", step, group.name).classes("group-grip")
+            button = ui.element("button").classes("title")
+            button.on("click", lambda: self._open_group(group))
+            with button:
+                ui.label(group.name).classes("subheading")
+                ui.label(describe_mode(group.mode)).classes("hint")
+
+    def _row(self, settings: BeastSettings, place: Place) -> ui.element:
+        group = settings.traits[MOOD].groups[place.group]
+        trigger = group.triggers[place.rank]
         sentence = describe_trigger(trigger)
 
         def step(event: events.GenericEventArguments) -> None:
-            self._step(settings, position, group, index + (-1 if event.args == "ArrowUp" else 1))
+            self._step(settings, place, -1 if event.args == "ArrowUp" else 1)
 
         with ui.element("div").classes("ranked") as row:
-            grip = ui.button(icon="drag_indicator").props("flat dense").classes("grip")
-            grip.props["aria-label"] = f"Move {sentence}"
-            grip.tooltip("Drag, or use the up and down arrow keys")
-            grip.on(
-                "keydown",
-                step,
-                js_handler='(event) => { if (["ArrowUp", "ArrowDown"].includes(event.key)) '
-                "{ event.preventDefault(); emit(event.key); } }",
-            )
-            if position == self._to_focus:
-                self._to_focus = None
-                _focus(grip)
-            ui.label(f"{position + 1}.")
+            self._grip(sentence, step, place).classes("grip")
             button = ui.element("button").classes("sentence")
-            button.on("click", lambda: self._open_form(trigger, position))
+            button.on("click", lambda: self._open_trigger(trigger, place))
             with button:
                 ui.label(sentence)
-            for warning in _warnings(settings, position):
+            for warning in _warnings(settings, place):
                 ui.label(warning).classes("warning")
         return row
 
-    def _step(self, settings: BeastSettings, position: int, group: Group, index: int) -> None:
-        """Move a trigger one place, into the other request group past the end of its own."""
-        size = len(ranks_in_groups(settings)[group])
-        if index < 0 and group is Group.LOW:
-            group = Group.HIGH
-            index = len(ranks_in_groups(settings)[group])
-        elif index >= size and group is Group.HIGH:
-            group, index = Group.LOW, 0
-        elif not 0 <= index < size:
-            return
-        self._move(settings, position, group, index, keep_focus=True)
+    def _grip(
+        self,
+        name: str,
+        step: Callable[[events.GenericEventArguments], None],
+        focus: Place | str,
+    ) -> ui.button:
+        grip = ui.button(icon="drag_indicator").props("flat dense")
+        grip.props["aria-label"] = f"Move {name}"
+        grip.tooltip("Drag, or use the up and down arrow keys")
+        grip.on(
+            "keydown",
+            step,
+            js_handler='(event) => { if (["ArrowUp", "ArrowDown"].includes(event.key)) '
+            "{ event.preventDefault(); emit(event.key); } }",
+        )
+        if focus == self._to_focus:
+            self._to_focus = None
+            _focus(grip)
+        return grip
+
+    def _step(self, settings: BeastSettings, place: Place, by: int) -> None:
+        """Move a trigger one place, into the next group past the end of its own."""
+        groups = settings.traits[MOOD].groups
+        to = Place(place.group, place.rank + by)
+        if to.rank < 0:
+            above = place.group - 1
+            to = Place(above, len(groups[above].triggers) if above >= 0 else 0)
+        elif to.rank >= len(groups[place.group].triggers):
+            to = Place(place.group + 1, 0)
+        if 0 <= to.group < len(groups):
+            self._move_trigger(settings, place, to, keep_focus=True)
+
+    def _move_trigger(
+        self, settings: BeastSettings, place: Place, to: Place, keep_focus: bool = False
+    ) -> None:
+        self._move(
+            settings,
+            lambda: move_trigger(settings, MOOD, place, to),
+            to if keep_focus else None,
+        )
+
+    def _move_group(
+        self, settings: BeastSettings, name: str, to: int, keep_focus: bool = False
+    ) -> None:
+        self._move(
+            settings,
+            lambda: move_group(settings, MOOD, name, to),
+            name if keep_focus else None,
+        )
 
     def _move(
-        self,
-        settings: BeastSettings,
-        position: int,
-        group: Group,
-        index: int,
-        keep_focus: bool = False,
+        self, settings: BeastSettings, make: Callable[[], Edit], to_focus: Place | str | None
     ) -> None:
         try:
-            edit = move_trigger(settings, position, group, index)
+            edit = make()
             if edit.settings != settings:
                 self._store.save(edit)
-                self._to_focus = edit.moved[position] if keep_focus else None
+                self._to_focus = to_focus
         except EditError as error:
             ui.notify(str(error), type="negative")
             self._redraws += 1  # The browser already shows it in its new place.
@@ -165,33 +230,43 @@ def _focus(element: ui.element) -> None:
     )
 
 
-def _warnings(settings: BeastSettings, position: int) -> list[str]:
-    trigger = settings.triggers[position]
+def _warnings(settings: BeastSettings, place: Place) -> list[str]:
+    groups = settings.traits[MOOD].groups
+    group = groups[place.group]
     warnings = []
-    winner = hidden_by(settings, position)
+    winner = hidden_by(group, place.rank)
     if winner is not None:
-        warnings.append(
-            f"This never counts: trigger {winner + 1} reacts to the same events and ranks higher."
-        )
-    if isinstance(trigger, EmotesTrigger) and trigger.group is Group.OVERRIDES:
+        other = describe_trigger(group.triggers[winner])
+        warnings.append(f"This never counts: {other} is higher and reacts to the same events.")
+    votes_below = any(lower.mode.type == "vote" for lower in groups[place.group + 1 :])
+    is_emotes = isinstance(group.triggers[place.rank], EmotesTrigger)
+    if is_emotes and group.mode.type != "vote" and votes_below:
         warnings.append("Any single chatter can set this off, even during a vote.")
     return warnings
 
 
 class _TriggerForm:
     """The form for one trigger, or for a new one, which can start as a copy (`trigger` without a
-    `position`)."""
+    `place`)."""
 
-    def __init__(self, store: Store, trigger: TriggerSettings | None, position: int | None) -> None:
+    def __init__(
+        self,
+        store: Store,
+        trigger: TriggerSettings | None,
+        place: Place | None,
+        group: str | None,
+    ) -> None:
+        """Without a group, it's the one that suits a new trigger."""
         self._store = store
         self._trigger = trigger
-        self._position = position
+        self._place = place
+        self._groups = store.settings.traits[MOOD].groups
         self._emotes: list[tuple[ui.element, ui.input, ui.select]] = []
         self._moods = list(store.settings.traits[MOOD].values)
         data: dict[str, Any] = trigger.model_dump() if trigger else {}
 
         with ui.dialog().props("persistent") as self._dialog, ui.card().classes("form wide"):
-            is_new = position is None
+            is_new = place is None
             ui.label("Add a trigger" if is_new else "Change trigger").classes("heading")
             self._type = ui.select(
                 KINDS, value=data.get("type", "redeem"), label="When", on_change=self._use_type
@@ -201,17 +276,17 @@ class _TriggerForm:
             self._mood.bind_visibility_from(self._type, "value", lambda kind: kind != "emotes")
             self._duration(data.get("lasts_seconds", 120))
             self._group = ui.select(
-                STRENGTHS, value=trigger.group if trigger else Group.HIGH, label="As"
+                [group.name for group in self._groups],
+                value=group or self._usual_group(),
+                label="In the group",
             )
-            # Outside the vote mode, it would only raise questions. It keeps what was set.
-            votes = store.settings.traits[MOOD].mode.type == "vote"
+            # Without a vote, it would only raise questions. It keeps what was set.
+            votes = {group.name for group in self._groups if group.mode.type == "vote"}
             self._meter = ui.switch(
                 "Its votes make the vote meter appear",
                 value=data.get("brings_up_meter") is not False,
             )
-            self._meter.bind_visibility_from(
-                self._group, "value", lambda group: votes and group is not Group.OVERRIDES
-            )
+            self._meter.bind_visibility_from(self._group, "value", lambda group: group in votes)
             self._problem = ui.label().classes("rejected")
             with ui.element("div").classes("buttons"):
                 ui.button("Save", on_click=self._save).props("no-caps")
@@ -226,10 +301,10 @@ class _TriggerForm:
         """The fields for every kind of event, of which only the chosen kind's are shown."""
         self._reward = ui.input("Name of the reward", value=data.get("reward", ""))
         self._name = ui.input("Name of the event", value=data.get("name", ""))
-        self._bits = _minimum("Minimum Bits", data.get("minimum_bits"))
-        self._viewers = _minimum("Minimum viewers", data.get("minimum_viewers"))
-        with ui.element("div").classes("fields") as donation:
-            self._amount = _minimum("Minimum amount", data.get("minimum_amount"))
+        self._bits = _Limits("Bits", data.get("minimum_bits"), data.get("maximum_bits"))
+        self._viewers = _Limits("viewers", data.get("minimum_viewers"), data.get("maximum_viewers"))
+        with ui.element("div") as donation:
+            self._amount = _Limits("amount", data.get("minimum_amount"), data.get("maximum_amount"))
             self._currency = ui.input("Currency, such as USD", value=data.get("currency") or "")
         with ui.element("div") as emotes:
             self._emote_rows = ui.element("div")
@@ -239,8 +314,8 @@ class _TriggerForm:
         fields = {
             "redeem": self._reward,
             "custom": self._name,
-            "cheer": self._bits,
-            "raid": self._viewers,
+            "cheer": self._bits.element,
+            "raid": self._viewers.element,
             "donation": donation,
             "emotes": emotes,
         }
@@ -267,21 +342,28 @@ class _TriggerForm:
             self._unit = ui.select(UNITS, value=unit).props('aria-label="Unit of time"')
 
     def _use_type(self) -> None:
-        # Emotes are plentiful, so their requests start with low priority (ADR 0014).
-        if self._group.value is not Group.OVERRIDES:
-            self._group.set_value(Group.LOW if self._type.value == "emotes" else Group.HIGH)
+        if self._place is None:
+            self._group.set_value(self._usual_group())
+
+    def _usual_group(self) -> str:
+        """The highest group that already has this kind of trigger, or else the highest one."""
+        for group in self._groups:
+            if any(trigger.type == self._type.value for trigger in group.triggers):
+                return group.name
+        return self._groups[0].name
 
     def _save(self) -> None:
         def edit(settings: BeastSettings) -> Edit:
             trigger = make_trigger(self._data())
-            if self._position is None:
-                return add_trigger(settings, trigger)
-            return change_trigger(settings, self._current_position(), trigger)
+            if self._place is None:
+                return add_trigger(settings, MOOD, self._group.value, trigger)
+            place = self._current_place(settings)
+            return change_trigger(settings, MOOD, place, self._group.value, trigger)
 
         self._apply(edit)
 
     def _delete(self) -> None:
-        self._apply(lambda settings: delete_trigger(settings, self._current_position()))
+        self._apply(lambda settings: delete_trigger(settings, MOOD, self._current_place(settings)))
 
     def _apply(self, make: Callable[[BeastSettings], Edit]) -> None:
         settings = self._store.settings
@@ -303,30 +385,31 @@ class _TriggerForm:
             return
         assert self._dialog.parent_slot is not None
         with self._dialog.parent_slot.parent:
-            _TriggerForm(self._store, copy, None)
+            _TriggerForm(self._store, copy, None, self._group.value)
         self._dialog.close()
 
-    def _current_position(self) -> int:
-        assert self._trigger is not None and self._position is not None
-        return position_of(self._store.settings, self._trigger, self._position)
+    def _current_place(self, settings: BeastSettings) -> Place:
+        assert self._trigger is not None and self._place is not None
+        return place_of(settings, MOOD, self._trigger, self._place)
 
     def _data(self) -> dict[str, Any]:
         """The trigger's fields, as in the config file."""
-        kind, group = self._type.value, self._group.value
-        data: dict[str, Any] = {"type": kind, "trait": MOOD}
+        kind = self._type.value
+        data: dict[str, Any] = {"type": kind}
         match kind:
             case "redeem":
                 data["reward"] = _filled_in(self._reward, "Give the name of the reward.")
             case "custom":
                 data["name"] = _filled_in(self._name, "Give the name of the event.")
             case "cheer":
-                data["minimum_bits"] = _checked_minimum(self._bits)
+                data["minimum_bits"], data["maximum_bits"] = self._bits.checked()
             case "raid":
-                data["minimum_viewers"] = _checked_minimum(self._viewers)
+                data["minimum_viewers"], data["maximum_viewers"] = self._viewers.checked()
             case "donation":
-                data["minimum_amount"] = _checked_minimum(self._amount)
-                if data["minimum_amount"] is not None:
-                    problem = "Give the currency of the minimum amount."
+                limits = self._amount.checked()
+                data["minimum_amount"], data["maximum_amount"] = limits
+                if limits != (None, None):
+                    problem = "Give the currency of the amount."
                     data["currency"] = _filled_in(self._currency, problem).upper()
             case "emotes":
                 data["emotes"] = self._linked_emotes()
@@ -337,12 +420,8 @@ class _TriggerForm:
         if not self._lasts.value or self._lasts.value < 0:
             raise EditError("Give how long it lasts, more than 0.")
         data["lasts_seconds"] = self._lasts.value * self._unit.value
-        if group is Group.OVERRIDES:
-            data["action"] = "override"
-        else:
-            data["priority"] = group.name.lower()
-            if not self._meter.value:
-                data["brings_up_meter"] = False
+        if not self._meter.value:
+            data["brings_up_meter"] = False
         return data
 
     def _linked_emotes(self) -> dict[str, str]:
@@ -363,16 +442,27 @@ class _TriggerForm:
         return emotes
 
 
-def _minimum(label: str, value: float | None) -> ui.number:
-    return ui.number(label, value=value, min=0, placeholder="Any").props("stack-label clearable")
+class _Limits:
+    """Fields for the least and the most that something can be."""
 
+    def __init__(self, what: str, minimum: float | None, maximum: float | None) -> None:
+        with ui.element("div").classes("fields") as self.element:
+            self._minimum = self._field(f"Minimum {what}", minimum)
+            self._maximum = self._field(f"Maximum {what}", maximum)
 
-def _checked_minimum(field: ui.number) -> float | None:
-    if field.value is None:
-        return None
-    if field.value <= 0:
-        raise EditError("The minimum must be more than 0. Leave it empty for any amount.")
-    return float(field.value)
+    def _field(self, label: str, value: float | None) -> ui.number:
+        field = ui.number(label, value=value, min=0, placeholder="Any")
+        return field.props("stack-label clearable")
+
+    def checked(self) -> tuple[float | None, float | None]:
+        limits = self._minimum.value, self._maximum.value
+        for name, limit in zip(("minimum", "maximum"), limits, strict=True):
+            if limit is not None and limit <= 0:
+                raise EditError(f"The {name} must be more than 0. Leave it empty for any amount.")
+        minimum, maximum = limits
+        if minimum is not None and maximum is not None and minimum > maximum:
+            raise EditError("The maximum must be at least as much as the minimum.")
+        return limits
 
 
 def _filled_in(field: ui.input, problem: str) -> str:

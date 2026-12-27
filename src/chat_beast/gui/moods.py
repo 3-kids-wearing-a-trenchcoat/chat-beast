@@ -171,7 +171,7 @@ def _ask_about_uses(
             for use in triggers:
                 with ui.element("li"):
                     names = ", ".join(describe_event(event) for event in use.events)
-                    ui.label(f"Trigger {use.position + 1}: {names}")
+                    ui.label(f'Trigger in "{use.group}": {names}')
             for rule in rules:
                 with ui.element("li"):
                     ui.label(f"Command: {describe_rule(rule)}")

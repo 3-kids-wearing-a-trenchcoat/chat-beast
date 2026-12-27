@@ -2,6 +2,7 @@
 
 **Status:** Accepted (2026-12-23). Amends [ADR 0010](0010-decision-modes-keep-their-own-state.md), which gets a sixth
 operation.
+Amended by [ADR 0055](0055-groups-are-edited-in-the-triggers-tab.md): each group has its own decision mode, and the tab is gone.
 
 ## Context
 
