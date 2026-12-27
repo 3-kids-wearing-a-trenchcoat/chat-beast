@@ -229,7 +229,7 @@ def test_images_only_get_safe_names(mine: Folder, pack: Path, name: str) -> None
     ("beast", "files", "message"),
     [
         ({"version": 2}, {}, "made by a newer Chat Beast"),
-        ({"triggers": [{}]}, {}, "The beast in this pack has mistakes"),
+        ({"layers": [{}]}, {}, "The beast in this pack has mistakes"),
         ({}, {"beast.json": None}, "isn't a beast pack"),
         ({}, {"beast.json": b"{"}, "isn't valid JSON"),
         ({}, {"beast.json": b"[" * 100_000}, "can't be read|isn't valid JSON"),
@@ -279,3 +279,26 @@ def test_backups_are_listed_newest_first(mine: Folder, pack: Path) -> None:
     backups = mine.packs.backups()
     assert len(backups) == 3
     assert backups[0].time >= backups[1].time >= backups[2].time
+
+
+def test_a_new_beast_is_empty_and_the_old_one_is_backed_up(mine: Folder) -> None:
+    mine.rename("neutral", "neutral", PNG)
+    before = mine.settings
+    mine.use(asyncio.run(mine.packs.open_new()))
+    mood = mine.settings.traits["mood"]
+    assert (mood.values, mood.default, mood.groups) == (("neutral",), "neutral", ())
+    assert mine.settings.rules == ()
+    [layer] = mine.settings.layers
+    assert [image.show for image in layer.images] == ["neutral.svg"]
+    assert load_beast(mine.beast) == mine.settings
+    assert mine.applied[-1].description == "Started a new beast"
+    [backup] = mine.packs.backups()
+    mine.use(asyncio.run(mine.packs.open_backup(backup)))
+    assert mine.settings == before
+
+
+def test_a_new_beast_gets_its_picture_even_if_that_name_is_taken(mine: Folder) -> None:
+    (mine.beast / "images" / "neutral.svg").write_text("<svg>mine</svg>", encoding="utf-8")
+    mine.use(asyncio.run(mine.packs.open_new()))
+    assert mine.settings.layers[0].images[0].show == "neutral-1.svg"
+    assert "neutral-1.svg" in mine.images

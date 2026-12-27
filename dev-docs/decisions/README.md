@@ -82,3 +82,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0053](0053-the-installer-recognizes-an-installed-version.md) | The installer recognizes an installed version | Accepted |
 | [0054](0054-triggers-live-in-ranked-groups.md) | Triggers live in ranked groups, each with its own decision mode | Accepted |
 | [0055](0055-groups-are-edited-in-the-triggers-tab.md) | Groups are edited in the Triggers tab | Accepted |
+| [0056](0056-a-new-beast-starts-empty.md) | A new beast starts empty | Accepted |

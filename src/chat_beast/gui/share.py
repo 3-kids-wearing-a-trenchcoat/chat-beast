@@ -49,6 +49,12 @@ class _ShareTab[B: Backup, P: OpenedPack]:
         self._list = ui.refreshable(self._backups)
         self._list()
 
+        ui.label("New beast").classes("heading")
+        ui.label(
+            "Start from nothing: a beast with one mood, and no triggers or commands. Your current "
+            "beast is backed up first."
+        )
+        self._new_button = ui.button("Start a new beast", on_click=self._start_new).props("no-caps")
         # Forms are kept apart from the list, so that they stay open when it's refreshed.
         self._forms = ui.element("div")
 
@@ -95,6 +101,14 @@ class _ShareTab[B: Backup, P: OpenedPack]:
                 lambda: self._packs.open_import(file, upload.file.name),
                 imported=True,
             )
+
+    async def _start_new(self) -> None:
+        await self._open(
+            self._new_button,
+            lambda problem: ui.notify(problem, type="negative"),
+            self._packs.open_new,
+            imported=False,
+        )
 
     def _backups(self) -> None:
         backups = self._packs.backups()

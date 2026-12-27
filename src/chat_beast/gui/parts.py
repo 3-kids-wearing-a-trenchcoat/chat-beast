@@ -133,6 +133,9 @@ class Packs[B: Backup, P: OpenedPack](Protocol):
 
     async def open_backup(self, backup: B) -> P: ...
 
+    async def open_new(self) -> P:
+        """An empty beast, to start one from nothing."""
+
     async def use(self, pack: P) -> None:
         """Replace the beast with this one, after backing it up."""
 

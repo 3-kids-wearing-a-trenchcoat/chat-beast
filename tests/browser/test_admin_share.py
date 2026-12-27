@@ -138,3 +138,23 @@ def test_an_import_forgets_what_chat_asked_for(
     choose(share, pack)
     share.get_by_role("button", name="Replace my beast").click()
     expect(share.get_by_text("Mood: neutral")).to_be_visible()
+
+
+def test_starting_a_new_beast_asks_first_and_can_be_undone(share: Page, folder: Path) -> None:
+    before = saved_beast(folder)
+    dialog = share.get_by_role("dialog").filter(has_text="Replace your beast")
+    share.get_by_role("button", name="Start a new beast").click()
+    expect(dialog).to_contain_text("It has 1 mood, no triggers and no commands")
+    dialog.get_by_role("button", name="Keep my current beast").click()
+    expect(dialog).to_be_hidden()
+    assert saved_beast(folder) == before
+    share.get_by_role("button", name="Start a new beast").click()
+    dialog.get_by_role("button", name="Replace my beast").click()
+    expect(dialog).to_be_hidden()
+    assert moods(folder) == ["neutral"]
+    share.get_by_role("tab", name="Triggers").click()
+    expect(share.get_by_text("There are no groups yet")).to_be_visible()
+    expect(share.get_by_role("button", name="Add trigger")).to_be_disabled()
+    share.get_by_role("button", name="Undo").click()
+    expect(share.get_by_role("group", name="Redeems")).to_be_visible()
+    assert saved_beast(folder) == before

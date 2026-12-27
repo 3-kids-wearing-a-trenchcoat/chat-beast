@@ -10,6 +10,7 @@ from collections.abc import Collection
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
+from io import BytesIO
 from pathlib import Path, PurePosixPath
 from typing import IO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
@@ -17,6 +18,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 from chat_beast.config.files import (
     BEAST_FILE,
     IMAGES_FOLDER,
+    SAMPLE,
     ConfigError,
     beast_data,
     parse,
@@ -28,12 +30,19 @@ from chat_beast.config.migrations import CURRENT_VERSION, upgrade
 from chat_beast.config.store import BeastStore, image_type, unused_name
 from chat_beast.core.beast import BeastSettings
 from chat_beast.core.editing import EditError, replace_beast
+from chat_beast.core.layers import ImageRule, Layer
+from chat_beast.core.traits import TraitSettings
 
 EXTENSION = ".beastpack"
 MAX_MEGABYTES = 500
 """The most that an imported pack's files may take up. Backups can have any size."""
 MAX_BEAST_FILE_MEGABYTES = 5
 MOOD = "mood"
+NEW_BEAST = BeastSettings(
+    traits={MOOD: TraitSettings(values=("neutral",), default="neutral")},
+    layers=(Layer(name="beast", images=(ImageRule(show="neutral.svg"),)),),
+)
+"""Everything is empty, except that a beast needs a mood. Its image is the sample's."""
 DELETE_ATTEMPTS = 30
 DELETE_AGAIN_SECONDS = 1.0
 
@@ -99,6 +108,12 @@ class Packs:
         description = f"Restored the backup from {describe_time(backup.time)}"
         return await self._open(self._backups / backup.file_name, description, own=True)
 
+    async def open_new(self) -> OpenedPack:
+        """An empty beast, to start one from nothing."""
+        pack = BytesIO()
+        _write_pack(NEW_BEAST, SAMPLE / IMAGES_FOLDER, pack)
+        return await self._open(pack, "Started a new beast", own=True)
+
     async def use(self, pack: OpenedPack) -> None:
         """Replace the beast with the one in the pack, after backing it up."""
         if pack not in self._opened:
@@ -121,7 +136,7 @@ class Packs:
             self._opened.remove(pack)
             await self._delete(pack.new_images)
 
-    async def _open(self, file: Path, description: str, own: bool) -> OpenedPack:
+    async def _open(self, file: Path | IO[bytes], description: str, own: bool) -> OpenedPack:
         new_images: set[str] = set()
         try:
             settings = await asyncio.to_thread(_unpack, file, self._images, new_images, own)
@@ -195,7 +210,7 @@ def _write_pack(settings: BeastSettings, images: Path, target: Path | IO[bytes])
             archive.write(images / name, f"{IMAGES_FOLDER}/{name}", method)
 
 
-def _unpack(file: Path, images: Path, new_images: set[str], own: bool) -> BeastSettings:
+def _unpack(file: Path | IO[bytes], images: Path, new_images: set[str], own: bool) -> BeastSettings:
     """Check a pack and put its images into the folder. Adds the names of new ones to
     `new_images`. Only the streamer's own backups keep the ids of the bot's commands."""
     try:
