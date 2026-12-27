@@ -17,6 +17,7 @@ asks for, decided the way you choose.
   most winning. More ways to decide are planned.
 * **Big moments.** A raid or a big donation can set a mood for a few seconds, whatever chat is asking for.
 * **A vote meter**, which you can show on stream so chat can see the race.
+* **One file to share.** Export your beast as a beast pack, and import the ones that others made.
 * **Works with your stream bot.** Chat Beast doesn't replace your bot; your bot tells the beast what happens on
   stream. The other way around, the beast can run your bot's commands when its mood changes, to switch a scene, play a
   sound or post in chat.

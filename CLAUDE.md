@@ -10,8 +10,9 @@ The developer docs in `dev-docs/` are the source of truth for scope, architectur
 ## Current phase
 
 The first end-to-end version, overrides, the admin GUI, the vote meter and the Mix It Up integration are built: the Setup tab
-offers files that connect its events, and rules in the Commands tab run its commands. Streamers install it on Windows with an
-installer; the first release is 1.0. What's left is in `dev-docs/roadmap.md`, and what works is in the status table in `dev-docs/README.md`.
+offers files that connect its events, and rules in the Commands tab run its commands. A beast can be exported and imported as a
+beast pack. Streamers install Chat Beast on Windows with an installer; the first release is 1.0. What's left is in
+`dev-docs/roadmap.md`, and what works is in the status table in `dev-docs/README.md`.
 
 - Treat discussion as hypothetical unless asked to commit to a decision.
 - Don't build the next feature until explicitly asked.

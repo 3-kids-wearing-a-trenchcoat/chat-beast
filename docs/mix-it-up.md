@@ -100,7 +100,7 @@ Names can only have letters and digits. If a command uses a value that you didn'
 * **Donations don't fire a trigger with a minimum:** some donation services don't give the currency, and the Live tab then
   says that it's missing. Such donations only fire triggers without a minimum amount.
 * **BetterTTV, FrankerFaceZ and 7TV emotes:** these work without any settings in Mix It Up.
-* **You started Chat Beast with another port:** the files contain the address, so download and import them again.
+* **You changed the port:** Mix It Up still uses the old address. The top of the Setup tab shows what to update.
 
 ## Making the web request yourself
 

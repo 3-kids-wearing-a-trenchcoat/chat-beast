@@ -35,7 +35,10 @@ After `environment.yml` changes, update the environment with `conda env update -
 ```bash
 chat-beast                                  # the beast in your app data folder; at first, a copy of the sample
 chat-beast --beast path/to/folder           # another beast
+chat-beast --port 9000                      # another port, just this time
 ```
+
+With `--beast`, the app settings (`settings.json`) and the backups are saved in that folder too.
 
 The overlay is at <http://localhost:8420/beast>, and the admin GUI at <http://localhost:8420/admin>. The dummy bot sends
 it fake events, one at a time or as scenarios:

@@ -2,8 +2,7 @@
 
 > [!IMPORTANT]
 > **Partially implemented.** Events change the beast's mood with triggers and the instant or vote mode, and the overlay
-> shows it. The streamer's rules run commands in Mix It Up. Images have no attachment points, and there are no saved app
-> settings yet: the port is a command-line option. See the [status table](README.md#implementation-status).
+> shows it. The streamer's rules run commands in Mix It Up. Images have no attachment points. See the [status table](README.md#implementation-status).
 
 Chat Beast is an on-stream mascot whose state is controlled collectively by a streamer's chat. It runs
 **alongside** the streamer's existing automation bot (Mix It Up, Streamer.bot, …) and implements only what those
@@ -133,10 +132,23 @@ later.
 Each beast has one folder in the user's app data folder, with its traits, layers and triggers in `beast.json` and its
 images beside it ([ADR 0016](decisions/0016-config-as-json-in-one-folder-per-beast.md)). On Windows, the folder is
 inside the one the streamer chose in the installer ([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). App
-settings, such as the port, are kept in a separate file, so they aren't shared with the beast
+settings, such as the port, are kept in a separate file, `settings.json`, so they aren't shared with the beast
 ([ADR 0048](decisions/0048-streamers-can-change-the-port.md),
 [ADR 0049](decisions/0049-three-app-settings-to-start-with.md)). The config is checked when the beast starts, and files from older versions are
 upgraded after a backup.
+
+### Beast packs
+
+A pack is a ZIP file with the same content as the beast's folder: `beast.json` and the images it uses
+([ADR 0052](decisions/0052-beast-packs-are-zip-files-with-their-own-tab.md)). Opening one checks it, puts its images into the
+beast's folder under unused names, and gives the settings that refer to them. Images that are already there are used again.
+Nothing else changes until the streamer agrees. Then the current beast is backed up, and the replacement is an ordinary edit, so
+Undo works. If the streamer doesn't agree, the new images are deleted.
+
+A pack can come from anyone, so its size is limited, only the images the beast uses are read, and the ids of the bot's commands
+are removed. Only the files in the `Backups` folder keep them
+([ADR 0051](decisions/0051-backups-keep-the-links-to-commands.md)). Images are served with headers that keep scripts in SVG files
+from running.
 
 ### Running and timekeeping
 
@@ -155,9 +167,13 @@ bot is slow to answer, is skipped ([ADR 0043](decisions/0043-commands-that-cant-
 
 Streamers run an installed program ([ADR 0044](decisions/0044-windows-gets-an-installer.md)): the same one, started by
 `installed.py` instead of from a console. It adds a tray icon, a log file in the chosen folder, and messages when it can't
-start ([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)). The installer and the program share three things,
-which have to stay the same from one version to the next: the registry value with the chosen folder, the name of the mutex that
-shows that the program is running, and the installer's id.
+start ([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)). If its port is taken, it offers a free one, since the
+admin GUI can't be opened then ([ADR 0048](decisions/0048-streamers-can-change-the-port.md)). The port it's using is in the
+registry, for when the program is started a second time.
+
+The installer and the program share three things, which have to stay the same from one version to the next: the registry value
+with the chosen folder, the name of the mutex that shows that the program is running, and the installer's id. The uninstaller also
+has to know every file that the program saves in the chosen folder.
 
 If the chosen folder is gone, the program first looks in the user's current documents folder, because Windows moves that folder
 when OneDrive's backup is turned on.
@@ -170,9 +186,9 @@ One package, `src/chat_beast/`, divided into parts with strict rules about what 
 | Part | Contains | May import from Chat Beast |
 |---|---|---|
 | `core` | Events, triggers, traits, decision modes, rules, edits, the history of received events | Nothing |
-| `config` | Loading, validating and migrating the config file | `core` |
+| `config` | Loading, validating and migrating the config file, beast packs, the app settings | `core` |
 | `adapters` | Bot-specific code, one module per bot | `core` |
-| `server` | Event intake, overlay WebSocket, running the rules' commands | `core` |
+| `server` | Event intake, overlay WebSocket, running the rules' commands, the port | `core` |
 | `gui` | Admin GUI | `core` |
 | `overlay` | The overlay's HTML, CSS and JavaScript | Not Python |
 | `windows.py` | What only Windows can do: tray icon, messages, the chosen folder | Nothing |

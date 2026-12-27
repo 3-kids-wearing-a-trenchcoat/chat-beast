@@ -175,6 +175,33 @@ This tab shows your whole stream. Drag the beast to where it should stand; on st
 buttons move it to a corner, an edge or the center, and the slider sets its size. If you use the vote meter, you can place
 it in the same way. While there are no votes, this tab shows an example of it.
 
+## Keeping and sharing beasts: the Backup & share tab
+
+A [beast pack](glossary.md) is one file, ending in `.beastpack`, that holds a whole beast: its moods, images, triggers, commands,
+decision mode, size and position, and vote meter.
+
+**Export my beast** saves yours as a beast pack. Give it to someone else, or use it to move your beast to another computer.
+
+> [!NOTE]
+> Whoever gets the file can see what's in it, such as the names of your redeems and of your commands in Mix It Up.
+
+**Choose a beast pack** imports one. You see its moods first, and choose whether it replaces your beast. When it does:
+
+* Your current beast is backed up first.
+* The new beast shows on stream right away, and forgets what chat has asked for so far.
+* Its commands do nothing until you choose one of your own for each, in the Commands tab. This way, a beast pack can't run
+  anything in your Mix It Up.
+
+**Undo** brings your old beast back, as long as you haven't changed anything else since.
+
+### Backups
+
+Chat Beast makes a backup each time another beast replaces yours. Click **Restore** next to one to go back to it. Your commands
+come back too, and your current beast is backed up first.
+
+Backups are in the folder `Backups`, [next to your beast](install.md#where-your-beast-is-saved). Chat Beast never deletes them,
+so delete the ones you don't need anymore yourself.
+
 ## Connecting OBS and your stream bot: the Setup tab
 
 **OBS:** add a **Browser Source** to your scene. Click **Copy** in the Setup tab and paste the address into the source's URL.
@@ -183,10 +210,16 @@ Position tab sets where on it the beast stands.
 
 **Mix It Up:** the tab lists the events that Mix It Up can send to your beast, those your triggers need first. Each line has a
 file to download, and shows when the event last arrived. [Connect Mix It Up](mix-it-up.md) explains the steps. Below the
-events, you see whether the beast can run commands in Mix It Up.
+events, you see whether the beast can run commands in Mix It Up. If you're also on platforms other than Twitch, switch that on
+below the events.
 
 **Chat Beast:** which version you have and where your beast is saved, with buttons to open that folder and to quit. See
-[Updating](install.md#updating) and [Where your beast is saved](install.md#where-your-beast-is-saved).
+[Updating](install.md#updating) and [Where your beast is saved](install.md#where-your-beast-is-saved). You can also change:
+
+* **Port:** a part of the address that OBS and Mix It Up use to reach your beast. Leave it alone unless
+  [another program needs it](install.md#if-another-program-uses-the-port).
+* **Open this page when Chat Beast starts:** switch it off if you don't need the admin page before every stream. The icon next to
+  the clock still opens it.
 
 ## If the beast doesn't show in OBS
 

@@ -62,8 +62,8 @@ tested locally without other programs. The Mix It Up integration plugs into the 
       sends untidy data like a real bot's: values as URL text, missing fields, odd characters.
     * **Output:** a dummy adapter that logs the beast events it receives, such as "mood changed".
 
-**Left out:** overrides, the vote meter, the admin GUI and the simulate panel, which have been built since, and Mix It Up,
-beast packs and the Windows build.
+**Left out:** overrides, the vote meter, the admin GUI, the simulate panel, Mix It Up, beast packs and the Windows build. They have
+all been built since.
 
 **Done when:**
 
@@ -132,15 +132,15 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 ## Windows build
 
 > [!NOTE]
-> **Built.** The first release, 1.0, comes with the first merge into `main`. Before that, [beast packs](#starter-set) and
-> settings for the program itself will be built, such as the port
-> ([ADR 0048](decisions/0048-streamers-can-change-the-port.md), [ADR 0049](decisions/0049-three-app-settings-to-start-with.md)).
+> **Built.** The first release, 1.0, comes with the first merge into `main`.
 
 An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
 asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise
 ([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). While the program runs, it's an icon in the system tray
 ([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)). GitHub builds the installer, and merging into `main`
-publishes a version ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)).
+publishes a version ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)). The program's own settings, such as the
+port, are in the Setup tab ([ADR 0048](decisions/0048-streamers-can-change-the-port.md),
+[ADR 0049](decisions/0049-three-app-settings-to-start-with.md)).
 
 **Checked on Windows 11** (2026-12-26): installing, starting twice, quitting from the tray, updating, a missing folder,
 uninstalling with and without the beast, and reinstalling. Not checked: other Windows versions, and antivirus programs, as the
@@ -150,8 +150,8 @@ test machine has none running.
 
 The first features, built as vertical slices. Each one brings its streamer guide in [`docs/`](../docs/index.md).
 
-> [!IMPORTANT]
-> **Partially built.** Everything below is built except beast packs.
+> [!NOTE]
+> **Built.** Everything below is done.
 
 | Capability | Notes |
 |---|---|

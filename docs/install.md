@@ -43,8 +43,9 @@ To update, quit Chat Beast, then download the newest version and run it like the
 
 ## Where your beast is saved
 
-Everything about your beast is in the folder you chose. The Setup tab shows it and can open it. Copy this folder to make a
-backup.
+Everything about your beast is in the folder you chose, along with its backups and Chat Beast's settings. The Setup tab shows it
+and can open it. Copy this folder to back up everything, or
+[export your beast](admin.md#keeping-and-sharing-beasts-the-backup-share-tab) as one file.
 
 **To move it,** quit Chat Beast, move the folder, and run the installer again to choose the new place. If the folder already has
 a beast, Chat Beast uses that one.
@@ -52,14 +53,25 @@ a beast, Chat Beast uses that one.
 ## Uninstalling
 
 Uninstall Chat Beast in Windows' settings, under **Apps**. Your beast is kept, so it's back when you install Chat Beast again. To
-delete it too, select **Also delete my beast** when you're asked.
+delete it too, with its backups, select **Also delete my beast** when you're asked.
 
 ## If Chat Beast doesn't start
 
 A message says why:
 
 * **"The folder with your beast isn't there anymore":** it was moved, renamed or deleted, or its drive isn't connected.
-* **"Port 8420 can't be used":** another program uses the port that Chat Beast needs. Close that program, or restart your computer.
+* **"Another program is using port 8420":** see [below](#if-another-program-uses-the-port).
 * **Anything else:** please [report it](https://github.com/3-kids-wearing-a-trenchcoat/chat-beast/issues). The file
   `chat-beast.log`, in the folder with your beast, helps to find the cause. Look through it before you share
   it, as it can contain parts of what your stream bot sent.
+
+### If another program uses the port
+
+OBS and Mix It Up reach Chat Beast through a port, a number that only one program can use at a time. If another program already
+has it, Chat Beast asks whether to use a different one from now on:
+
+* **No** is best if you can close the other program. Close it, or restart your computer, and start Chat Beast again.
+* **Yes** is best if you always need the other program. Chat Beast starts, and the Setup tab shows what to update in OBS and Mix
+  It Up. Until you've done that, they can't reach the beast.
+
+You can also change the port yourself, at the end of the Setup tab. It's used from the next start on.

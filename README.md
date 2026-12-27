@@ -11,12 +11,11 @@ raids, donations and emotes in chat send requests for the beast's mood, and a de
 > **Ready to use on Windows.** [Install it](https://3-kids-wearing-a-trenchcoat.github.io/chat-beast/install/) with the installer
 > from the [newest version](https://github.com/3-kids-wearing-a-trenchcoat/chat-beast/releases/latest).
 
-* **Works:** moods with your own images, triggers, the instant and vote modes, the vote meter, and an admin page to set
-  everything up and test it. The overlay was checked in OBS on Linux and Windows.
+* **Works:** moods with your own images, triggers, the instant and vote modes, the vote meter, sharing a beast as one file, and
+  an admin page to set everything up and test it. The overlay was checked in OBS on Linux and Windows.
 * **Mix It Up:** the admin page has ready-made files that connect its events to the beast. This was tested with real chat
   messages, and with simulated redeems, cheers, raids, subs, follows and donations. The beast can also run Mix It Up commands
   when its mood changes.
-* **Doesn't exist yet:** sharing a beast as one file.
 
 What's planned is in the [roadmap](dev-docs/roadmap.md).
 
