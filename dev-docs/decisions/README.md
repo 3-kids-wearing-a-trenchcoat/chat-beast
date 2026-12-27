@@ -78,3 +78,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0049](0049-three-app-settings-to-start-with.md) | Three app settings to start with | Accepted |
 | [0050](0050-importing-a-beast-pack-replaces-the-beast.md) | Importing a beast pack replaces the beast | Accepted |
 | [0051](0051-backups-keep-the-links-to-commands.md) | Backups keep the links to commands | Accepted |
+| [0052](0052-beast-packs-are-zip-files-with-their-own-tab.md) | Beast packs are ZIP files, with their own tab | Accepted |

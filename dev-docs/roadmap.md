@@ -199,7 +199,6 @@ The first features, built as vertical slices. Each one brings its streamer guide
   If it isn't, they count as different chatters in the vote mode.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel
   points and Bits need it).
-* **Beast pack file format.**
 
 ## Risks
 
