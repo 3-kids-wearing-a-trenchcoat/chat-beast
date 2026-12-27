@@ -143,7 +143,8 @@ port, are in the Setup tab ([ADR 0048](decisions/0048-streamers-can-change-the-p
 [ADR 0049](decisions/0049-three-app-settings-to-start-with.md)).
 
 **Checked on Windows 11** (2026-12-26): installing, starting twice, quitting from the tray, updating, a missing folder,
-uninstalling with and without the beast, and reinstalling. Not checked: other Windows versions, and antivirus programs, as the
+uninstalling with and without the beast, and reinstalling. On 2026-12-27: a taken port, changing it in OBS and Mix It Up, and
+beast packs with 420 MB of images. Not checked: other Windows versions, and antivirus programs, as the
 test machine has none running.
 
 ## Starter set

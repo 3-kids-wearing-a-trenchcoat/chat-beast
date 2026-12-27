@@ -55,8 +55,9 @@ def _new_port(program: Program) -> None:
                     _copy_button("Copy new URL", url)
             with ui.element("li"):
                 ui.label(
-                    "In Mix It Up, open each command that tells the beast about an event. In the "
-                    f"URL of its Web Request action, change {old} to {port}, and save it."
+                    'In Mix It Up, edit each event that you connected. Click its "Chat Beast" '
+                    f"action to open it, change {old} to {port} in the URL, and click the save "
+                    "button."
                 )
         if program.port == port:
             ui.button("I've updated them", on_click=lambda: _save(program.addresses_updated)).props(
