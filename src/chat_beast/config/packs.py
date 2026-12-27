@@ -10,7 +10,6 @@ from collections.abc import Collection
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import datetime
-from io import BytesIO
 from pathlib import Path, PurePosixPath
 from typing import IO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
@@ -35,6 +34,8 @@ MAX_MEGABYTES = 500
 """The most that an imported pack's files may take up. Backups can have any size."""
 MAX_BEAST_FILE_MEGABYTES = 5
 MOOD = "mood"
+DELETE_ATTEMPTS = 30
+DELETE_AGAIN_SECONDS = 1.0
 
 
 @dataclass(frozen=True)
@@ -82,16 +83,13 @@ class Packs:
                 found.append(Backup(file.name, time))
         return sorted(found, key=lambda backup: (backup.time, backup.file_name), reverse=True)
 
-    async def export(self) -> bytes:
-        """The beast as a pack to share, without the ids of the bot's commands."""
-        pack = BytesIO()
+    async def export(self, file: Path) -> None:
+        """Write the beast as a pack to share, without the ids of the bot's commands."""
+        settings = _without_command_ids(self._store.settings)
         try:
-            await asyncio.to_thread(
-                _write_pack, _without_command_ids(self._store.settings), self._images, pack
-            )
+            await asyncio.to_thread(_write_pack, settings, self._images, file)
         except OSError as error:
             raise EditError(f"It couldn't be exported: {error}") from error
-        return pack.getvalue()
 
     async def open_import(self, file: Path, name: str) -> OpenedPack:
         """Check a pack that can come from anyone, and get it ready to use."""
@@ -117,18 +115,18 @@ class Packs:
         self._store.save(replace_beast(before, pack.settings, pack.description))
         self._opened.remove(pack)
 
-    def close(self, pack: OpenedPack) -> None:
+    async def close(self, pack: OpenedPack) -> None:
         """Forget a pack that wasn't used. If it was, this does nothing."""
         if pack in self._opened:
             self._opened.remove(pack)
-            self._delete(pack.new_images)
+            await self._delete(pack.new_images)
 
     async def _open(self, file: Path, description: str, own: bool) -> OpenedPack:
         new_images: set[str] = set()
         try:
             settings = await asyncio.to_thread(_unpack, file, self._images, new_images, own)
         except BaseException as error:
-            self._delete(new_images)
+            await self._delete(new_images)
             if isinstance(error, ConfigError):
                 raise EditError(str(error)) from error
             if isinstance(error, OSError):
@@ -138,11 +136,20 @@ class Packs:
         self._opened.append(pack)
         return pack
 
-    def _delete(self, images: set[str]) -> None:
-        """Delete images that were unpacked, unless something else uses them by now."""
-        for name in images - set(self.opened_images) - _images_of(self._store.settings):
-            with suppress(OSError):
-                (self._images / name).unlink()
+    async def _delete(self, images: set[str]) -> None:
+        """Delete images that were unpacked, unless something else uses them by now.
+
+        Windows refuses it while the browser is still loading one, so it's tried again for a while.
+        """
+        for attempt in range(DELETE_ATTEMPTS):
+            if attempt:
+                await asyncio.sleep(DELETE_AGAIN_SECONDS)
+            unused = images - set(self.opened_images) - _images_of(self._store.settings)
+            for name in unused:
+                with suppress(OSError):
+                    (self._images / name).unlink(missing_ok=True)
+            if not any((self._images / name).exists() for name in unused):
+                return
 
     def _back_up(self, settings: BeastSettings) -> None:
         self._backups.mkdir(exist_ok=True)
@@ -178,7 +185,7 @@ def _without_command_ids(settings: BeastSettings) -> BeastSettings:
     return BeastSettings.model_validate(data)
 
 
-def _write_pack(settings: BeastSettings, images: Path, target: IO[bytes]) -> None:
+def _write_pack(settings: BeastSettings, images: Path, target: Path | IO[bytes]) -> None:
     # Files can have dates that ZIP files don't support.
     with ZipFile(target, "w", strict_timestamps=False) as archive:
         archive.writestr(BEAST_FILE, to_json(beast_data(settings)), ZIP_DEFLATED)

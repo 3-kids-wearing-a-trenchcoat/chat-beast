@@ -85,8 +85,8 @@ def ask(question: str) -> bool:
     """Show a question and wait for Yes or No."""
     if sys.platform != "win32":
         raise NotImplementedError
-    yes_or_no, warning_icon, in_front, yes = 0x4, 0x30, 0x10000, 6
-    style = yes_or_no | warning_icon | in_front
+    yes_or_no, warning_icon, no_is_default, in_front, yes = 0x4, 0x30, 0x100, 0x10000, 6
+    style = yes_or_no | warning_icon | no_is_default | in_front
     return bool(ctypes.windll.user32.MessageBoxW(None, question, NAME, style) == yes)
 
 

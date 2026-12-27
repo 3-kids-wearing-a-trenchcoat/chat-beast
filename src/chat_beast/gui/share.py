@@ -53,12 +53,16 @@ class _ShareTab[B: Backup, P: OpenedPack]:
 
     async def _export(self) -> None:
         with _waiting(self._export_button):
+            # The browser downloads it as a file, since images can make it large.
+            folder = tempfile.TemporaryDirectory(prefix="chat-beast-", ignore_cleanup_errors=True)
+            ui.context.client.on_delete(folder.cleanup)
+            file = Path(folder.name) / FILE_NAME
             try:
-                pack = await self._packs.export()
+                await self._packs.export(file)
             except EditError as error:
                 ui.notify(str(error), type="negative")
             else:
-                ui.download.content(pack, FILE_NAME)
+                ui.download.file(file)
 
     def _import(self) -> None:
         upload = (
@@ -129,7 +133,7 @@ class _ShareTab[B: Backup, P: OpenedPack]:
                 report(str(error))
                 return
         if self._forms.is_deleted:  # The page was closed meanwhile.
-            self._packs.close(pack)
+            await self._packs.close(pack)
             return
         with self._forms:
             _ReplaceForm(self._packs, pack, imported, self._list.refresh)
@@ -170,7 +174,7 @@ class _ReplaceForm[B: Backup, P: OpenedPack]:
                 self._cancel = ui.button("Keep my current beast", on_click=self._dialog.close)
                 self._cancel.props("no-caps flat")
         self._dialog.on("hide", self._close)
-        ui.context.client.on_delete(lambda: packs.close(pack))
+        ui.context.client.on_delete(self._forget)
         self._dialog.open()
 
     async def _use(self) -> None:
@@ -186,9 +190,12 @@ class _ReplaceForm[B: Backup, P: OpenedPack]:
         self._replaced()
         ui.notify("Your beast was replaced. Undo brings the old one back.")
 
-    def _close(self) -> None:
-        self._packs.close(self._pack)
+    async def _close(self) -> None:
         self._dialog.delete()
+        await self._forget()
+
+    async def _forget(self) -> None:
+        await self._packs.close(self._pack)
 
 
 class _waiting:

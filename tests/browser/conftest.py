@@ -1,6 +1,7 @@
 """Runs the real program, opens its overlay in Chromium and sends events with the dummy bot."""
 
 import json
+import os
 import queue
 import re
 import subprocess
@@ -81,7 +82,10 @@ def run_program(
     """Run Chat Beast, by default on a free port. Without one, it's the one in its settings."""
     command = [sys.executable, "-m", "chat_beast", "--beast", str(folder)]
     command += ["--mix-it-up", mix_it_up, *(["--port", port] if port else [])]
-    with subprocess.Popen(command, stderr=subprocess.PIPE, text=True) as process:
+    # It's killed at the end, which can leave temporary files behind.
+    temporary = dict.fromkeys(("TMPDIR", "TEMP", "TMP"), str(folder.parent))
+    environment = {**os.environ, **temporary}
+    with subprocess.Popen(command, stderr=subprocess.PIPE, text=True, env=environment) as process:
         try:
             program = Program(process)
             yield program

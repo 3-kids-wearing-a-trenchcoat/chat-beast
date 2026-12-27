@@ -46,7 +46,7 @@ class Folder:
         self.store.save(edit, {file: image} if file and image else None)
 
     def export(self, file: Path) -> Path:
-        file.write_bytes(asyncio.run(self.packs.export()))
+        asyncio.run(self.packs.export(file))
         return file
 
     def open(self, file: Path) -> OpenedPack:
@@ -130,17 +130,37 @@ def test_an_image_never_replaces_another_one_of_the_same_name(mine: Folder, pack
 
 def test_a_pack_that_isnt_used_leaves_nothing_behind(mine: Folder, pack: Path) -> None:
     images, before = mine.images, mine.settings
-    mine.packs.close(mine.open(pack))
+    asyncio.run(mine.packs.close(mine.open(pack)))
     assert mine.images == images
     assert mine.settings is before
     assert mine.packs.backups() == []
     assert not mine.packs.opened_images
 
 
+def test_images_that_cant_be_deleted_yet_are_deleted_later(
+    mine: Folder, pack: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    images = mine.images
+    opened = mine.open(pack)
+    unlink, attempts = Path.unlink, []
+
+    def refuse_once(file: Path, missing_ok: bool = False) -> None:
+        attempts.append(file)
+        if len(attempts) == 1:
+            raise PermissionError
+        unlink(file, missing_ok)
+
+    monkeypatch.setattr(packs, "DELETE_AGAIN_SECONDS", 0)
+    monkeypatch.setattr(Path, "unlink", refuse_once)
+    asyncio.run(mine.packs.close(opened))
+    assert len(attempts) == 2
+    assert mine.images == images
+
+
 def test_closing_a_pack_after_using_it_changes_nothing(mine: Folder, pack: Path) -> None:
     opened = mine.open(pack)
     mine.use(opened)
-    mine.packs.close(opened)
+    asyncio.run(mine.packs.close(opened))
     assert "joyful-1.png" in mine.images
     with pytest.raises(EditError, match="isn't open anymore"):
         mine.use(opened)

@@ -126,7 +126,7 @@ class Packs[B: Backup, P: OpenedPack](Protocol):
     def backups(self) -> list[B]:
         """The newest first."""
 
-    async def export(self) -> bytes: ...
+    async def export(self, file: Path) -> None: ...
 
     async def open_import(self, file: Path, name: str) -> P:
         """Check a pack that can come from anyone, with the name the streamer knows it by."""
@@ -136,7 +136,7 @@ class Packs[B: Backup, P: OpenedPack](Protocol):
     async def use(self, pack: P) -> None:
         """Replace the beast with this one, after backing it up."""
 
-    def close(self, pack: P) -> None:
+    async def close(self, pack: P) -> None:
         """Forget a pack that isn't used."""
 
 
