@@ -41,7 +41,7 @@ def add_admin[Command: EventCommand](
     """Add the admin GUI to the web app, at `/admin`. The address is the web app's own."""
 
     @ui.page("/")
-    def admin() -> None:
+    def admin(tab: str = "Live") -> None:
         ui.add_css(STYLE)
         with ui.element("div").classes("admin"):
             with ui.element("aside"):
@@ -52,6 +52,7 @@ def add_admin[Command: EventCommand](
                     beast,
                     lambda: commands_tab(store, mix_it_up, commands),
                     lambda: setup_tab(store, address, mix_it_up, program),
+                    tab,
                 )
 
     # The welcome message would announce NiceGUI's own address instead of ours.
@@ -67,8 +68,13 @@ def add_admin[Command: EventCommand](
 
 
 def _tabs(
-    store: Store, beast: LiveBeast, commands: Callable[[], None], setup: Callable[[], None]
+    store: Store,
+    beast: LiveBeast,
+    commands: Callable[[], None],
+    setup: Callable[[], None],
+    first: str,
 ) -> None:
+    """The tabs, with this one open if it exists."""
     contents: dict[str, Callable[[], None]] = {"Live": lambda: live_tab(store, beast)}
     if MOOD in store.settings.traits:
         contents["Moods"] = lambda: moods_tab(store)
@@ -80,7 +86,7 @@ def _tabs(
     with ui.tabs().props("align=left no-caps") as tabs:
         for name in contents:
             ui.tab(name)
-    with ui.tab_panels(tabs, value="Live", animated=False):
+    with ui.tab_panels(tabs, value=first if first in contents else "Live", animated=False):
         for name, content in contents.items():
             with ui.tab_panel(name):
                 content()

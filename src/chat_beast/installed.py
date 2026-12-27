@@ -11,8 +11,10 @@ from platformdirs import user_data_path, user_documents_path
 
 from chat_beast import windows
 from chat_beast.adapters.mix_it_up import DEVELOPER_API
-from chat_beast.app import DEFAULT_PORT, PortTaken, Program, beast_in, set_up_logging
-from chat_beast.config import BEAST_FILE, ConfigError
+from chat_beast.app import Program, beast_in, set_up_logging
+from chat_beast.config import BEAST_FILE, DEFAULT_PORT, AppSettingsStore, ConfigError
+from chat_beast.core.editing import EditError
+from chat_beast.server import PortTaken, next_free
 
 LOG_FILE = "chat-beast.log"
 MAX_LOG_BYTES = 1_000_000
@@ -29,21 +31,32 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = _parse(arguments)
     if not windows.is_first():
         # Usually the Start menu was used to get to the admin GUI.
-        webbrowser.open(f"http://localhost:{options.port}/admin")
+        port = options.port or windows.last_port() or DEFAULT_PORT
+        webbrowser.open(f"http://localhost:{port}/admin")
         return 0
     try:
         folder = _folder(options.folder or windows.chosen_folder())
-        program = Program(beast_in(folder), options.port, options.mix_it_up, saved_in=folder)
+        new_port = False
+        try:
+            program = _program(folder, options)
+        except PortTaken as error:
+            logger.warning("Can't start: %s", error)
+            if options.port:
+                raise
+            if not _change_port(folder, error):
+                return 1
+            new_port = True
+            program = _program(folder, options)
+        windows.remember_port(program.port)
         with windows.tray_icon(lambda: _open_admin(program), program.quit):
-            if not options.no_browser:
+            if new_port:
+                _open_admin(program, "?tab=Setup")  # It shows what has to be updated.
+            elif program.settings.open_admin and not options.no_browser:
                 _open_admin(program)  # It already listens, so the page waits until it's ready.
             program.run()
-    except (ConfigError, FolderProblem, PortTaken) as error:
+    except (ConfigError, EditError, FolderProblem, PortTaken) as error:
         logger.error("Can't start: %s", error)
-        advice = ""
-        if isinstance(error, PortTaken):
-            advice = "\n\nClose that program, or restart your computer, and try again."
-        windows.show_error(f"Chat Beast can't start.\n\n{error}{advice}")
+        windows.show_error(f"Chat Beast can't start.\n\n{error}")
         return 1
     except Exception as error:
         logger.exception("Stopped by an unexpected error")
@@ -57,10 +70,30 @@ def _parse(arguments: Sequence[str] | None) -> argparse.Namespace:
     """The options are for development. Streamers choose the folder in the installer."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--folder", type=Path)
-    parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--port", type=int)
     parser.add_argument("--mix-it-up", default=DEVELOPER_API)
     parser.add_argument("--no-browser", action="store_true")
     return parser.parse_args(arguments)
+
+
+def _program(folder: Path, options: argparse.Namespace) -> Program:
+    return Program(
+        beast_in(folder), options.port, options.mix_it_up, saved_in=folder, installed=True
+    )
+
+
+def _change_port(folder: Path, problem: PortTaken) -> bool:
+    """Ask whether to use another port from now on, as the Setup tab can't be opened (ADR 0048)."""
+    free = next_free(problem.port)
+    if not windows.ask(
+        f"{problem} Chat Beast needs it.\n\nShould Chat Beast use port {free} from now on? Then "
+        "you have to update the address in OBS and in Mix It Up. The page that opens shows how.\n\n"
+        "If you choose No, nothing changes and Chat Beast closes. You can close the other program, "
+        "or restart your computer, and start Chat Beast again."
+    ):
+        return False
+    AppSettingsStore(folder).change_port(free)
+    return True
 
 
 def _folder(chosen: Path | None) -> Path:
@@ -99,5 +132,5 @@ def _follow_documents(chosen: Path) -> Path:
     return moved
 
 
-def _open_admin(program: Program) -> None:
-    webbrowser.open(f"{program.address}/admin")
+def _open_admin(program: Program, query: str = "") -> None:
+    webbrowser.open(f"{program.address}/admin{query}")

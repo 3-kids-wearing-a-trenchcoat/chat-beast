@@ -1,13 +1,15 @@
 """The Setup tab of the admin GUI, used in Chromium."""
 
 import json
+import socket
 from pathlib import Path
 
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
 from chat_beast import __version__
-from conftest import Program
+from chat_beast.config import AppSettingsStore
+from conftest import Program, run_program
 
 pytestmark = pytest.mark.browser
 
@@ -142,3 +144,60 @@ def test_the_program_can_be_quit(setup: Page, program: Program) -> None:
     program.wait_for_exit()
     expect(setup.get_by_text("Chat Beast has stopped")).to_be_visible()
     expect(setup.get_by_text("Connection lost.")).to_be_hidden()
+
+
+def free_port() -> int:
+    with socket.create_server(("127.0.0.1", 0)) as listening:
+        port: int = listening.getsockname()[1]
+        return port
+
+
+def test_the_port_can_be_changed(chromium_page: Page, folder: Path) -> None:
+    old, new = free_port(), free_port()
+    AppSettingsStore(folder).change(port=old)
+    notice = chromium_page.get_by_role("group", name="The port changed")
+    done = chromium_page.get_by_role("button", name="I've updated them")
+    with run_program(folder, port=None) as program:
+        assert program.port == str(old)
+        chromium_page.goto(f"{program.address}/admin?tab=Setup")
+        field = chromium_page.get_by_role("spinbutton", name="Port")
+        change = chromium_page.get_by_role("button", name="Change port")
+        expect(field).to_have_value(str(old))
+        field.fill("80")
+        change.click()
+        expect(chromium_page.get_by_text("Choose a port from 1024 to 65535.")).to_be_visible()
+        expect(notice).to_have_count(0)
+
+        field.fill(str(new))
+        change.click()
+        expect(chromium_page.get_by_text("Choose a port from")).to_have_count(0)
+        expect(notice).to_contain_text(f"The port changed from {old} to {new}")
+        expect(notice).to_contain_text("Quit Chat Beast and start it again")
+        expect(notice).to_contain_text(f"http://localhost:{new}/beast")
+        expect(done).to_have_count(0)
+
+    with run_program(folder, port=None) as program:
+        assert program.port == str(new)
+        chromium_page.goto(f"{program.address}/admin?tab=Setup")
+        expect(notice).to_contain_text(f"change {old} to {new}")
+        expect(notice).not_to_contain_text("start it again")
+        done.click()
+        expect(notice).to_have_count(0)
+    assert AppSettingsStore(folder).settings.old_port is None
+
+
+def test_the_other_platforms_are_remembered(chromium_page: Page, folder: Path) -> None:
+    switch = chromium_page.get_by_role("switch", name=OTHER_PLATFORMS)
+    for before in (False, True):
+        with run_program(folder) as program:
+            chromium_page.goto(f"{program.address}/admin?tab=Setup")
+            expect(switch).to_be_checked(checked=before)
+            switch.click()
+            expect(switch).to_be_checked(checked=not before)
+            expect(event(chromium_page, "Generic → Channel Raided")).to_have_count(int(not before))
+    assert AppSettingsStore(folder).settings.other_platforms is False
+
+
+def test_only_the_installed_program_opens_the_page_by_itself(setup: Page) -> None:
+    expect(setup.get_by_role("button", name="Change port")).to_be_visible()
+    expect(setup.get_by_text("Open this page when Chat Beast starts")).to_have_count(0)

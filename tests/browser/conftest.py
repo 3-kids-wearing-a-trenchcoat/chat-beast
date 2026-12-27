@@ -75,10 +75,12 @@ def folder(tmp_path: Path) -> Path:
 
 
 @contextmanager
-def run_program(folder: Path, port: str = "0", mix_it_up: str = NO_MIX_IT_UP) -> Iterator[Program]:
-    """Run Chat Beast, by default on a free port."""
-    command = [sys.executable, "-m", "chat_beast", "--beast", str(folder), "--port", port]
-    command += ["--mix-it-up", mix_it_up]
+def run_program(
+    folder: Path, port: str | None = "0", mix_it_up: str = NO_MIX_IT_UP
+) -> Iterator[Program]:
+    """Run Chat Beast, by default on a free port. Without one, it's the one in its settings."""
+    command = [sys.executable, "-m", "chat_beast", "--beast", str(folder)]
+    command += ["--mix-it-up", mix_it_up, *(["--port", port] if port else [])]
     with subprocess.Popen(command, stderr=subprocess.PIPE, text=True) as process:
         try:
             program = Program(process)

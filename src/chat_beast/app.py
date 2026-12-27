@@ -2,10 +2,8 @@
 
 import argparse
 import contextlib
-import errno
 import logging
 import os
-import socket
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -17,12 +15,19 @@ from platformdirs import user_data_path
 from chat_beast import __version__
 from chat_beast.adapters.dummy import DummyAdapter
 from chat_beast.adapters.mix_it_up import DEVELOPER_API, MixItUp
-from chat_beast.config import IMAGES_FOLDER, BeastStore, ConfigError, copy_sample, load_beast
+from chat_beast.config import (
+    IMAGES_FOLDER,
+    AppSettings,
+    AppSettingsStore,
+    BeastStore,
+    ConfigError,
+    copy_sample,
+    load_beast,
+)
 from chat_beast.core.beast import Beast
+from chat_beast.core.editing import EditError
 from chat_beast.gui import add_admin
-from chat_beast.server import CommandRunner, Runner, create_app
-
-DEFAULT_PORT = 8420
+from chat_beast.server import CommandRunner, PortTaken, Runner, create_app, listen, why_not
 
 logger = logging.getLogger(__name__)
 
@@ -32,8 +37,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = _parse(arguments)
     set_up_logging()
     try:
-        folder = options.beast or beast_in(user_data_path("chat-beast", appauthor=False))
-        program = Program(folder, options.port, options.mix_it_up)
+        if options.beast:
+            program = Program(options.beast, options.port, options.mix_it_up)
+        else:
+            data = user_data_path("chat-beast", appauthor=False)
+            program = Program(beast_in(data), options.port, options.mix_it_up, saved_in=data)
     except ConfigError as error:
         print(f"Chat Beast can't start. {error}", file=sys.stderr)
         return 1
@@ -67,15 +75,20 @@ class Program:
     def __init__(
         self,
         beast: Path,
-        port: int = DEFAULT_PORT,
+        port: int | None = None,
         mix_it_up_address: str = DEVELOPER_API,
         saved_in: Path | None = None,
+        installed: bool = False,
     ) -> None:
-        """`saved_in` is the folder the streamer chose, if the beast's own folder is inside it."""
+        """`saved_in` is the folder for everything that's saved, if the beast's own folder is inside
+        it. Without a port, it's the one in the app settings."""
         self.folder = saved_in or beast
+        self.installed = installed
         settings = load_beast(beast)
-        self._sockets = _listen(port)
-        self.address = f"http://localhost:{self._sockets[0].getsockname()[1]}"
+        self._app_settings = AppSettingsStore(self.folder)
+        self._sockets = listen(self.settings.port if port is None else port)
+        self.port: int = self._sockets[0].getsockname()[1]
+        self.address = f"http://localhost:{self.port}"
         mix_it_up = MixItUp(self.address, mix_it_up_address)
         commands = CommandRunner(mix_it_up)
         runner = Runner(Beast(settings), outputs=[DummyAdapter().send], run_command=commands.run)
@@ -104,6 +117,26 @@ class Program:
         """Stop soon. Any thread may call this."""
         self._server.should_exit = True
 
+    @property
+    def settings(self) -> AppSettings:
+        return self._app_settings.settings
+
+    def change_port(self, port: int) -> None:
+        """Use another port from the next start on."""
+        if port != self.port and (problem := why_not(port)):
+            raise EditError(problem)
+        self._app_settings.change_port(port)
+
+    def addresses_updated(self) -> None:
+        """OBS and the bot have the new port."""
+        self._app_settings.change(old_port=None)
+
+    def set_other_platforms(self, other: bool) -> None:
+        self._app_settings.change(other_platforms=other)
+
+    def set_open_admin(self, opens: bool) -> None:
+        self._app_settings.change(open_admin=opens)
+
     def open_folder(self) -> None:
         """Show the folder with the saved data in the system's file manager."""
         if sys.platform == "win32":
@@ -127,7 +160,7 @@ def _parse(arguments: Sequence[str] | None) -> argparse.Namespace:
     )
     parser.add_argument("--beast", type=Path, metavar="FOLDER", help="use the beast in this folder")
     parser.add_argument(
-        "--port", type=int, default=DEFAULT_PORT, help="the local port (default: %(default)s)"
+        "--port", type=int, help="the local port (default: the one chosen in the Setup tab)"
     )
     parser.add_argument(
         "--mix-it-up",
@@ -136,26 +169,3 @@ def _parse(arguments: Sequence[str] | None) -> argparse.Namespace:
         help="where Mix It Up's Developer API is, for testing (default: %(default)s)",
     )
     return parser.parse_args(arguments)
-
-
-class PortTaken(Exception):
-    """Another program uses the port."""
-
-
-def _listen(port: int) -> list[socket.socket]:
-    """Listen on localhost only, for both IPv4 and IPv6: "localhost" can mean either."""
-    try:
-        sockets = [socket.create_server(("127.0.0.1", port))]
-        port = sockets[0].getsockname()[1]
-        try:
-            sockets.append(socket.create_server(("::1", port), family=socket.AF_INET6))
-        except OSError as error:
-            if error.errno == errno.EADDRINUSE:
-                sockets[0].close()
-                raise
-            logger.info("IPv6 isn't available, so only IPv4 is used")
-    except OSError as error:
-        in_use = error.errno == errno.EADDRINUSE
-        reason = "another program already uses it" if in_use else error.strerror
-        raise PortTaken(f"Port {port} can't be used: {reason}.") from error
-    return sockets

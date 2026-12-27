@@ -1,11 +1,12 @@
 """The Setup tab: adding the beast to OBS, connecting the stream bot (ADR 0033), and the program
 itself."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime
 
 from nicegui import ui
 
+from chat_beast.core.editing import EditError
 from chat_beast.core.rules import CommandError
 from chat_beast.gui.parts import (
     REFRESH_SECONDS,
@@ -22,13 +23,45 @@ DOWNLOADS = "https://github.com/3-kids-wearing-a-trenchcoat/chat-beast/releases"
 def setup_tab[Command: EventCommand](
     store: Store, address: str, mix_it_up: MixItUp[Command], program: Program
 ) -> None:
+    keep_fresh(lambda: program.settings.old_port, lambda: _new_port(program))
     ui.label("OBS").classes("heading")
     _obs(f"{address}/beast")
     ui.label("Mix It Up").classes("heading")
-    _MixItUpPart(store, mix_it_up)
+    _MixItUpPart(store, mix_it_up, program)
     _Commands(mix_it_up)
     ui.label("Chat Beast").classes("heading")
     _program(program)
+
+
+def _new_port(program: Program) -> None:
+    """What to update after the port has changed (ADR 0048)."""
+    old, port = program.settings.old_port, program.settings.port
+    if old is None:
+        return
+    url = f"http://localhost:{port}/beast"
+    with ui.element("div").classes("warning").props('role=group aria-label="The port changed"'):
+        ui.label(f"The port changed from {old} to {port}").classes("subheading")
+        ui.label("OBS and Mix It Up still have the old one, and can't reach the beast with it:")
+        with ui.element("ol").classes("steps"):
+            if program.port != port:
+                with ui.element("li"):
+                    ui.label("Quit Chat Beast and start it again. Then come back here.")
+            with ui.element("li"):
+                ui.label(
+                    "In OBS, open the properties of the beast's Browser Source and paste this URL:"
+                )
+                with ui.element("div").classes("buttons"):
+                    ui.label(url).classes("url")
+                    _copy_button("Copy new URL", url)
+            with ui.element("li"):
+                ui.label(
+                    "In Mix It Up, open each command that tells the beast about an event. In the "
+                    f"URL of its Web Request action, change {old} to {port}, and save it."
+                )
+        if program.port == port:
+            ui.button("I've updated them", on_click=lambda: _save(program.addresses_updated)).props(
+                "outline no-caps"
+            )
 
 
 def _obs(url: str) -> None:
@@ -48,9 +81,10 @@ def _obs(url: str) -> None:
 class _MixItUpPart[Command: EventCommand]:
     """The events to connect, those that the beast's triggers use first (ADR 0034)."""
 
-    def __init__(self, store: Store, mix_it_up: MixItUp[Command]) -> None:
+    def __init__(self, store: Store, mix_it_up: MixItUp[Command], program: Program) -> None:
         self._store = store
         self._mix_it_up = mix_it_up
+        others = program.settings.other_platforms
         self._statuses: dict[str, ui.label] = {}
         self._warnings: dict[str, ui.label] = {}
 
@@ -72,7 +106,9 @@ class _MixItUpPart[Command: EventCommand]:
         # Mix It Up's own Twitch events suit most streamers, so this stays in the background
         # (ADR 0035).
         self._generic = ui.switch(
-            "I also stream on platforms other than Twitch", value=self._generic_arrived()
+            "I also stream on platforms other than Twitch",
+            value=self._generic_arrived() if others is None else others,
+            on_change=lambda change: _save(lambda: program.set_other_platforms(change.value)),
         ).classes("hint")
         ui.label(
             "The files for raids, follows and subs now use Mix It Up's generic events, which cover "
@@ -84,7 +120,7 @@ class _MixItUpPart[Command: EventCommand]:
         ui.timer(REFRESH_SECONDS, self._update)
 
     def _generic_arrived(self) -> bool:
-        """Whether the streamer uses the generic events, as far as we know."""
+        """Whether the streamer uses the generic events, for as long as they haven't said so."""
         twitch = {command.label for command in self._mix_it_up.commands(generic=False)}
         return not self._mix_it_up.last_received.keys() <= twitch
 
@@ -175,7 +211,46 @@ def _program(program: Program) -> None:
         with ui.element("div").classes("buttons"):
             ui.label(str(program.folder)).classes("url")
             ui.button("Open folder", on_click=program.open_folder).props("outline no-caps")
+        ui.label("Port")
+        _port(program)
+    if program.installed:
+        ui.switch(
+            "Open this page when Chat Beast starts",
+            value=program.settings.open_admin,
+            on_change=lambda change: _save(lambda: program.set_open_admin(change.value)),
+        )
+        ui.label("When it's off, click the icon next to the clock to open this page.").classes(
+            "hint"
+        )
     ui.button("Quit Chat Beast", on_click=lambda: _ask_to_quit(program)).props("outline no-caps")
+
+
+def _port(program: Program) -> None:
+    def save() -> None:
+        try:
+            program.change_port(int(field.value or 0))
+        except EditError as error:
+            problem.set_text(str(error))
+        else:
+            problem.set_text("")
+            if program.settings.port != program.port:
+                ui.notify("Saved. The top of this page shows what to do next.")
+
+    with ui.element("div"):
+        with ui.element("div").classes("buttons"):
+            field = ui.number(value=program.settings.port, precision=0, format="%d").props(
+                'dense aria-label="Port"'
+            )
+            ui.button("Change port", on_click=save).props("outline no-caps")
+        ui.label("Only change it if another program needs this one.").classes("hint")
+        problem = ui.label().classes("rejected")
+
+
+def _save(change: Callable[[], None]) -> None:
+    try:
+        change()
+    except EditError as error:
+        ui.notify(str(error), type="negative")
 
 
 def _ask_to_quit(program: Program) -> None:

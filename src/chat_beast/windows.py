@@ -11,8 +11,10 @@ ICON = Path(__file__).with_name("icon.ico")
 MUTEX = "ChatBeastIsRunning"
 """The installer also looks for this name, so that it doesn't replace a running program."""
 REGISTRY_KEY = r"Software\Chat Beast"
-REGISTRY_VALUE = "Folder"
+FOLDER_VALUE = "Folder"
 """The installer writes the chosen folder here (ADR 0045)."""
+PORT_VALUE = "Port"
+"""The port of the running program, for when it's started again."""
 
 
 def chosen_folder() -> Path | None:
@@ -23,7 +25,7 @@ def chosen_folder() -> Path | None:
 
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, REGISTRY_KEY) as key:
-            return Path(str(winreg.QueryValueEx(key, REGISTRY_VALUE)[0]))
+            return Path(str(winreg.QueryValueEx(key, FOLDER_VALUE)[0]))
     except FileNotFoundError:
         return None
 
@@ -35,7 +37,29 @@ def remember_folder(folder: Path) -> None:
     import winreg
 
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, REGISTRY_KEY) as key:
-        winreg.SetValueEx(key, REGISTRY_VALUE, 0, winreg.REG_SZ, str(folder))
+        winreg.SetValueEx(key, FOLDER_VALUE, 0, winreg.REG_SZ, str(folder))
+
+
+def last_port() -> int | None:
+    """The port that was used last, or None if it never ran."""
+    if sys.platform != "win32":
+        raise NotImplementedError
+    import winreg
+
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, REGISTRY_KEY) as key:
+            return int(winreg.QueryValueEx(key, PORT_VALUE)[0])
+    except FileNotFoundError:
+        return None
+
+
+def remember_port(port: int) -> None:
+    if sys.platform != "win32":
+        raise NotImplementedError
+    import winreg
+
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, REGISTRY_KEY) as key:
+        winreg.SetValueEx(key, PORT_VALUE, 0, winreg.REG_DWORD, port)
 
 
 def is_first() -> bool:
@@ -55,6 +79,15 @@ def show_error(message: str) -> None:
         raise NotImplementedError
     error_icon, in_front = 0x10, 0x10000
     ctypes.windll.user32.MessageBoxW(None, message, NAME, error_icon | in_front)
+
+
+def ask(question: str) -> bool:
+    """Show a question and wait for Yes or No."""
+    if sys.platform != "win32":
+        raise NotImplementedError
+    yes_or_no, warning_icon, in_front, yes = 0x4, 0x30, 0x10000, 6
+    style = yes_or_no | warning_icon | in_front
+    return bool(ctypes.windll.user32.MessageBoxW(None, question, NAME, style) == yes)
 
 
 @contextmanager

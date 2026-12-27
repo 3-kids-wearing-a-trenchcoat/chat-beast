@@ -23,7 +23,7 @@ def test_a_taken_port_stops_it_with_a_message(
     with socket.create_server(("127.0.0.1", 0)) as taken:
         port = taken.getsockname()[1]
         assert main(["--beast", str(tmp_path / "beast"), "--port", str(port)]) == 1
-    assert f"Port {port} can't be used: another program" in capsys.readouterr().err
+    assert f"Another program is using port {port}." in capsys.readouterr().err
 
 
 def test_the_first_start_uses_a_copy_of_the_sample(tmp_path: Path) -> None:

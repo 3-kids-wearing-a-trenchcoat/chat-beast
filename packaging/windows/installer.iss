@@ -222,6 +222,8 @@ begin
   end;
   DeleteFile(AddBackslash(Folder) + 'chat-beast.log');
   DeleteFile(AddBackslash(Folder) + 'chat-beast.log.1');
+  DeleteFile(AddBackslash(Folder) + 'settings.json');
+  DelTree(AddBackslash(Folder) + '.settings.json.*', False, True, False);
   RemoveDir(Folder);
   RegDeleteKeyIncludingSubkeys(HKCU, '{#Key}');
 end;

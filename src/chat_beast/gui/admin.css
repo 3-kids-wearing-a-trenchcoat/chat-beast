@@ -81,6 +81,10 @@
   opacity: 0.7;
 }
 
+.hint + .q-btn {
+  margin-top: 12px;
+}
+
 .admin .warning {
   margin-bottom: 8px;
   padding: 8px 12px;

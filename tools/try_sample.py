@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 from chat_beast import app
-from chat_beast.config import copy_sample
+from chat_beast.config import DEFAULT_PORT, copy_sample
 
 
 def main() -> int:
@@ -19,7 +19,7 @@ def main() -> int:
         description="Run Chat Beast with a temporary copy of the sample beast."
     )
     parser.add_argument(
-        "--port", type=int, default=app.DEFAULT_PORT, help="the local port (default: %(default)s)"
+        "--port", type=int, default=DEFAULT_PORT, help="the local port (default: %(default)s)"
     )
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="chat-beast-") as temporary:
