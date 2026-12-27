@@ -1,5 +1,6 @@
 """The Triggers tab of the admin GUI, used in Chromium."""
 
+import time
 from pathlib import Path
 from typing import Any
 
@@ -155,8 +156,16 @@ def test_dragging_changes_the_rank_and_the_priority(admin: Page, folder: Path) -
     drag(admin, ANGRY, rows(admin, "Low priority").first, below=True)
     expect(rows(admin, "High priority")).to_have_text([SLEEP])
     expect(admin.get_by_role("group", name="Low priority").locator(".ranked")).to_have_count(2)
-    moved = next(trigger for trigger in saved(folder) if trigger.get("reward") == "Make it angry")
-    assert moved["priority"] == "low"
+
+    def priority() -> str:
+        found = (trigger for trigger in saved(folder) if trigger.get("reward") == "Make it angry")
+        return str(next(found)["priority"])
+
+    # The browser moves the row before the server has saved it.
+    deadline = time.monotonic() + 5
+    while priority() != "low" and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert priority() == "low"
 
 
 def test_a_request_cannot_be_dragged_into_the_overrides(admin: Page, folder: Path) -> None:
