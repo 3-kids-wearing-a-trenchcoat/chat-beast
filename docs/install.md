@@ -11,7 +11,8 @@ Chat Beast runs on 64-bit Windows. It's free, and needs no account.
    [newest version](https://github.com/3-kids-wearing-a-trenchcoat/chat-beast/releases/latest). It's listed under **Assets**.
 2. Run it. Windows may warn you first, [as explained below](#if-windows-warns-you).
 3. Choose where your beast is saved, or click **Next** to use the suggested folder in your documents.
-4. Click **Install**, then **Finish**.
+4. Choose whether you want a shortcut on your desktop, and click **Next**.
+5. Click **Install**, then **Finish**.
 
 Chat Beast starts and opens its [admin page](admin.md) in your browser, with a sample beast to try out. The next steps are
 adding your moods and connecting [OBS and Mix It Up](admin.md#connecting-obs-and-your-stream-bot-the-setup-tab).

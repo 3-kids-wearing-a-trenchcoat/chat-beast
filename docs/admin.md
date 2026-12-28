@@ -212,6 +212,14 @@ triggers, commands, and size and position.
 
 **Undo** brings your old beast back, as long as you haven't changed anything else since.
 
+### Starting a new beast
+
+**Start a new beast** gives you an empty one to build from nothing: a single mood called "neutral", and no groups, triggers or commands.
+Your current beast is backed up first, and **Undo** brings it back. Then:
+
+1. In the Moods tab, give "neutral" your own image, and add your other moods.
+2. In the Triggers tab, add a group, and then its triggers.
+
 ### Backups
 
 Chat Beast makes a backup each time another beast replaces yours. Click **Restore** next to one to go back to it. Your commands
@@ -246,11 +254,3 @@ below the events.
 3. If it's still missing, OBS may have trouble with your graphics card. In OBS, open **Settings → Advanced**, turn off
    **Enable Browser Source Hardware Acceleration** under **Sources**, and restart OBS. This applies to all your Browser
    Sources, and you can turn it back on at any time.
-
-### Starting a new beast
-
-**Start a new beast** gives you an empty one to build from nothing: a single mood called "neutral", and no groups, triggers or commands.
-Your current beast is backed up first, and **Undo** brings it back. Then:
-
-1. In the Moods tab, give "neutral" your own image, and add your other moods.
-2. In the Triggers tab, add a group, and then its triggers.
