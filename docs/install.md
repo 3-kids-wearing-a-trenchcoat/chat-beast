@@ -3,7 +3,8 @@
 > [!NOTE]
 > **Implemented.** Everything on this page works. It was tried on Windows 11.
 
-Chat Beast runs on 64-bit Windows. It's free, and needs no account.
+Chat Beast runs on 64-bit Windows. It's free, and needs no account. New to it? The [Quickstart](quickstart.md) takes you through
+installing it and everything after that.
 
 ## Install it
 

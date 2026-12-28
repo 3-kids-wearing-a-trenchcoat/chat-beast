@@ -27,6 +27,7 @@ theme:
 
 nav:
   - Home: index.md
+  - Quickstart: quickstart.md
   - Install: install.md
   - The admin page: admin.md
   - Connect Mix It Up: mix-it-up.md

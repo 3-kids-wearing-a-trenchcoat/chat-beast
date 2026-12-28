@@ -137,6 +137,9 @@ From [ADR 0004](decisions/0004-python-stack.md):
 * **The dummy Mix It Up** (`tools/dummy_mix_it_up.py`), to try the Commands tab without Windows. It listens where Mix It Up's
   Developer API would, and prints each command that is run with the values it gets. The automated tests use it too, on another
   port: `chat-beast --mix-it-up ADDRESS` says where to find it.
+* **The screenshot script** (`tools/take_screenshots.py`), to take the pictures of the admin page in `docs/images/quickstart/`
+  again after a change to how it looks. The pictures of OBS, Mix It Up and the installer there are taken by hand: crop them
+  tightly, and cover names of accounts and users.
 * **OBS Studio**, for checks in the real environment ([below](#checking-the-overlay-in-obs)). On Arch, the repository
   package (`obs-studio`) includes Browser Source.
 

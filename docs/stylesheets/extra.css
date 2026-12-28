@@ -17,3 +17,8 @@
   -webkit-mask-image: var(--md-admonition-icon--important);
   mask-image: var(--md-admonition-icon--important);
 }
+
+/* Screenshots with a white background would run into the page. */
+.md-typeset img {
+  border: 1px solid var(--md-default-fg-color--lighter);
+}

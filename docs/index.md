@@ -5,7 +5,7 @@ point redeems, Bits, subs, raids, donations, or just by using emotes in chat, an
 asks for, decided the way you choose.
 
 > [!NOTE]
-> **Ready to use,** on Windows: [install Chat Beast](install.md). Features marked *planned* don't exist yet.
+> **Ready to use,** on Windows: start with the [Quickstart](quickstart.md). Features marked *planned* don't exist yet.
 
 ## What it does
 
@@ -28,7 +28,7 @@ asks for, decided the way you choose.
 * **OBS Studio**: the beast appears as a Browser Source.
 * **A stream bot**: [Mix It Up](https://mixitup.bot/) is supported first; others are planned.
 
-[Install Chat Beast](install.md) first. How to set up and test your beast is on [the admin page](admin.md). To let your chat control it,
-[connect Mix It Up](mix-it-up.md).
+The [Quickstart](quickstart.md) takes you from here to a beast that reacts to your chat. The other pages have the details:
+[installing and updating](install.md), [the admin page](admin.md), and [connecting Mix It Up](mix-it-up.md).
 
 Words used in these docs are explained in the [Glossary](glossary.md).
