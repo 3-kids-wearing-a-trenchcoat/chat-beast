@@ -117,14 +117,12 @@ def test_other_platforms_get_the_generic_events(setup: Page, program: Program) -
     expect(setup.get_by_role("switch", name=OTHER_PLATFORMS)).to_be_checked()
 
 
-def test_a_donation_without_its_currency_says_so(setup: Page, program: Program) -> None:
+def test_a_donation_can_arrive_without_its_currency(setup: Page, program: Program) -> None:
     setup.request.get(
         f"{program.address}/event?kind=donation&amount=12.34&unit=$donationcurrency&label=donation"
     )
     setup.get_by_role("tab", name="Live").click()
-    expect(setup.locator(".event").first).to_contain_text(
-        "Donation: 12.34 (the currency is missing)"
-    )
+    expect(setup.locator(".event").first).to_contain_text("Donation: 12.34")
 
 
 def test_the_version_and_the_folder_are_shown(setup: Page, folder: Path) -> None:

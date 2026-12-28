@@ -303,9 +303,6 @@ class _TriggerForm:
         self._name = ui.input("Name of the event", value=data.get("name", ""))
         self._bits = _Limits("Bits", data.get("minimum_bits"), data.get("maximum_bits"))
         self._viewers = _Limits("viewers", data.get("minimum_viewers"), data.get("maximum_viewers"))
-        with ui.element("div") as donation:
-            self._amount = _Limits("amount", data.get("minimum_amount"), data.get("maximum_amount"))
-            self._currency = ui.input("Currency, such as USD", value=data.get("currency") or "")
         with ui.element("div") as emotes:
             self._emote_rows = ui.element("div")
             for emote, mood in data.get("emotes", {"": None}).items():
@@ -316,7 +313,6 @@ class _TriggerForm:
             "custom": self._name,
             "cheer": self._bits.element,
             "raid": self._viewers.element,
-            "donation": donation,
             "emotes": emotes,
         }
         for kind, field in fields.items():
@@ -405,12 +401,6 @@ class _TriggerForm:
                 data["minimum_bits"], data["maximum_bits"] = self._bits.checked()
             case "raid":
                 data["minimum_viewers"], data["maximum_viewers"] = self._viewers.checked()
-            case "donation":
-                limits = self._amount.checked()
-                data["minimum_amount"], data["maximum_amount"] = limits
-                if limits != (None, None):
-                    problem = "Give the currency of the amount."
-                    data["currency"] = _filled_in(self._currency, problem).upper()
             case "emotes":
                 data["emotes"] = self._linked_emotes()
         if kind != "emotes":

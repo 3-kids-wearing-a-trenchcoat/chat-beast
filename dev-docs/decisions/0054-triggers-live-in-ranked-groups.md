@@ -4,6 +4,7 @@
 [ADR 0018](0018-one-action-per-trigger.md). Amends [ADR 0007](0007-state-decided-by-pluggable-decision-modes.md),
 [ADR 0010](0010-decision-modes-keep-their-own-state.md), [ADR 0014](0014-priority-levels-and-the-starter-mode-rules.md) and
 [ADR 0029](0029-the-vote-meter-is-part-of-the-overlay.md).
+Amended by [ADR 0057](0057-all-donations-count-the-same.md): donations have no minimum or maximum.
 
 ## Context
 

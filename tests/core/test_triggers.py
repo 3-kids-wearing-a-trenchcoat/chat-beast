@@ -5,7 +5,6 @@ from chat_beast.core.events import Amount, EventKind, StandardEvent, User
 from chat_beast.core.requests import Request
 from chat_beast.core.triggers import (
     CheerTrigger,
-    DonationTrigger,
     EmotesTrigger,
     RedeemTrigger,
     TriggerSettings,
@@ -101,7 +100,6 @@ def test_without_conditions_every_event_of_the_kind_counts(kind: EventKind) -> N
     [
         ("cheer", "bits", {"minimum_bits": 100}),
         ("raid", "viewers", {"minimum_viewers": 100}),
-        ("donation", "USD", {"minimum_amount": 100, "currency": "usd"}),
     ],
 )
 def test_a_minimum_needs_enough_of_the_right_unit(
@@ -113,16 +111,10 @@ def test_a_minimum_needs_enough_of_the_right_unit(
     assert not fires(StandardEvent(kind=kind), kind, **conditions)
 
 
-@pytest.mark.parametrize(
-    ("kind", "unit", "extra"),
-    [("cheer", "bits", {}), ("raid", "viewers", {}), ("donation", "USD", {"currency": "USD"})],
-)
-def test_a_maximum_leaves_larger_amounts_to_other_triggers(
-    kind: EventKind, unit: str, extra: dict[str, object]
-) -> None:
-    what = "amount" if kind == "donation" else unit
-    up_to = {**extra, f"maximum_{what}": 999}
-    between = {**up_to, f"minimum_{what}": 100}
+@pytest.mark.parametrize(("kind", "unit"), [("cheer", "bits"), ("raid", "viewers")])
+def test_a_maximum_leaves_larger_amounts_to_other_triggers(kind: EventKind, unit: str) -> None:
+    up_to = {f"maximum_{unit}": 999}
+    between = {**up_to, f"minimum_{unit}": 100}
     results = [
         (
             fires(with_amount(kind, value, unit), kind, **up_to),
@@ -140,24 +132,17 @@ def test_a_maximum_below_the_minimum_is_a_mistake() -> None:
     assert fires(with_amount("cheer", 100, "bits"), "cheer", minimum_bits=100, maximum_bits=100)
 
 
-def test_a_donation_without_its_currency_reaches_no_minimum() -> None:
-    donation = StandardEvent(kind="donation", amount=Amount(value=100))
-    assert fires(donation, "donation")
-    assert not fires(donation, "donation", minimum_amount=5, currency="USD")
+@pytest.mark.parametrize("unit", [None, "USD", "EUR"])
+def test_every_donation_counts_the_same(unit: str | None) -> None:
+    for value in (0.01, 1000):
+        donation = StandardEvent(kind="donation", amount=Amount(value=value, unit=unit))
+        assert fires(donation, "donation")
 
 
 def test_a_custom_event_matches_by_name() -> None:
     assert fires(StandardEvent(kind="custom", name=" DANCE "), "custom", name="Dance")
     assert not fires(StandardEvent(kind="custom", name="sing"), "custom", name="Dance")
     assert not fires(StandardEvent(kind="custom"), "custom", name="Dance")
-
-
-@pytest.mark.parametrize(
-    "conditions", [{"minimum_amount": 5}, {"maximum_amount": 5}, {"currency": "USD"}]
-)
-def test_a_donations_limits_and_currency_need_each_other(conditions: dict[str, object]) -> None:
-    with pytest.raises(ValidationError, match="a currency need each other"):
-        fires(StandardEvent(kind="donation"), "donation", **conditions)
 
 
 @pytest.mark.parametrize(
@@ -172,7 +157,6 @@ def test_a_donations_limits_and_currency_need_each_other(conditions: dict[str, o
         {"type": "raid"},
         {"type": "raid", "minimum_viewers": 50},
         {"type": "donation"},
-        {"type": "donation", "minimum_amount": 7.5, "currency": "EUR"},
         {"type": "sub"},
         {"type": "follow"},
         {"type": "custom", "name": "boss fight"},
@@ -201,16 +185,7 @@ def test_there_is_an_example_for_each_emote() -> None:
             False,
         ),
         ({"type": "raid", "minimum_viewers": 5}, {"type": "raid", "minimum_viewers": 9}, False),
-        (
-            {"type": "donation"},
-            {"type": "donation", "minimum_amount": 5, "currency": "USD"},
-            False,
-        ),
-        (
-            {"type": "donation", "minimum_amount": 5, "currency": "usd"},
-            {"type": "donation", "minimum_amount": 5, "currency": "USD"},
-            True,
-        ),
+        ({"type": "donation"}, {"type": "donation"}, True),
         ({"type": "redeem", "reward": "Hug"}, {"type": "redeem", "reward": "hug "}, True),
         ({"type": "custom", "name": "Boss"}, {"type": "custom", "name": "boss"}, True),
         ({"type": "sub"}, {"type": "sub"}, True),
@@ -230,15 +205,7 @@ def test_a_general_trigger_includes_a_specific_one(
     assert not EMOTES.includes(first)
 
 
-def test_different_currencies_and_names_do_not_include_each_other() -> None:
-    dollars = DonationTrigger(
-        type="donation",
-        lasts_seconds=5,
-        value="happy",
-        minimum_amount=5,
-        currency="USD",
-    )
-    assert not dollars.includes(dollars.model_copy(update={"currency": "EUR"}))
+def test_different_names_do_not_include_each_other() -> None:
     assert not REDEEM.includes(REDEEM.model_copy(update={"reward": "Hug"}))
 
 

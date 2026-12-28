@@ -97,8 +97,6 @@ Names can only have letters and digits. If a command uses a value that you didn'
 
 * **"Nothing received" after a test:** make sure Chat Beast is running, and that the event's command in Mix It Up is switched
   on and has the "Chat Beast" action.
-* **Donations don't fire a trigger with a minimum:** some donation services don't give the currency, and the Live tab then
-  says that it's missing. Such donations only fire triggers without a minimum amount.
 * **BetterTTV, FrankerFaceZ and 7TV emotes:** these work without any settings in Mix It Up.
 * **You changed the port:** Mix It Up still uses the old address. The top of the Setup tab shows what to update.
 

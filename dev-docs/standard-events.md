@@ -34,7 +34,8 @@ Inside the beast, an event looks like this:
 * `kind` is the only required field: `chat`, `redeem`, `cheer`, `sub`, `raid`, `follow`, `donation` or `custom`.
 * Every other field is optional. That is what absorbs differences between bots.
 * An `amount` has the `unit` triggers expect: `bits` for a cheer, `viewers` for a raid, `points` for a redeem, and a
-  currency code such as `USD` for a donation.
+  currency code such as `USD` for a donation, if it's known. Donation triggers don't look at the amount
+  ([ADR 0057](decisions/0057-all-donations-count-the-same.md)).
 * `custom` events carry a `name` chosen by the streamer, so anything we never modeled can still drive the beast.
 * `extras` is a flat string-to-string map. The core never interprets it, though a generic trigger condition ("field
   X contains Y") may check it. Fields that prove generally useful are promoted into the schema, with a schema
@@ -60,8 +61,7 @@ Bots send an event as a GET request to the beast's local `/event` endpoint, with
 
 * Empty values count as missing, and so do values that are only a placeholder the bot didn't fill in, such as `$message`:
   a `$`, then a letter, then only letters and digits ([ADR 0032](decisions/0032-unfilled-placeholders-count-as-missing.md)).
-* An amount needs a unit, except for a donation, as some services don't give the currency. Such a donation only fires
-  triggers without a minimum amount.
+* An amount needs a unit, except for a donation, as most donations arrive without their currency.
 * An invalid event, e.g. with an unknown `kind` or an amount that isn't a number, is rejected whole, with a clear
   reason.
 * A valid event gets an "accepted" reply immediately, before it's processed.
@@ -76,7 +76,7 @@ Differences between bots are resolved in the adapters, never in the core:
 | Emote detail varies (names, objects, or none) | `emotes` is an optional list of names. Emote triggers always check the words in `text` too, since lists can be incomplete ([ADR 0030](decisions/0030-the-words-of-a-message-count-as-emotes.md)). |
 | Platform names vary in upper and lower case | They're made lower case. |
 | Identity varies (ids or names, per platform) | A requester is identified by platform and id, falling back to name (the vote mode's one-request-per-chatter rule relies on it). |
-| Amounts mean different things (Bits, USD, EUR, points, gift counts) | Always `{value, unit}`; currencies are never converted; triggers set conditions on the unit. |
+| Amounts mean different things (Bits, USD, EUR, points, gift counts) | Always `{value, unit}`; currencies are never converted; triggers with a minimum or maximum need the right unit. |
 | Double events (a mass gift plus the individual gifts) | The adapter decides what counts; the core assumes no duplicates. |
 | Rewards identified by id or by name | Triggers match on the reward name. |
 | Coverage (a bot forwards only what the streamer set up) | The GUI shows recently received events, so gaps are visible. |

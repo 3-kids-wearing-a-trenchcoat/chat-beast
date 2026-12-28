@@ -1,6 +1,6 @@
 # 0019. One trigger type for each kind of event
 
-**Status:** Accepted (2026-12-20).
+**Status:** Accepted (2026-12-20). Amended by [ADR 0057](0057-all-donations-count-the-same.md): donations have no minimum amount.
 
 ## Context
 

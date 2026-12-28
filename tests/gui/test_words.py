@@ -15,7 +15,7 @@ from chat_beast.gui.words import describe_event, describe_request, describe_rule
         (StandardEvent(kind="custom", name="boss fight"), "boss fight"),
         (StandardEvent(kind="raid", amount=Amount(value=1500, unit="viewers")), "1,500 viewers"),
         (StandardEvent(kind="donation", amount=Amount(value=7.5, unit="EUR")), "7.50 EUR"),
-        (StandardEvent(kind="donation", amount=Amount(value=5)), "5 (the currency is missing)"),
+        (StandardEvent(kind="donation", amount=Amount(value=5)), "5"),
     ],
 )
 def test_events_are_described_by_what_matters(event: StandardEvent, words: str) -> None:
@@ -44,10 +44,7 @@ def test_requests_say_what_and_for_how_long() -> None:
             {"type": "cheer", "minimum_bits": 100, "maximum_bits": 999},
             "Cheer of 100 to 999 Bits → happy for 5 s",
         ),
-        (
-            {"type": "donation", "minimum_amount": 2.5, "currency": "EUR"},
-            "Donation of 2.50+ EUR → happy for 5 s",
-        ),
+        ({"type": "donation"}, "Any donation → happy for 5 s"),
         ({"type": "redeem", "reward": "Hug"}, 'Redeem "Hug" → happy for 5 s'),
         ({"type": "custom", "name": "boss"}, 'Custom event "boss" → happy for 5 s'),
         ({"type": "sub"}, "Any sub → happy for 5 s"),

@@ -168,36 +168,19 @@ class RaidTrigger(_SingleValueTrigger):
 
 
 class DonationTrigger(_SingleValueTrigger):
-    """A donation. Currencies aren't converted, so limits only count for their own currency."""
+    """Any donation. Its amount doesn't matter, as most donations arrive without their currency
+    (ADR 0057)."""
 
     type: Literal["donation"]
-    minimum_amount: Limit = None
-    maximum_amount: Limit = None
-    currency: str | None = Field(default=None, min_length=1)
-    """The currency's code, such as USD."""
-
-    @model_validator(mode="after")
-    def _check_limits(self) -> Self:
-        if self._limits.any == (self.currency is None):
-            raise ValueError("a minimum or maximum amount and a currency need each other")
-        self._limits.check()
-        return self
-
-    @property
-    def _limits(self) -> "_Limits":
-        return _Limits(self.minimum_amount, self.maximum_amount, self.currency)
 
     def _example(self) -> StandardEvent:
-        amount = self._limits.example(5)
-        return StandardEvent(
-            kind="donation", amount=amount.model_copy(update={"unit": self.currency or "USD"})
-        )
+        return StandardEvent(kind="donation")
 
     def _matches(self, event: StandardEvent) -> bool:
-        return event.kind == "donation" and self._limits.match(event)
+        return event.kind == "donation"
 
     def includes(self, other: "TriggerSettings") -> bool:
-        return isinstance(other, DonationTrigger) and self._limits.include(other._limits)
+        return isinstance(other, DonationTrigger)
 
 
 class SubTrigger(_SingleValueTrigger):
@@ -255,7 +238,7 @@ class _Limits:
 
     minimum: float | None
     maximum: float | None
-    unit: str | None
+    unit: str
 
     @property
     def any(self) -> bool:
@@ -278,20 +261,15 @@ class _Limits:
         )
 
     def include(self, other: "_Limits") -> bool:
-        """Whether every amount within the other limits is also within these."""
-        if not self.any:
-            return True
-        return (
-            _same_name(self.unit, other.unit)
-            and (
-                self.minimum is None
-                or (other.minimum is not None and self.minimum <= other.minimum)
-            )
-            and (
-                self.maximum is None
-                or (other.maximum is not None and self.maximum >= other.maximum)
-            )
+        """Whether every amount within the other limits, which have the same unit, is also within
+        these."""
+        above = self.minimum is None or (
+            other.minimum is not None and self.minimum <= other.minimum
         )
+        below = self.maximum is None or (
+            other.maximum is not None and self.maximum >= other.maximum
+        )
+        return above and below
 
     def example(self, usual: float) -> Amount:
         """An amount within the limits, which is the usual one if possible."""

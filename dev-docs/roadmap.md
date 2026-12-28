@@ -193,17 +193,17 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Waypoints: spots on the screen the streamer defines, which triggers or votes send the beast to | After the starter set. The overlay already covers the whole stream ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)). |
 | Wandering: the beast strolls around by itself, between waypoints or within an area | After waypoints. |
 | Actions beside the mood: a redeem makes the beast bounce around the screen like a DVD screensaver, while its expression still follows the emotes | A trait of its own. Needs smarter handling of the beast's position on the screen, like waypoints and wandering. |
+| Donation triggers that depend on the amount, such as "5 USD or more" | Mix It Up doesn't pass on the currency of most donations ([ADR 0057](decisions/0057-all-donations-count-the-same.md)). Needs a way to know it, such as a setting for the currency to assume. |
 | Integrations beyond Mix It Up (Streamer.bot first) | After the Mix It Up path works end to end. |
 | A Linux version, as an AppImage: one file for nearly all distros | Together with the first integration of a bot that supports Linux, such as Firebot, as Mix It Up is Windows-only. A trial build with PyInstaller started on Arch Linux (2026-12-27). Still needed: replacements for `windows.py`, and a way to quit without a tray icon, which GNOME doesn't show. |
 | A built-in platform connection, for streamers without a bot | Only if streamers ask for it. |
 
 ## Open questions
 
-* **Real redeems, cheers, raids, subs, follows and donations:** only simulated ones were tested. We don't know what an
-  anonymous cheer or gift sends as the user, which donation services give the currency, or whether a real mass gift arrives
-  once, as Mix It Up's docs say. Redeems and Bits need an Affiliate or Partner channel.
-* **The platform of real events:** whether `$streamingplatform` is the same for a chatter's messages, redeems and donations.
-  If it isn't, they count as different chatters in a vote.
+* **Real redeems, cheers, raids, subs, follows and donations:** only simulated ones were tested, and this stays so for now. Twitch's
+  own test events can't reach Mix It Up, and real ones need a second account, a live stream, or an Affiliate or Partner
+  channel. We don't know what an anonymous cheer or gift sends as the user, or whether a real mass gift arrives once, as Mix It Up's
+  docs say.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel
   points and Bits need it).
 

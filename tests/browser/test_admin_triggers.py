@@ -164,6 +164,18 @@ def test_limits_for_amounts(admin: Page, form: Locator, folder: Path) -> None:
     assert saved(folder, "Thanks")[0]["maximum_bits"] == 999
 
 
+def test_any_donation_counts(admin: Page, form: Locator, program: Program, folder: Path) -> None:
+    admin.get_by_role("button", name="Add trigger").click()
+    choose(admin, form, "When", "Someone donates")
+    expect(form.get_by_label("Minimum").filter(visible=True)).to_have_count(0)
+    choose(admin, form, "Change the mood to", "happy")
+    form.get_by_role("button", name="Save").click()
+    expect(rows(admin, "Thanks")).to_have_text(["Any donation → happy for 2 min", RAID])
+    assert saved(folder, "Thanks")[0].keys() == {"type", "value", "lasts_seconds"}
+    program.dummy_bot("event", "kind=donation", "user=Ann", "amount=0.5")
+    expect(admin.get_by_text("Mood: happy")).to_be_visible()
+
+
 def test_duplicating_warns_that_the_lower_one_never_counts(admin: Page, form: Locator) -> None:
     admin.get_by_role("button", name=ANGRY, exact=True).click()
     form.get_by_role("button", name="Duplicate").click()

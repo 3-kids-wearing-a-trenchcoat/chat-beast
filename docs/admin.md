@@ -45,7 +45,6 @@ It helps when the beast doesn't react as you expect:
   [connected in Mix It Up](mix-it-up.md#check-that-it-works).
 * **"Rejected":** it arrived, but something in it was missing or wrong. The reason is given.
 * **"No trigger fired":** it arrived, but none of your triggers match it. Compare its name or amount with your trigger.
-* **"The currency is missing":** the donation service didn't give one, so only triggers without a minimum amount react.
 * **A trigger is listed, but the beast shows another mood:** a higher group may be showing something, or the trigger's own group has
   chosen another request. See [what beats what](#what-beats-what).
 
@@ -106,8 +105,8 @@ To delete a group, open it and click **Delete**. If it has triggers, you choose 
 Click a trigger to change it, or **Add trigger** for a new one. Choose what sets it off, the mood, how long it lasts, and its group. In
 the form of a trigger, you can also duplicate or delete it. **Undo** brings a deleted trigger back.
 
-For cheers, raids and donations, you can set a minimum, a maximum or both. Leave them empty so that every one counts. This way, "Cheer
-of 1 to 999 Bits" can be in one group and "Cheer of 1,000+ Bits" in a higher one.
+For cheers and raids, you can set a minimum, a maximum or both. Leave them empty so that every one counts. This way, "Cheer
+of 1 to 999 Bits" can be in one group and "Cheer of 1,000+ Bits" in a higher one. Donations all count the same, whatever their amount.
 
 For emotes, type each name exactly as it's written in chat, including capital letters. BetterTTV, FrankerFaceZ and 7TV
 emotes work too. If a message has several of your emotes, the last one counts. An ordinary word that's spelled exactly the

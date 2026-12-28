@@ -72,8 +72,8 @@ def _condition(trigger: TriggerSettings) -> str:
             return _with_limits("cheer", minimum, maximum, "Bits")
         case RaidTrigger(minimum_viewers=minimum, maximum_viewers=maximum):
             return _with_limits("raid", minimum, maximum, "viewers")
-        case DonationTrigger(minimum_amount=minimum, maximum_amount=maximum, currency=currency):
-            return _with_limits("donation", minimum, maximum, currency)
+        case DonationTrigger():
+            return "Any donation"
         case SubTrigger():
             return "Any sub"
         case FollowTrigger():
@@ -82,7 +82,7 @@ def _condition(trigger: TriggerSettings) -> str:
             return f'Custom event "{name}"'
 
 
-def _with_limits(event: str, minimum: float | None, maximum: float | None, unit: str | None) -> str:
+def _with_limits(event: str, minimum: float | None, maximum: float | None, unit: str) -> str:
     if minimum is not None and maximum is not None:
         amount = f"{_number(minimum)} to {_number(maximum)}"
     elif minimum is not None:
@@ -95,7 +95,7 @@ def _with_limits(event: str, minimum: float | None, maximum: float | None, unit:
 
 
 def _amount(amount: Amount) -> str:
-    return f"{_number(amount.value)} {amount.unit or '(the currency is missing)'}"
+    return f"{_number(amount.value)} {amount.unit or ''}".rstrip()
 
 
 def _duration(seconds: float) -> str:

@@ -45,7 +45,7 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0016](0016-config-as-json-in-one-folder-per-beast.md) | The config is JSON, in one folder per beast | Accepted, amended by [0045](0045-the-installer-asks-where-the-beast-is-saved.md) |
 | [0017](0017-triggers-are-ranked-by-their-order.md) | Triggers are ranked by their order in the list | Superseded by [0054](0054-triggers-live-in-ranked-groups.md) |
 | [0018](0018-one-action-per-trigger.md) | A trigger has one action: a request or an override | Superseded by [0054](0054-triggers-live-in-ranked-groups.md) |
-| [0019](0019-one-trigger-type-per-kind-of-event.md) | One trigger type for each kind of event | Accepted |
+| [0019](0019-one-trigger-type-per-kind-of-event.md) | One trigger type for each kind of event | Accepted, amended by [0057](0057-all-donations-count-the-same.md) |
 | [0020](0020-admin-gui-in-tabs-beside-the-live-beast.md) | The admin GUI has tabs beside an always visible beast | Accepted |
 | [0021](0021-simulated-events-act-on-the-real-beast.md) | Simulated events act on the real beast | Accepted |
 | [0022](0022-the-overlay-covers-the-whole-stream.md) | The overlay covers the whole stream, with the beast placed on it | Accepted |
@@ -58,7 +58,7 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0029](0029-the-vote-meter-is-part-of-the-overlay.md) | The vote meter is part of the overlay, and triggers can bring it up | Accepted, amended by [0054](0054-triggers-live-in-ranked-groups.md) |
 | [0030](0030-the-words-of-a-message-count-as-emotes.md) | The words of a message always count as emotes | Accepted |
 | [0031](0031-the-streamer-docs-are-published-by-github-actions.md) | The streamer docs are published by GitHub Actions | Accepted |
-| [0032](0032-unfilled-placeholders-count-as-missing.md) | Unfilled placeholders count as missing | Accepted |
+| [0032](0032-unfilled-placeholders-count-as-missing.md) | Unfilled placeholders count as missing | Accepted, amended by [0057](0057-all-donations-count-the-same.md) |
 | [0033](0033-a-setup-tab-for-obs-and-the-stream-bot.md) | A Setup tab for OBS and the stream bot | Accepted |
 | [0034](0034-mix-it-up-files-are-offered-in-one-list-of-events.md) | Mix It Up files are offered in one list of events | Accepted |
 | [0035](0035-twitch-events-by-default-generic-ones-on-request.md) | Twitch events by default, generic ones on request | Accepted |
@@ -80,6 +80,7 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0051](0051-backups-keep-the-links-to-commands.md) | Backups keep the links to commands | Accepted |
 | [0052](0052-beast-packs-are-zip-files-with-their-own-tab.md) | Beast packs are ZIP files, with their own tab | Accepted |
 | [0053](0053-the-installer-recognizes-an-installed-version.md) | The installer recognizes an installed version | Accepted |
-| [0054](0054-triggers-live-in-ranked-groups.md) | Triggers live in ranked groups, each with its own decision mode | Accepted |
+| [0054](0054-triggers-live-in-ranked-groups.md) | Triggers live in ranked groups, each with its own decision mode | Accepted, amended by [0057](0057-all-donations-count-the-same.md) |
 | [0055](0055-groups-are-edited-in-the-triggers-tab.md) | Groups are edited in the Triggers tab | Accepted |
 | [0056](0056-a-new-beast-starts-empty.md) | A new beast starts empty | Accepted |
+| [0057](0057-all-donations-count-the-same.md) | All donations count the same | Accepted |
