@@ -157,6 +157,8 @@ With Mix It Up 1.9.5 and 1.9.6 on Windows 11, on 2026-12-24 and 2026-12-25:
   the path of a sound file. The admin GUI showed the right problem for a command that was turned off or deleted, and for
   Mix It Up being closed, which took about 2.4 seconds to notice. That scene and source names are filled in too is only known from
   [Mix It Up's source code](https://github.com/MixItUpBot/Desktop).
+* **Groups of triggers** (2026-12-28, Mix It Up 1.9.6 and the installed program): an emote, a redeem, a donation without a currency and
+  a raid, run through the Developer API. The groups took over from each other in the right order, also in OBS.
 
 Still to verify: see [Open questions](roadmap.md#open-questions).
 
