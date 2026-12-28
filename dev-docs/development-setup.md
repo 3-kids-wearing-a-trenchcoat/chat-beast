@@ -87,7 +87,8 @@ Work happens on `dev`. `main` only changes through pull requests, and merging on
 ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)):
 
 1. On `dev`, raise `__version__` in `src/chat_beast/__init__.py`, and commit it.
-2. Open a pull request from `dev` into `main`. GitHub runs the tests on Windows and builds the installer.
+2. Open a pull request from `dev` into `main`. GitHub runs the tests on Windows and, if the
+   program changed, builds the installer.
 3. Try that installer: on the pull request's **Checks** tab, open **Release** and download **installer** under **Artifacts**.
 4. Merge it. The version then appears on the Releases page, with the installer, a tag and a list of changes.
 

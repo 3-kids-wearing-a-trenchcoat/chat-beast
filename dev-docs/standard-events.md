@@ -37,8 +37,8 @@ Inside the beast, an event looks like this:
   currency code such as `USD` for a donation, if it's known. Donation triggers don't look at the amount
   ([ADR 0057](decisions/0057-all-donations-count-the-same.md)).
 * `custom` events carry a `name` chosen by the streamer, so anything we never modeled can still drive the beast.
-* `extras` is a flat string-to-string map. The core never interprets it, though a generic trigger condition ("field
-  X contains Y") may check it. Fields that prove generally useful are promoted into the schema, with a schema
+* `extras` is a flat string-to-string map. The core never interprets it. A generic trigger condition ("field
+  X contains Y") could check it later. Fields that prove generally useful are promoted into the schema, with a schema
   version bump.
 
 ## Sending an event
@@ -53,6 +53,7 @@ Bots send an event as a GET request to the beast's local `/event` endpoint, with
 | Query field | Event field |
 |---|---|
 | `kind`, `platform`, `text`, `reward`, `name` | The same name |
+| `schema` | The same name. Not needed: without it, it's 1. |
 | `user_id`, `user` | `user.id`, `user.name` |
 | `emotes` | `emotes`, as a comma-separated list of names |
 | `amount`, `unit` | `amount.value`, `amount.unit` |

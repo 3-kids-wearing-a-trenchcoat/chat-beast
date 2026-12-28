@@ -4,7 +4,9 @@ What's planned, in order. Component status is in the [status table](README.md#im
 
 ## Groundwork
 
-Before implementation starts:
+What was decided before and while building the first version. Some of it has changed since: groups of triggers replaced
+overrides and priority levels, and the instant mode is now called Interrupt
+([ADR 0054](decisions/0054-triggers-live-in-ranked-groups.md)).
 
 - [x] Choose the development stack ([ADR 0004](decisions/0004-python-stack.md),
   [ADR 0005](decisions/0005-conda-for-environments.md))
@@ -63,7 +65,7 @@ tested locally without other programs. The Mix It Up integration plugs into the 
     * **Output:** a dummy adapter that logs the beast events it receives, such as "mood changed".
 
 **Left out:** overrides, the vote meter, the admin GUI, the simulate panel, Mix It Up, beast packs and the Windows build. They have
-all been built since.
+all been built since, and overrides were then replaced by groups of triggers.
 
 **Done when:**
 
@@ -133,7 +135,7 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 ## Windows build
 
 > [!NOTE]
-> **Built.** The first release, 1.0, comes with the first merge into `main`.
+> **Built.** The first release is 1.0.
 
 An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
 asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise
@@ -146,7 +148,8 @@ port, are in the Setup tab ([ADR 0048](decisions/0048-streamers-can-change-the-p
 
 **Checked on Windows 11** (2026-12-26): installing, starting twice, quitting from the tray, updating, a missing folder,
 uninstalling with and without the beast, and reinstalling. On 2026-12-27: a taken port, changing it in OBS and Mix It Up, and
-beast packs with 420 MB of images. Not checked: other Windows versions, and antivirus programs, as the
+beast packs with 420 MB of images. On 2026-12-28: a new installation, following the streamer docs'
+[quickstart](../docs/quickstart.md). Not checked: other Windows versions, and antivirus programs, as the
 test machine has none running.
 
 ## Starter set
@@ -183,6 +186,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Text-to-speech (several providers, moderation, audio sync) | A project of its own. |
 | Text-to-speech profiles that switch on a timer | Mostly matters once text-to-speech exists. |
 | Charge meter mode: requests fill a draining bar; a full bar switches the value for a while | After the starter modes. |
+| Trigger conditions on subs (such as tiers and gifts) or on an event's extra fields | Subs wait until it's known what real ones send ([ADR 0019](decisions/0019-one-trigger-type-per-kind-of-event.md)). |
 | Groups inside groups | Only if streamers need more than one level. |
 | A limit to how many requests can wait in *Take turns* | Only if long lines turn out to be a problem. |
 | Lottery mode: a random pick, with chances in proportion to the requests | After the starter modes. |
@@ -194,7 +198,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Wandering: the beast strolls around by itself, between waypoints or within an area | After waypoints. |
 | Actions beside the mood: a redeem makes the beast bounce around the screen like a DVD screensaver, while its expression still follows the emotes | A trait of its own. Needs smarter handling of the beast's position on the screen, like waypoints and wandering. |
 | Donation triggers that depend on the amount, such as "5 USD or more" | Mix It Up doesn't pass on the currency of most donations ([ADR 0057](decisions/0057-all-donations-count-the-same.md)). Needs a way to know it, such as a setting for the currency to assume. |
-| Integrations beyond Mix It Up (Streamer.bot first) | After the Mix It Up path works end to end. |
+| Integrations beyond Mix It Up (Streamer.bot first) | The Mix It Up path came first, and now works end to end. |
 | A Linux version, as an AppImage: one file for nearly all distros | Together with the first integration of a bot that supports Linux, such as Firebot, as Mix It Up is Windows-only. A trial build with PyInstaller started on Arch Linux (2026-12-27). Still needed: replacements for `windows.py`, and a way to quit without a tray icon, which GNOME doesn't show. |
 | A built-in platform connection, for streamers without a bot | Only if streamers ask for it. |
 
@@ -212,7 +216,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Risk | Mitigation |
 |---|---|
 | We depend on third-party bots whose APIs we don't control. | Each bot is isolated in its adapter. |
-| Two programs to set up instead of one. | Ready-made URL templates, a setup page and a "recently received events" view. |
+| Two programs to set up instead of one. | Ready-made files to import, a Setup tab, a quickstart and a "recently received events" view. |
 | Normalization edge cases (duplicate gift events, mixed currencies, missing ids) leak into the core. | The adapter rules in [Standard events](standard-events.md#normalization-rules). |
 | The bots are Windows-only; development is on Linux. | HTTP-only integration, the simulate panel and a Windows VM for end-to-end tests. |
 | A Windows VM can't reach the host's `localhost`, which the localhost-only rule requires. | Run the beast inside the VM for end-to-end tests, which also tests the Windows build. |

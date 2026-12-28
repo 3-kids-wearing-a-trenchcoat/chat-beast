@@ -8,8 +8,9 @@ requests are decided, such as by a vote. The overlay shows the resulting mood. I
 ## Status
 
 > [!NOTE]
-> **Ready to use on Windows.** [Install it](https://3-kids-wearing-a-trenchcoat.github.io/chat-beast/install/) with the installer
-> from the [newest version](https://github.com/3-kids-wearing-a-trenchcoat/chat-beast/releases/latest).
+> **Ready to use on Windows.** The [quickstart](https://3-kids-wearing-a-trenchcoat.github.io/chat-beast/quickstart/) takes you from
+> installing the [newest version](https://github.com/3-kids-wearing-a-trenchcoat/chat-beast/releases/latest) to a beast that reacts to
+> your chat.
 
 * **Works:** moods with your own images, triggers in groups that beat each other or vote, the vote meter, sharing a beast as one file, and
   an admin page to set everything up and test it. The overlay was checked in OBS on Linux and Windows.

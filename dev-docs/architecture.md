@@ -18,7 +18,7 @@ does to it.
 * Everything is streamer-defined: moods, images, triggers, what beats what, and how chat's requests are decided. Nothing is
   pre-baked.
 * Live next to existing stream bots instead of replacing them.
-* Easy setup: run one executable, paste a few URLs into the bot, add a Browser Source.
+* Easy setup: run an installer, import a few files into the bot, add a Browser Source.
 
 Non-goals, for now: re-implementing what stream bots already do (platform login, OBS control, channel-point
 management, alerts), and a general-purpose automation engine. Chat Beast only maps events to beast behaviors.
@@ -50,12 +50,12 @@ flowchart TB
         Adapters["Adapters (one per bot)"] -->|standard events| Triggers["Trigger matching"]
         Triggers -->|requests| Modes["Ranked groups, each with a decision mode<br/>(take turns, vote, …)"]
         Modes --> State["Beast state<br/>each trait's current value"]
-        State --> Overlay["Overlay server (localhost)<br/>/beast · mode displays · /admin"]
+        State --> Overlay["Overlay server (localhost)<br/>/beast (with the vote meter) · /admin"]
         State --> Out["Rules about the beast's state"]
     end
     BotWork -->|"platform events (chat, redeem, cheer, …)"| Adapters
     Out -->|"commands, via the adapter"| BotWork
-    Overlay --> OBS["OBS Browser Sources"]
+    Overlay --> OBS["OBS Browser Source"]
 ```
 
 ## Core pipeline

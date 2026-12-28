@@ -41,6 +41,6 @@ Pages describing behavior start with an alert giving their implementation status
 | Rules that run commands in the bot | Implemented |
 | Mix It Up integration | Partially implemented: events arrive and commands run; no direct calls (`/request`) |
 | Windows program (installer, tray icon) | Implemented |
-| Releases from `main` | Implemented, not used yet |
+| Releases from `main` | Implemented |
 | Beast packs and backups | Implemented |
 | App settings (port, platforms, opening the admin GUI) | Implemented |
