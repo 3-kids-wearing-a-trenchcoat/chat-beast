@@ -20,7 +20,7 @@ testing, or during a stream when the beast is in a mood you don't want. Chat can
 
 > [!NOTE]
 > What you change here is saved right away and also shows on stream. Requests from chat aren't lost when you do,
-> unless you delete a group or change [how it decides](#how-a-group-decides).
+> unless you delete their mood or group, or change [how the group decides](#how-a-group-decides).
 
 ## Testing: the Live tab
 
@@ -212,14 +212,6 @@ triggers, commands, and size and position.
 
 **Undo** brings your old beast back, as long as you haven't changed anything else since.
 
-### Starting a new beast
-
-**Start a new beast** gives you an empty one to build from nothing: a single mood called "neutral", and no groups, triggers or commands.
-Your current beast is backed up first, and **Undo** brings it back. Then:
-
-1. In the Moods tab, give "neutral" your own image, and add your other moods.
-2. In the Triggers tab, add a group, and then its triggers.
-
 ### Backups
 
 Chat Beast makes a backup each time another beast replaces yours. Click **Restore** next to one to go back to it. Your commands
@@ -227,6 +219,14 @@ come back too, and your current beast is backed up first.
 
 Backups are in the folder `Backups`, [next to your beast](install.md#where-your-beast-is-saved). Chat Beast never deletes them,
 so delete the ones you don't need anymore yourself.
+
+### Starting a new beast
+
+**Start a new beast** gives you an empty one to build from nothing: a single mood called "neutral", and no groups, triggers or commands.
+Your current beast is backed up first, and **Undo** brings it back. Then:
+
+1. In the Moods tab, give "neutral" your own image, and add your other moods.
+2. In the Triggers tab, add a group, and then its triggers.
 
 ## Connecting OBS and your stream bot: the Setup tab
 

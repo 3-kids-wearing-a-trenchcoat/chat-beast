@@ -50,7 +50,7 @@ whether it fired a trigger. Test events use made-up values, such as a redeem cal
 
 ## If you also stream on other platforms
 
-At the bottom of the Setup tab, switch on **I also stream on platforms other than Twitch**. Raids, follows and subs then use
+Below the list of events in the Setup tab, switch on **I also stream on platforms other than Twitch**. Raids, follows and subs then use
 Mix It Up's generic events, which cover several platforms. Which ones depends on the event, and Mix It Up's documentation
 [lists them](https://mixitup.bot/docs/events).
 

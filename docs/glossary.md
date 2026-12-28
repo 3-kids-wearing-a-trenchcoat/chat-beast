@@ -6,7 +6,7 @@
 | **Trait** | A part of the beast that chat can influence. The mood is the first trait; others, such as poses and accessories, are planned. |
 | **Mood** | One state the beast can be in, such as "happy" or "angry". You name it and give it an image. |
 | **Default mood** | The mood the beast shows when nothing else is active. |
-| **Layer** | One part of the beast's picture, such as its body or face. Layers are stacked to make the whole beast, and each shows the image that fits the current mood or other traits. |
+| **Layer** | *Planned.* One part of the beast's picture, such as its body or face. Layers are stacked to make the whole beast, and each shows the image that fits the current mood or other traits. For now, each mood has one image of the whole beast. |
 | **Attachment point** | *Planned.* A spot on an image, such as "head", that other layers attach to, so they follow when the beast changes pose. |
 | **Request** | Something chat asks of the beast, such as "be angry", sent by a redeem, a cheer, an emote in chat and so on. Each request lasts a set time, then expires. |
 | **Group** | Triggers that belong together, such as all your redeems. Groups have an order: a higher one beats a lower one. |
