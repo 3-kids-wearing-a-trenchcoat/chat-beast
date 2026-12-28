@@ -12,8 +12,10 @@ dependencies:
   - fastapi=0.168.3
   - httpx=0.29.0           # calls the stream bot, and used by FastAPI's test client
   - nicegui=4.2.0          # the admin GUI
+  - pillow=13.0.0          # opens the tray icon's image
   - platformdirs=4.16.0    # where the user's app data folder is
   - pydantic=2.14.4
+  - pystray=0.19.5         # the tray icon on Windows
   - uvicorn=0.58.0
   - websockets=17.4        # WebSocket support for uvicorn
 
@@ -21,7 +23,9 @@ dependencies:
   - hatchling=1.33.0       # builds the package for `pip install -e .`
   - import-linter=2.17     # checks the import rules (ADR 0008)
   - mypy=2.5.0
+  - packaging=26.4         # finds the libraries whose licenses the Windows program includes
   - playwright-python=1.66.1
+  - pyinstaller=6.22.3     # builds the program for Windows
   - pytest=9.0.3
   - ruff=0.17.8
 

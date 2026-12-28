@@ -1,12 +1,15 @@
 """The Setup tab of the admin GUI, used in Chromium."""
 
 import json
+import socket
 from pathlib import Path
 
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
-from conftest import Program
+from chat_beast import __version__
+from chat_beast.config import AppSettingsStore
+from conftest import Program, run_program
 
 pytestmark = pytest.mark.browser
 
@@ -114,11 +117,85 @@ def test_other_platforms_get_the_generic_events(setup: Page, program: Program) -
     expect(setup.get_by_role("switch", name=OTHER_PLATFORMS)).to_be_checked()
 
 
-def test_a_donation_without_its_currency_says_so(setup: Page, program: Program) -> None:
+def test_a_donation_can_arrive_without_its_currency(setup: Page, program: Program) -> None:
     setup.request.get(
         f"{program.address}/event?kind=donation&amount=12.34&unit=$donationcurrency&label=donation"
     )
     setup.get_by_role("tab", name="Live").click()
-    expect(setup.locator(".event").first).to_contain_text(
-        "Donation: 12.34 (the currency is missing)"
-    )
+    expect(setup.locator(".event").first).to_contain_text("Donation: 12.34")
+
+
+def test_the_version_and_the_folder_are_shown(setup: Page, folder: Path) -> None:
+    expect(setup.get_by_text(__version__, exact=True)).to_be_visible()
+    expect(setup.get_by_text(str(folder), exact=True)).to_be_visible()
+
+
+def test_the_program_can_be_quit(setup: Page, program: Program) -> None:
+    button = setup.get_by_role("button", name="Quit Chat Beast")
+    button.click()
+    setup.get_by_role("button", name="Keep it running").click()
+    expect(setup.get_by_text("Quit Chat Beast?")).to_have_count(0)
+
+    button.click()
+    setup.get_by_role("button", name="Quit", exact=True).click()
+    expect(setup.get_by_text("Chat Beast has stopped")).to_be_visible()
+    program.wait_for_exit()
+    expect(setup.get_by_text("Chat Beast has stopped")).to_be_visible()
+    expect(setup.get_by_text("Connection lost.")).to_be_hidden()
+
+
+def free_port() -> int:
+    with socket.create_server(("127.0.0.1", 0)) as listening:
+        port: int = listening.getsockname()[1]
+        return port
+
+
+def test_the_port_can_be_changed(chromium_page: Page, folder: Path) -> None:
+    old, new = free_port(), free_port()
+    AppSettingsStore(folder).change(port=old)
+    notice = chromium_page.get_by_role("group", name="The port changed")
+    done = chromium_page.get_by_role("button", name="I've updated them")
+    with run_program(folder, port=None) as program:
+        assert program.port == str(old)
+        chromium_page.goto(f"{program.address}/admin?tab=Setup")
+        field = chromium_page.get_by_role("spinbutton", name="Port")
+        change = chromium_page.get_by_role("button", name="Change port")
+        expect(field).to_have_value(str(old))
+        field.fill("80")
+        change.click()
+        expect(chromium_page.get_by_text("Choose a port from 1024 to 65535.")).to_be_visible()
+        expect(notice).to_have_count(0)
+
+        field.fill(str(new))
+        change.click()
+        expect(chromium_page.get_by_text("Choose a port from")).to_have_count(0)
+        expect(notice).to_contain_text(f"The port changed from {old} to {new}")
+        expect(notice).to_contain_text("Quit Chat Beast and start it again")
+        expect(notice).to_contain_text(f"http://localhost:{new}/beast")
+        expect(done).to_have_count(0)
+
+    with run_program(folder, port=None) as program:
+        assert program.port == str(new)
+        chromium_page.goto(f"{program.address}/admin?tab=Setup")
+        expect(notice).to_contain_text(f"change {old} to {new}")
+        expect(notice).not_to_contain_text("start it again")
+        done.click()
+        expect(notice).to_have_count(0)
+    assert AppSettingsStore(folder).settings.old_port is None
+
+
+def test_the_other_platforms_are_remembered(chromium_page: Page, folder: Path) -> None:
+    switch = chromium_page.get_by_role("switch", name=OTHER_PLATFORMS)
+    for before in (False, True):
+        with run_program(folder) as program:
+            chromium_page.goto(f"{program.address}/admin?tab=Setup")
+            expect(switch).to_be_checked(checked=before)
+            switch.click()
+            expect(switch).to_be_checked(checked=not before)
+            expect(event(chromium_page, "Generic → Channel Raided")).to_have_count(int(not before))
+    assert AppSettingsStore(folder).settings.other_platforms is False
+
+
+def test_only_the_installed_program_opens_the_page_by_itself(setup: Page) -> None:
+    expect(setup.get_by_role("button", name="Change port")).to_be_visible()
+    expect(setup.get_by_text("Open this page when Chat Beast starts")).to_have_count(0)

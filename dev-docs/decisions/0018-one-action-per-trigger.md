@@ -1,6 +1,6 @@
 # 0018. A trigger has one action: a request or an override
 
-**Status:** Accepted (2026-12-20).
+**Status:** Superseded by [ADR 0054](0054-triggers-live-in-ranked-groups.md) (accepted 2026-12-20).
 
 ## Context
 

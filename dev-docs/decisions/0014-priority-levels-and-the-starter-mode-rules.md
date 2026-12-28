@@ -2,6 +2,8 @@
 
 **Status:** Accepted (2026-12-19). Amends [ADR 0007](0007-state-decided-by-pluggable-decision-modes.md): requests carry
 a priority level instead of a weight.
+Amended by [ADR 0054](0054-triggers-live-in-ranked-groups.md): priority levels and overrides are replaced by groups, and the instant
+mode is called *Interrupt*.
 
 ## Context
 

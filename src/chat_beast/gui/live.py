@@ -6,7 +6,7 @@ from chat_beast.core.beast import BeastSettings
 from chat_beast.core.events import StandardEvent
 from chat_beast.core.history import AcceptedEvent, ReceivedEvent
 from chat_beast.gui.parts import LiveBeast, Store, keep_fresh
-from chat_beast.gui.words import describe_action, describe_event
+from chat_beast.gui.words import describe_event, describe_request
 
 
 def live_tab(store: Store, beast: LiveBeast) -> None:
@@ -27,19 +27,22 @@ def _simulate(settings: BeastSettings, beast: LiveBeast) -> None:
 
     ui.label("Simulate").classes("heading")
     ui.label("Test events act on the real beast, so they also show on stream.").classes("warning")
-    if not settings.triggers:
+    groups = [group for trait in settings.traits.values() for group in trait.groups]
+    if not any(group.triggers for group in groups):
         ui.label("This beast has no triggers yet.").classes("hint")
-    for number, trigger in enumerate(settings.triggers, start=1):
-        with ui.element("div").classes("trigger"):
-            ui.label(f"{number}.")
-            for event in trigger.examples():
-                action = trigger.match(event)
-                assert action is not None, "an example must fire its trigger"
-                with ui.element("div").classes("example"):
-                    ui.button(
-                        describe_event(event), on_click=lambda _, event=event: send(event)
-                    ).props("outline no-caps")
-                    ui.label(describe_action(action)).classes("hint")
+    for group in groups:
+        if group.triggers:
+            ui.label(group.name).classes("subheading")
+        for trigger in group.triggers:
+            with ui.element("div").classes("trigger"):
+                for event in trigger.examples():
+                    request = trigger.match(event)
+                    assert request is not None, "an example must fire its trigger"
+                    with ui.element("div").classes("example"):
+                        ui.button(
+                            describe_event(event), on_click=lambda _, event=event: send(event)
+                        ).props("outline no-caps")
+                        ui.label(describe_request(request)).classes("hint")
 
 
 def _received_events(beast: LiveBeast, idle_chat: bool) -> None:
@@ -63,6 +66,6 @@ def _received_event(received: ReceivedEvent) -> None:
             test = "Test · " if received.simulated else ""
             ui.label(f"{test}{describe_event(received.event)}{by}")
             for fired in received.fired:
-                ui.label(f"Trigger {fired.rank + 1}: {describe_action(fired.action)}")
+                ui.label(f"{fired.group}: {describe_request(fired.request)}")
             if not received.fired:
                 ui.label("No trigger fired").classes("hint")

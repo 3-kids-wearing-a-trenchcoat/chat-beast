@@ -1,56 +1,25 @@
-"""Triggers: rules that match standard events and send a request or an override to a trait.
+"""Triggers: they match standard events and send a request to the trait they belong to.
 
 To add a trigger type, write its class and add it to `TriggerSettings`.
 """
 
-from enum import IntEnum
-from typing import Annotated, ClassVar, Literal, Self
+from dataclasses import dataclass
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
 from chat_beast.core.events import Amount, StandardEvent
-from chat_beast.core.overrides import Override
-from chat_beast.core.requests import Priority, PrioritySetting, Request
+from chat_beast.core.requests import Request
 from chat_beast.core.settings import Settings
 
-Minimum = Annotated[float | None, Field(gt=0, allow_inf_nan=False)]
-"""The least an event's amount must be. None if every event counts."""
-
-
-class Group(IntEnum):
-    """The groups in the ranked list of triggers, highest first (ADR 0017)."""
-
-    OVERRIDES = 0
-    HIGH = 1
-    LOW = 2
+Limit = Annotated[float | None, Field(gt=0, allow_inf_nan=False)]
+"""The least or the most an event's amount can be. None if there's no limit."""
 
 
 class _Trigger(Settings):
-    trait: str
     lasts_seconds: float = Field(gt=0, allow_inf_nan=False)
-    action: Literal["request", "override"] = "request"
-    priority: PrioritySetting = None
-    """Only for requests. If it isn't set, they get the type's default."""
     brings_up_meter: bool | None = None
-    """Only for requests: whether they bring up the vote meter. They do if it isn't set."""
-    default_priority: ClassVar[Priority] = Priority.HIGH
-
-    @model_validator(mode="after")
-    def _check_action(self) -> Self:
-        if self.action == "override" and self.priority is not None:
-            raise ValueError(
-                "an override has no priority: the order of the triggers decides which one wins"
-            )
-        if self.action == "override" and self.brings_up_meter is not None:
-            raise ValueError("an override isn't a vote, so it can't bring up the vote meter")
-        return self
-
-    @property
-    def group(self) -> Group:
-        if self.action == "override":
-            return Group.OVERRIDES
-        priority = self.priority or self.default_priority
-        return Group.HIGH if priority is Priority.HIGH else Group.LOW
+    """Whether its votes bring up the vote meter. They do if it isn't set. Only used in a vote."""
 
     def possible_values(self) -> set[str]:
         """Every value the trigger can ask for."""
@@ -67,17 +36,13 @@ class _Trigger(Settings):
         """
         raise NotImplementedError
 
-    def match(self, event: StandardEvent) -> Request | Override | None:
-        """What the trigger does when this event arrives, or None if it doesn't fire."""
+    def match(self, event: StandardEvent) -> Request | None:
+        """What the trigger asks for when this event arrives, or None if it doesn't fire."""
         value = self._wanted_value(event)
         if value is None:
             return None
-        if self.action == "override":
-            return Override(value, self.lasts_seconds)
-        priority = self.priority or self.default_priority
         return Request(
             value,
-            priority,
             self.lasts_seconds,
             event.requester,
             brings_up_meter=self.brings_up_meter is not False,
@@ -95,7 +60,6 @@ class EmotesTrigger(_Trigger):
     type: Literal["emotes"]
     emotes: dict[str, str] = Field(min_length=1)
     """Emote names and the values they ask for."""
-    default_priority: ClassVar[Priority] = Priority.LOW
 
     def possible_values(self) -> set[str]:
         return set(self.emotes.values())
@@ -157,65 +121,66 @@ class RedeemTrigger(_SingleValueTrigger):
 
 class CheerTrigger(_SingleValueTrigger):
     type: Literal["cheer"]
-    minimum_bits: Minimum = None
+    minimum_bits: Limit = None
+    maximum_bits: Limit = None
+
+    @model_validator(mode="after")
+    def _check_limits(self) -> Self:
+        self._limits.check()
+        return self
+
+    @property
+    def _limits(self) -> "_Limits":
+        return _Limits(self.minimum_bits, self.maximum_bits, "bits")
 
     def _example(self) -> StandardEvent:
-        amount = Amount(value=self.minimum_bits or 100, unit="bits")
-        return StandardEvent(kind="cheer", amount=amount)
+        return StandardEvent(kind="cheer", amount=self._limits.example(100))
 
     def _matches(self, event: StandardEvent) -> bool:
-        return event.kind == "cheer" and _reaches(event, self.minimum_bits, "bits")
+        return event.kind == "cheer" and self._limits.match(event)
 
     def includes(self, other: "TriggerSettings") -> bool:
-        return isinstance(other, CheerTrigger) and _at_most(self.minimum_bits, other.minimum_bits)
+        return isinstance(other, CheerTrigger) and self._limits.include(other._limits)
 
 
 class RaidTrigger(_SingleValueTrigger):
     type: Literal["raid"]
-    minimum_viewers: Minimum = None
+    minimum_viewers: Limit = None
+    maximum_viewers: Limit = None
+
+    @model_validator(mode="after")
+    def _check_limits(self) -> Self:
+        self._limits.check()
+        return self
+
+    @property
+    def _limits(self) -> "_Limits":
+        return _Limits(self.minimum_viewers, self.maximum_viewers, "viewers")
 
     def _example(self) -> StandardEvent:
-        amount = Amount(value=self.minimum_viewers or 10, unit="viewers")
-        return StandardEvent(kind="raid", amount=amount)
+        return StandardEvent(kind="raid", amount=self._limits.example(10))
 
     def _matches(self, event: StandardEvent) -> bool:
-        return event.kind == "raid" and _reaches(event, self.minimum_viewers, "viewers")
+        return event.kind == "raid" and self._limits.match(event)
 
     def includes(self, other: "TriggerSettings") -> bool:
-        return isinstance(other, RaidTrigger) and _at_most(
-            self.minimum_viewers, other.minimum_viewers
-        )
+        return isinstance(other, RaidTrigger) and self._limits.include(other._limits)
 
 
 class DonationTrigger(_SingleValueTrigger):
-    """A donation. Currencies aren't converted, so a minimum only counts for its own currency."""
+    """Any donation. Its amount doesn't matter, as most donations arrive without their currency
+    (ADR 0057)."""
 
     type: Literal["donation"]
-    minimum_amount: Minimum = None
-    currency: str | None = Field(default=None, min_length=1)
-    """The currency's code, such as USD."""
-
-    @model_validator(mode="after")
-    def _check_currency(self) -> Self:
-        if (self.minimum_amount is None) != (self.currency is None):
-            raise ValueError("minimum_amount and currency need each other")
-        return self
 
     def _example(self) -> StandardEvent:
-        amount = Amount(value=self.minimum_amount or 5, unit=self.currency or "USD")
-        return StandardEvent(kind="donation", amount=amount)
+        return StandardEvent(kind="donation")
 
     def _matches(self, event: StandardEvent) -> bool:
-        return event.kind == "donation" and _reaches(event, self.minimum_amount, self.currency)
+        return event.kind == "donation"
 
     def includes(self, other: "TriggerSettings") -> bool:
-        return isinstance(other, DonationTrigger) and (
-            self.minimum_amount is None
-            or (
-                _same_name(other.currency, self.currency)
-                and _at_most(self.minimum_amount, other.minimum_amount)
-            )
-        )
+        return isinstance(other, DonationTrigger)
 
 
 class SubTrigger(_SingleValueTrigger):
@@ -267,17 +232,54 @@ def _same_name(given: str | None, wanted: str | None) -> bool:
     return given.strip().casefold() == wanted.strip().casefold()
 
 
-def _reaches(event: StandardEvent, minimum: float | None, unit: str | None) -> bool:
-    """Whether the event's amount is at least the minimum, if there is one, in the same unit."""
-    if minimum is None:
-        return True
-    amount = event.amount
-    return amount is not None and _same_name(amount.unit, unit) and amount.value >= minimum
+@dataclass(frozen=True)
+class _Limits:
+    """How large an event's amount has to be, both limits included."""
 
+    minimum: float | None
+    maximum: float | None
+    unit: str
 
-def _at_most(minimum: float | None, other: float | None) -> bool:
-    """Whether every amount that reaches the other minimum also reaches this one."""
-    return minimum is None or (other is not None and minimum <= other)
+    @property
+    def any(self) -> bool:
+        return self.minimum is not None or self.maximum is not None
+
+    def check(self) -> None:
+        if self.minimum is not None and self.maximum is not None and self.minimum > self.maximum:
+            raise ValueError("the maximum must be at least as much as the minimum")
+
+    def match(self, event: StandardEvent) -> bool:
+        """Whether the event's amount is within the limits, if there are any, in the same unit."""
+        if not self.any:
+            return True
+        amount = event.amount
+        return (
+            amount is not None
+            and _same_name(amount.unit, self.unit)
+            and (self.minimum is None or amount.value >= self.minimum)
+            and (self.maximum is None or amount.value <= self.maximum)
+        )
+
+    def include(self, other: "_Limits") -> bool:
+        """Whether every amount within the other limits, which have the same unit, is also within
+        these."""
+        above = self.minimum is None or (
+            other.minimum is not None and self.minimum <= other.minimum
+        )
+        below = self.maximum is None or (
+            other.maximum is not None and self.maximum >= other.maximum
+        )
+        return above and below
+
+    def example(self, usual: float) -> Amount:
+        """An amount within the limits, which is the usual one if possible."""
+        value = usual
+        if self.maximum is not None:
+            value = min(value, self.maximum)
+        if self.minimum is not None:
+            # Without a maximum, the minimum itself shows best what it takes.
+            value = self.minimum if self.maximum is None else max(value, self.minimum)
+        return Amount(value=value, unit=self.unit)
 
 
 TriggerSettings = Annotated[

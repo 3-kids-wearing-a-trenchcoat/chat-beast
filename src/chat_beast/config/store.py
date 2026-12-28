@@ -53,17 +53,23 @@ class BeastStore:
 
     def name_for_image(self, original: str, content: bytes) -> str:
         """An unused file name for a new image, with the extension that fits its content."""
-        extension = _image_type(content)
+        extension = image_type(content)
         if extension is None:
             raise EditError("This isn't an image that works here. Use PNG, GIF, WebP, JPEG or SVG.")
-        stem = re.sub(r"[^\w -]+", "_", Path(original).stem).strip(" _")[:40] or "image"
-        number = 1
-        while (self._folder / IMAGES_FOLDER / f"{stem}-{number}{extension}").exists():
-            number += 1
-        return f"{stem}-{number}{extension}"
+        return unused_name(self._folder / IMAGES_FOLDER, Path(original).stem, extension)
 
 
-def _image_type(content: bytes) -> str | None:
+def unused_name(folder: Path, original: str, extension: str) -> str:
+    """A safe name for a new file in this folder, similar to the original one."""
+    stem = re.sub(r"[^\w -]+", "_", original).strip(" _")[:40] or "image"
+    number = 1
+    while (folder / f"{stem}-{number}{extension}").exists():
+        number += 1
+    return f"{stem}-{number}{extension}"
+
+
+def image_type(content: bytes) -> str | None:
+    """The file name extension that fits an image's first bytes, or None if it doesn't work here."""
     for signature, extension in SIGNATURES.items():
         if content.startswith(signature):
             return extension

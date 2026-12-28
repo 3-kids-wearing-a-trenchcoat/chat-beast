@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "chat-beast"
-version = "0.1.0"
+dynamic = ["version"]
 description = "An on-stream mascot that a streamer's chat controls together"
 readme = "README.md"
 license = "MIT"
@@ -15,14 +15,19 @@ dependencies = [
     "fastapi",
     "httpx",
     "nicegui",
+    "pillow; sys_platform == 'win32'",
     "platformdirs",
     "pydantic>=2",
+    "pystray; sys_platform == 'win32'",
     "uvicorn",
     "websockets",
 ]
 
 [project.scripts]
 chat-beast = "chat_beast.app:main"
+
+[tool.hatch.version]
+path = "src/chat_beast/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/chat_beast"]
@@ -43,8 +48,12 @@ select = ["B", "E", "F", "I", "RUF", "SIM", "UP", "W"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "tools"]
+files = ["src", "tests", "tools", "packaging"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "pystray"
+ignore_missing_imports = true
 
 # The import rules from ADR 0008. Higher layers may import lower ones; parts separated by "|" may not
 # import each other. Parentheses mark parts that don't exist yet.
@@ -56,9 +65,9 @@ name = "Only the app connects the parts, and the core imports none of them"
 type = "layers"
 containers = ["chat_beast"]
 layers = [
-    "(__main__)",
+    "(__main__) | (installed)",
     "(app)",
-    "config | adapters | server | gui",
+    "config | adapters | server | gui | windows",
     "core",
 ]
 exhaustive = true

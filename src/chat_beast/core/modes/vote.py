@@ -1,75 +1,65 @@
 """The vote mode: the value with the most live votes wins."""
 
-from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import Literal
 
 from pydantic import Field
 
-from chat_beast.core.modes.base import DecisionMode, HeldValue, Tally
-from chat_beast.core.requests import LiveRequests, Priority, Request
+from chat_beast.core.modes.base import DecisionMode, HoldingMode, HoldingSettings, Tally
+from chat_beast.core.requests import Request
 from chat_beast.core.settings import Settings
 
 
-class VoteSettings(Settings):
+class MeterSettings(Settings):
+    """When the vote meter shows this vote."""
+
+    show: Literal["never", "votes", "always"] = "votes"
+    minimum_votes: int = Field(default=1, ge=1)
+    """How many votes it takes to bring up the meter, if it shows when there are votes."""
+
+
+class VoteSettings(HoldingSettings):
     type: Literal["vote"]
+    minimum_seconds: float = Field(default=3, ge=0, allow_inf_nan=False)
     margin_percent: float = Field(default=10, ge=0, allow_inf_nan=False)
     """How far a challenger must lead the current value to replace it."""
-    minimum_seconds: float = Field(default=3, ge=0)
+    meter: MeterSettings = MeterSettings()
 
     def create(self) -> DecisionMode:
         return VoteMode(self)
 
 
-class VoteMode:
-    """The value with the most live votes wins. Each chatter has one vote per priority level."""
+class VoteMode(HoldingMode):
+    """The value with the most live votes wins. Each chatter has one vote."""
 
     def __init__(self, settings: VoteSettings) -> None:
+        super().__init__(settings)
         self._margin_percent = settings.margin_percent
-        self._requests = LiveRequests()
-        self._held = HeldValue(settings.minimum_seconds)
-
-    def request(self, request: Request, now: float) -> None:
-        self._requests.replace(request, now)
-        self.tick(now)
-
-    def tick(self, now: float) -> None:
-        self._requests.drop_expired(now)
-        requests = self._requests.highest_level()
-        if requests:
-            priority = requests[0].priority
-            self._held.update(self._winner(requests, priority), priority, now)
-        else:
-            self._held.update(None, Priority.LOW, now)
-
-    def value(self) -> str | None:
-        return self._held.value
-
-    def change_values(self, new_names: Mapping[str, str]) -> None:
-        self._requests.change_values(new_names)
-        self._held.change_values(new_names)
 
     def change_settings(self, settings: Settings) -> None:
+        super().change_settings(settings)
         assert isinstance(settings, VoteSettings)
         self._margin_percent = settings.margin_percent
-        self._held.minimum_seconds = settings.minimum_seconds
 
     def display(self) -> Tally:
-        requests = self._requests.highest_level()
+        requests = self._requests.oldest_first()
         return Tally(_count(requests), sum(request.brings_up_meter for request in requests))
 
-    def _winner(self, requests: list[Request], priority: Priority) -> str:
+    def request(self, requests: Sequence[Request], now: float) -> None:
+        super().request(requests[:1], now)  # One event is one vote, whoever sent it.
+
+    def _add(self, request: Request, now: float) -> None:
+        self._requests.replace(request, now)
+
+    def _choose(self, requests: list[Request]) -> str:
         votes = _count(requests)
         most = max(votes.values())
-        leader = next(
-            request.value for request in reversed(requests) if votes[request.value] == most
-        )
-        # A value chosen on another level has no advantage on this one.
-        current = self._held.value if self._held.priority == priority else None
+        current = self._value
         if current in votes:
             tied = votes[current] == most
             if tied or most * 100 < votes[current] * (100 + self._margin_percent):
                 return current
-        return leader
+        return next(request.value for request in reversed(requests) if votes[request.value] == most)
 
 
 def _count(requests: list[Request]) -> dict[str, int]:

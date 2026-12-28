@@ -4,7 +4,9 @@ What's planned, in order. Component status is in the [status table](README.md#im
 
 ## Groundwork
 
-Before implementation starts:
+What was decided before and while building the first version. Some of it has changed since: groups of triggers replaced
+overrides and priority levels, and the instant mode is now called Interrupt
+([ADR 0054](decisions/0054-triggers-live-in-ranked-groups.md)).
 
 - [x] Choose the development stack ([ADR 0004](decisions/0004-python-stack.md),
   [ADR 0005](decisions/0005-conda-for-environments.md))
@@ -62,8 +64,8 @@ tested locally without other programs. The Mix It Up integration plugs into the 
       sends untidy data like a real bot's: values as URL text, missing fields, odd characters.
     * **Output:** a dummy adapter that logs the beast events it receives, such as "mood changed".
 
-**Left out:** overrides, the vote meter, the admin GUI and the simulate panel, which have been built since, and Mix It Up,
-beast packs and the Windows build.
+**Left out:** overrides, the vote meter, the admin GUI, the simulate panel, Mix It Up, beast packs and the Windows build. They have
+all been built since, and overrides were then replaced by groups of triggers.
 
 **Done when:**
 
@@ -101,7 +103,8 @@ was visible as it was added:
 2. **Moods and images (built)** ([ADR 0024](decisions/0024-deleting-a-mood-asks-about-its-uses.md)), and the beast's
    size and position ([ADR 0025](decisions/0025-the-beast-is-placed-on-a-large-view.md)).
 3. **The ranked trigger list (built)** ([ADR 0027](decisions/0027-triggers-are-edited-in-one-ranked-list.md)).
-4. **The decision mode and its settings (built)** ([ADR 0028](decisions/0028-switching-the-decision-mode-asks-first.md)).
+4. **The decision mode and its settings (built)** ([ADR 0028](decisions/0028-switching-the-decision-mode-asks-first.md)). Since then,
+   these moved into groups of triggers that the streamer makes ([ADR 0055](decisions/0055-groups-are-edited-in-the-triggers-tab.md)).
 
 The live beast stays visible beside the tabs that hold everything else
 ([ADR 0020](decisions/0020-admin-gui-in-tabs-beside-the-live-beast.md)). Each item is saved on
@@ -129,28 +132,49 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
       [ADR 0042](decisions/0042-the-rules-get-a-commands-tab.md),
       [ADR 0043](decisions/0043-commands-that-cant-run-are-skipped-and-shown.md)).
 
+## Windows build
+
+> [!NOTE]
+> **Built.** The first release is 1.0.
+
+An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
+asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise
+([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). If Chat Beast is already
+there, it offers to update, reinstall or uninstall it ([ADR 0053](decisions/0053-the-installer-recognizes-an-installed-version.md)). While the program runs, it's an icon in the system tray
+([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)). GitHub builds the installer, and merging into `main`
+publishes a version ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)). The program's own settings, such as the
+port, are in the Setup tab ([ADR 0048](decisions/0048-streamers-can-change-the-port.md),
+[ADR 0049](decisions/0049-three-app-settings-to-start-with.md)).
+
+**Checked on Windows 11** (2026-12-26): installing, starting twice, quitting from the tray, updating, a missing folder,
+uninstalling with and without the beast, and reinstalling. On 2026-12-27: a taken port, changing it in OBS and Mix It Up, and
+beast packs with 420 MB of images. On 2026-12-28: a new installation, following the streamer docs'
+[quickstart](../docs/quickstart.md). Not checked: other Windows versions, and antivirus programs, as the
+test machine has none running.
+
 ## Starter set
 
 The first features, built as vertical slices. Each one brings its streamer guide in [`docs/`](../docs/index.md).
 
-> [!IMPORTANT]
-> **Partially built.** Everything below is built except beast packs.
+> [!NOTE]
+> **Built.** Everything below is done.
 
 | Capability | Notes |
 |---|---|
 | **User-defined moods** | A mood is a name and an image, defined by the streamer. Animated GIF/WebP/APNG works for free. |
 | **Default mood** | Required; the beast falls back to it when nothing else is active. |
-| **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests with a priority level and a lifetime, or overrides. Their order in the list is their rank ([ADR 0017](decisions/0017-triggers-are-ranked-by-their-order.md)). |
+| **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests that last a set time. |
+| **Groups of triggers** | The streamer makes groups and puts them in order. A higher group beats a lower one, and each has its own decision mode ([ADR 0054](decisions/0054-triggers-live-in-ranked-groups.md)). |
 | **Emote requests** | Emotes in chat count as mood requests. In each message, the last emote linked to a mood counts. |
-| **Mood as the first trait** | The mood is decided by a decision mode the streamer chooses ([Architecture](architecture.md#traits-and-decision-modes)). |
-| **Instant mode** | The newest live request wins at once, and stays for a minimum time. |
-| **Vote mode** | One active request per chatter and priority level; their newest replaces the old one. Requests expire. The value with the most votes wins, with a margin against flicker. |
-| **Overrides** | A trigger can set a trait's value for N seconds, whatever its mode says, e.g. surprised on a raid or ecstatic on a big donation. |
-| **Vote meter** | The vote mode's display: the current tallies, on the same overlay as the beast. The streamer chooses when it shows, and which triggers bring it up ([ADR 0029](decisions/0029-the-vote-meter-is-part-of-the-overlay.md)). |
+| **Mood as the first trait** | The mood is decided by groups of triggers ([Architecture](architecture.md#traits-groups-and-decision-modes)). |
+| **Interrupt and Replace** | The newest request shows at once. Then the one before shows again, or it's lost. |
+| **Take turns** | Each request waits until the ones before are done, e.g. to thank for raids and donations one after another. |
+| **Vote** | One active request per chatter; their newest replaces the old one. Requests expire. The value with the most votes wins, with a margin against flicker. |
+| **Vote meter** | A vote's display: the current tallies, on the same overlay as the beast. The streamer chooses when it shows, and which triggers bring it up ([ADR 0029](decisions/0029-the-vote-meter-is-part-of-the-overlay.md)). |
 | **Commands in the bot** | Optional rules run commands in the bot when the beast's state changes ([Standard events](standard-events.md#beast-events)). |
 | **Admin preview** | The live overlay embedded in the admin GUI. |
 | **Simulate panel** | Fire fake events of any kind from the GUI, at the real beast. |
-| **Beast packs** | Export and import a beast's config and images as one file. The ids of the bot's commands are left out ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md)). |
+| **Beast packs** | Export and import a beast's config and images as one file. An imported beast replaces the current one, which is backed up first ([ADR 0050](decisions/0050-importing-a-beast-pack-replaces-the-beast.md)). An empty new beast works the same way ([ADR 0056](decisions/0056-a-new-beast-starts-empty.md)). The ids of the bot's commands are left out ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md)), except in backups ([ADR 0051](decisions/0051-backups-keep-the-links-to-commands.md)). |
 
 ## Later
 
@@ -162,36 +186,38 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Text-to-speech (several providers, moderation, audio sync) | A project of its own. |
 | Text-to-speech profiles that switch on a timer | Mostly matters once text-to-speech exists. |
 | Charge meter mode: requests fill a draining bar; a full bar switches the value for a while | After the starter modes. |
-| Queue mode: each request gets its turn for a set time, in order | After the starter modes. |
+| Trigger conditions on subs (such as tiers and gifts) or on an event's extra fields | Subs wait until it's known what real ones send ([ADR 0019](decisions/0019-one-trigger-type-per-kind-of-event.md)). |
+| Groups inside groups | Only if streamers need more than one level. |
+| A limit to how many requests can wait in *Take turns* | Only if long lines turn out to be a problem. |
 | Lottery mode: a random pick, with chances in proportion to the requests | After the starter modes. |
 | Further decision modes | Added as ideas come up ([ADR 0007](decisions/0007-state-decided-by-pluggable-decision-modes.md)). |
 | Several layers and attachment points ([ADR 0015](decisions/0015-images-chosen-by-layers-with-rules.md)) | The format supports them from the start; built once moods are solid. |
 | Further traits: poses and toggleable accessories | Most useful with several layers. |
-| Requests that last until changed, e.g. "sit" | Needed for poses, not for moods. Must not block lower priority levels forever. |
+| Requests that last until changed, e.g. "sit" | Needed for poses, not for moods. Must not block lower groups forever. |
 | Waypoints: spots on the screen the streamer defines, which triggers or votes send the beast to | After the starter set. The overlay already covers the whole stream ([ADR 0022](decisions/0022-the-overlay-covers-the-whole-stream.md)). |
 | Wandering: the beast strolls around by itself, between waypoints or within an area | After waypoints. |
-| Integrations beyond Mix It Up (Streamer.bot first) | After the Mix It Up path works end to end. |
+| Actions beside the mood: a redeem makes the beast bounce around the screen like a DVD screensaver, while its expression still follows the emotes | A trait of its own. Needs smarter handling of the beast's position on the screen, like waypoints and wandering. |
+| Donation triggers that depend on the amount, such as "5 USD or more" | Mix It Up doesn't pass on the currency of most donations ([ADR 0057](decisions/0057-all-donations-count-the-same.md)). Needs a way to know it, such as a setting for the currency to assume. |
+| Integrations beyond Mix It Up (Streamer.bot first) | The Mix It Up path came first, and now works end to end. |
+| A Linux version, as an AppImage: one file for nearly all distros | Together with the first integration of a bot that supports Linux, such as Firebot, as Mix It Up is Windows-only. A trial build with PyInstaller started on Arch Linux (2026-12-27). Still needed: replacements for `windows.py`, and a way to quit without a tray icon, which GNOME doesn't show. |
 | A built-in platform connection, for streamers without a bot | Only if streamers ask for it. |
 
 ## Open questions
 
-* **Real redeems, cheers, raids, subs, follows and donations:** only simulated ones were tested. We don't know what an
-  anonymous cheer or gift sends as the user, which donation services give the currency, or whether a real mass gift arrives
-  once, as Mix It Up's docs say. Redeems and Bits need an Affiliate or Partner channel.
-* **The platform of real events:** whether `$streamingplatform` is the same for a chatter's messages, redeems and donations.
-  If it isn't, they count as different chatters in the vote mode.
+* **Real redeems, cheers, raids, subs, follows and donations:** only simulated ones were tested, and this stays so for now. Twitch's
+  own test events can't reach Mix It Up, and real ones need a second account, a live stream, or an Affiliate or Partner
+  channel. We don't know what an anonymous cheer or gift sends as the user, or whether a real mass gift arrives once, as Mix It Up's
+  docs say.
 * **What streamers need:** which events and emotes they want to use, and how many are Affiliate/Partner (channel
   points and Bits need it).
-* **Local port:** which one, and what happens when it's taken.
-* **Beast pack file format.**
 
 ## Risks
 
 | Risk | Mitigation |
 |---|---|
 | We depend on third-party bots whose APIs we don't control. | Each bot is isolated in its adapter. |
-| Two programs to set up instead of one. | Ready-made URL templates, a setup page and a "recently received events" view. |
+| Two programs to set up instead of one. | Ready-made files to import, a Setup tab, a quickstart and a "recently received events" view. |
 | Normalization edge cases (duplicate gift events, mixed currencies, missing ids) leak into the core. | The adapter rules in [Standard events](standard-events.md#normalization-rules). |
 | The bots are Windows-only; development is on Linux. | HTTP-only integration, the simulate panel and a Windows VM for end-to-end tests. |
 | A Windows VM can't reach the host's `localhost`, which the localhost-only rule requires. | Run the beast inside the VM for end-to-end tests, which also tests the Windows build. |
-| Antivirus false positives on PyInstaller builds. | Ship a folder build rather than a single file; consider Nuitka or code signing. |
+| Antivirus false positives on PyInstaller builds. | Install a folder build rather than ship a single exe ([ADR 0044](decisions/0044-windows-gets-an-installer.md)); consider Nuitka or code signing. |

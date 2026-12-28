@@ -1,6 +1,7 @@
 # 0027. Triggers are edited in one ranked list
 
 **Status:** Accepted (2026-12-23). Amends [ADR 0023](0023-each-item-is-saved-on-its-own.md) for deleted triggers.
+Amended by [ADR 0055](0055-groups-are-edited-in-the-triggers-tab.md): streamers make their own groups.
 
 ## Context
 

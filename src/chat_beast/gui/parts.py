@@ -2,7 +2,9 @@
 
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
+from pathlib import Path
 from typing import Protocol
+from urllib.parse import quote
 
 from nicegui import ui
 
@@ -105,9 +107,107 @@ class CommandRunner(Protocol):
         """Why the last command couldn't run, of any of these rules."""
 
 
+class Backup(Protocol):
+    """A beast that was replaced."""
+
+    @property
+    def time(self) -> datetime: ...
+
+
+class OpenedPack(Protocol):
+    """A beast that can be used instead of the current one. Its images can already be shown."""
+
+    settings: BeastSettings
+
+
+class Packs[B: Backup, P: OpenedPack](Protocol):
+    """Beast packs and backups, which `app.py` hands to the GUI. Failures raise an `EditError`."""
+
+    def backups(self) -> list[B]:
+        """The newest first."""
+
+    async def export(self, file: Path) -> None: ...
+
+    async def open_import(self, file: Path, name: str) -> P:
+        """Check a pack that can come from anyone, with the name the streamer knows it by."""
+
+    async def open_backup(self, backup: B) -> P: ...
+
+    async def open_new(self) -> P:
+        """An empty beast, to start one from nothing."""
+
+    async def use(self, pack: P) -> None:
+        """Replace the beast with this one, after backing it up."""
+
+    async def close(self, pack: P) -> None:
+        """Forget a pack that isn't used."""
+
+
+class AppSettings(Protocol):
+    """The program's own settings (ADR 0049)."""
+
+    @property
+    def port(self) -> int:
+        """The one it uses from the next start on."""
+
+    @property
+    def old_port(self) -> int | None:
+        """The one that OBS and the bot may still have, until the streamer has updated them."""
+
+    @property
+    def other_platforms(self) -> bool | None:
+        """None if the streamer never said."""
+
+    @property
+    def open_admin(self) -> bool: ...
+
+
+class Program(Protocol):
+    """The running program itself, which `app.py` hands to the GUI. Settings that can't be saved
+    raise an `EditError`."""
+
+    @property
+    def version(self) -> str: ...
+
+    @property
+    def folder(self) -> Path:
+        """Where everything is saved."""
+
+    @property
+    def port(self) -> int:
+        """The one it uses now."""
+
+    @property
+    def installed(self) -> bool:
+        """Whether it's the installed program, instead of running from source."""
+
+    @property
+    def settings(self) -> AppSettings: ...
+
+    def change_port(self, port: int) -> None: ...
+
+    def addresses_updated(self) -> None: ...
+
+    def set_other_platforms(self, other: bool) -> None: ...
+
+    def set_open_admin(self, opens: bool) -> None: ...
+
+    def open_folder(self) -> None: ...
+
+    def quit(self) -> None: ...
+
+
 def unit_for(seconds: float) -> int:
     """The unit of time that shows a duration best, in seconds."""
     return 60 if seconds >= 60 and seconds % 60 == 0 else 1
+
+
+def picture(image: str | None) -> ui.element:
+    """One of the beast's images."""
+    element = ui.element("img").classes("picture").props('alt=""')
+    if image:
+        element.props["src"] = f"/images/{quote(image)}"
+    return element
 
 
 def keep_fresh(state: Callable[[], object], build: Callable[[], None]) -> Callable[[], None]:

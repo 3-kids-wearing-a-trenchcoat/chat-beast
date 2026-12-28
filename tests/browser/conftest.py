@@ -1,13 +1,17 @@
 """Runs the real program, opens its overlay in Chromium and sends events with the dummy bot."""
 
+import json
+import os
 import queue
 import re
 import subprocess
 import sys
 import threading
+import time
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
+from typing import Any
 
 import pytest
 from playwright.sync_api import Page, sync_playwright
@@ -54,6 +58,15 @@ class Program:
         return done.stdout
 
 
+def saved_beast(folder: Path) -> Any:
+    """What's in the beast's file. Windows can refuse to open it just after it was replaced."""
+    for _ in range(20):
+        with suppress(PermissionError):
+            return json.loads((folder / "beast.json").read_text(encoding="utf-8"))
+        time.sleep(0.05)
+    raise TimeoutError("The beast's file can't be read.")
+
+
 @pytest.fixture
 def folder(tmp_path: Path) -> Path:
     """A copy of the sample beast. Tests that change it must ask for it before the program."""
@@ -63,11 +76,16 @@ def folder(tmp_path: Path) -> Path:
 
 
 @contextmanager
-def run_program(folder: Path, port: str = "0", mix_it_up: str = NO_MIX_IT_UP) -> Iterator[Program]:
-    """Run Chat Beast, by default on a free port."""
-    command = [sys.executable, "-m", "chat_beast", "--beast", str(folder), "--port", port]
-    command += ["--mix-it-up", mix_it_up]
-    with subprocess.Popen(command, stderr=subprocess.PIPE, text=True) as process:
+def run_program(
+    folder: Path, port: str | None = "0", mix_it_up: str = NO_MIX_IT_UP
+) -> Iterator[Program]:
+    """Run Chat Beast, by default on a free port. Without one, it's the one in its settings."""
+    command = [sys.executable, "-m", "chat_beast", "--beast", str(folder)]
+    command += ["--mix-it-up", mix_it_up, *(["--port", port] if port else [])]
+    # It's killed at the end, which can leave temporary files behind.
+    temporary = dict.fromkeys(("TMPDIR", "TEMP", "TMP"), str(folder.parent))
+    environment = {**os.environ, **temporary}
+    with subprocess.Popen(command, stderr=subprocess.PIPE, text=True, env=environment) as process:
         try:
             program = Program(process)
             yield program

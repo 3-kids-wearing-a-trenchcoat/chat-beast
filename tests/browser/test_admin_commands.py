@@ -1,13 +1,12 @@
 """The Commands tab of the admin GUI, used in Chromium with a stand-in for Mix It Up."""
 
-import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
-from conftest import Program
+from conftest import Program, saved_beast
 from dummy_mix_it_up import DummyMixItUp
 
 pytestmark = pytest.mark.browser
@@ -17,7 +16,7 @@ CHANGE = {"beasttrait": "mood", "beastold": "neutral", "beastnew": "angry"}
 
 
 def saved_rules(folder: Path) -> Any:
-    return json.loads((folder / "beast.json").read_text(encoding="utf-8"))["rules"]
+    return saved_beast(folder)["rules"]
 
 
 @pytest.fixture

@@ -1,7 +1,6 @@
 """The Moods tab: adding, changing and deleting moods and their images (ADR 0024)."""
 
 from collections.abc import Callable
-from urllib.parse import quote
 
 from nicegui import events, ui
 
@@ -18,7 +17,7 @@ from chat_beast.core.editing import (
     uses,
 )
 from chat_beast.core.rules import Rule
-from chat_beast.gui.parts import MOOD, Store, keep_fresh
+from chat_beast.gui.parts import MOOD, Store, keep_fresh, picture
 from chat_beast.gui.words import describe_event, describe_rule
 
 MAX_IMAGE_MEGABYTES = 50
@@ -43,18 +42,11 @@ def _cards(store: Store, open_form: Callable[[str | None], None]) -> None:
             card = ui.element("button").classes("card")
             card.on("click", lambda _, mood=mood: open_form(mood))
             with card:
-                _picture(image_of(store.settings, MOOD, mood))
+                picture(image_of(store.settings, MOOD, mood))
                 ui.label(mood).classes("name")
                 if mood == trait.default:
                     ui.label("Default").classes("hint")
     ui.button("Add mood", on_click=lambda: open_form(None)).props("no-caps")
-
-
-def _picture(image: str | None) -> ui.element:
-    picture = ui.element("img").classes("picture").props('alt=""')
-    if image:
-        picture.props["src"] = f"/images/{quote(image)}"
-    return picture
 
 
 class _MoodForm:
@@ -86,9 +78,9 @@ class _MoodForm:
 
     def _image_input(self) -> None:
         image = image_of(self._store.settings, MOOD, self._mood) if self._mood else None
-        picture = _picture(image)
-        picture.on("error", lambda: self._image_shown(False))
-        picture.on("load", lambda: self._image_shown(True))
+        shown = picture(image)
+        shown.on("error", lambda: self._image_shown(False))
+        shown.on("load", lambda: self._image_shown(True))
         upload = (
             ui.upload(
                 on_upload=self._receive,
@@ -102,7 +94,7 @@ class _MoodForm:
             .classes("upload")
         )
         # The browser shows the chosen file itself, so it doesn't have to be sent back.
-        show = f"getHtmlElement({picture.id}).src = URL.createObjectURL(files[0])"
+        show = f"getHtmlElement({shown.id}).src = URL.createObjectURL(files[0])"
         upload.on("added", js_handler=f"(files) => {{ {show} }}")
         button = ui.button("Choose an image").props("no-caps outline")
         button.on("click", js_handler=f"() => runMethod({upload.id}, 'pickFiles', [])")
@@ -179,7 +171,7 @@ def _ask_about_uses(
             for use in triggers:
                 with ui.element("li"):
                     names = ", ".join(describe_event(event) for event in use.events)
-                    ui.label(f"Trigger {use.position + 1}: {names}")
+                    ui.label(f'Trigger in "{use.group}": {names}')
             for rule in rules:
                 with ui.element("li"):
                     ui.label(f"Command: {describe_rule(rule)}")

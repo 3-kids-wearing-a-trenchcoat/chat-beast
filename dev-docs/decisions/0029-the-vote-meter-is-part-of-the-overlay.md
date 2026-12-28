@@ -1,6 +1,8 @@
 # 0029. The vote meter is part of the overlay, and triggers can bring it up
 
 **Status:** Accepted (2026-12-24).
+Amended by [ADR 0054](0054-triggers-live-in-ranked-groups.md): the meter hides while a higher group shows, and each vote says when it
+shows.
 
 ## Context
 

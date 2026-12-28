@@ -1,6 +1,7 @@
 # 0016. The config is JSON, in one folder per beast
 
-**Status:** Accepted (2026-12-19).
+**Status:** Accepted (2026-12-19). Amended by [ADR 0045](0045-the-installer-asks-where-the-beast-is-saved.md): on Windows,
+the streamer chooses where the beast is saved.
 
 ## Context
 

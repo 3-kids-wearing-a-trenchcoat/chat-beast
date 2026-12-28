@@ -4,8 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from chat_beast import app
-from chat_beast.app import main
+from chat_beast.app import beast_in, main
 from chat_beast.config import copy_sample, load_beast
 
 
@@ -24,15 +23,12 @@ def test_a_taken_port_stops_it_with_a_message(
     with socket.create_server(("127.0.0.1", 0)) as taken:
         port = taken.getsockname()[1]
         assert main(["--beast", str(tmp_path / "beast"), "--port", str(port)]) == 1
-    assert f"Port {port} can't be used" in capsys.readouterr().err
+    assert f"Another program is using port {port}." in capsys.readouterr().err
 
 
-def test_the_first_start_uses_a_copy_of_the_sample(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(app, "user_data_path", lambda *_, **__: tmp_path / "data")
-    folder = app._default_folder()
-    load_beast(folder)
-    (folder / "images" / "mine.svg").touch()
-    assert app._default_folder() == folder
-    assert (folder / "images" / "mine.svg").exists()
+def test_the_first_start_uses_a_copy_of_the_sample(tmp_path: Path) -> None:
+    beast = beast_in(tmp_path / "data")
+    load_beast(beast)
+    (beast / "images" / "mine.svg").touch()
+    assert beast_in(tmp_path / "data") == beast
+    assert (beast / "images" / "mine.svg").exists()

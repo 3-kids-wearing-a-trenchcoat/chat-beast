@@ -9,8 +9,9 @@ The developer docs in `dev-docs/` are the source of truth for scope, architectur
 
 ## Current phase
 
-The first end-to-end version, overrides, the admin GUI, the vote meter and the Mix It Up integration are built: the Setup tab
-offers files that connect its events, and rules in the Commands tab run its commands. What's left is in
+The first end-to-end version, groups of triggers, the admin GUI, the vote meter and the Mix It Up integration are built: the Setup tab
+offers files that connect its events, and rules in the Commands tab run its commands. A beast can be exported and imported as a
+beast pack. Streamers install Chat Beast on Windows with an installer; the first release is 1.0. What's left is in
 `dev-docs/roadmap.md`, and what works is in the status table in `dev-docs/README.md`.
 
 - Treat discussion as hypothetical unless asked to commit to a decision.
@@ -24,6 +25,12 @@ offers files that connect its events, and rules in the Commands tab run its comm
   one.
 - Use American spelling in all documents and code.
 
+## Branches and releases
+
+- Work on `dev`. Never commit to `main` directly: it only changes through pull requests from `dev` (ADR 0047).
+- Merging a change to the program into `main` publishes a new version to streamers. Before that, raise `__version__` in
+  `src/chat_beast/__init__.py`. Changes to only docs or tests need no new number.
+
 ## Stack
 
 Decided in ADRs 0004 and 0005:
@@ -33,7 +40,8 @@ Decided in ADRs 0004 and 0005:
 - FastAPI + uvicorn + pydantic v2 in one local process; NiceGUI for the admin GUI. The core must not import
   NiceGUI.
 - The overlay is plain HTML/CSS/JS: no framework, no npm, no build step.
-- Playwright (Chromium) for headless checks and screenshots; PyInstaller for Windows builds, built on Windows.
+- Playwright (Chromium) for headless checks and screenshots; PyInstaller and Inno Setup for the Windows
+  installer, built on Windows (`tools/build_windows.py`).
 
 ## Documentation
 
@@ -92,9 +100,9 @@ Streamer-facing terms are defined in `docs/glossary.md`. Developer terms:
 | Rule | A condition on the beast's state, and the command to run in the bot when it's met (ADR 0037). Streamers see it as a line in the Commands tab |
 | Adapter / plugin | Per-bot translation to and from standard events: a *template plugin* (URL templates only) or a *code plugin* |
 | Trigger | A rule matching standard events |
-| Behavior | What a fired trigger does: send a request or an override to a trait |
+| Behavior | What a fired trigger does: send a request to its group |
+| Group | Triggers of a trait with a name and a decision mode. Groups are ranked: the highest one with something to show wins (ADR 0054) |
 | Trait | A piece of beast state chat can influence (the mood first; accessories later) |
-| Request | Asks for a trait value; carries requester, priority level and lifetime (set on the trigger; ADR 0014) |
-| Decision mode | Per-trait, pluggable rule turning live requests into the trait's value (instant, vote; later charge meter, queue, lottery). Code may call it a resolver; docs say "decision mode" (ADR 0007) |
-| Override | Sets a trait's value for a set time regardless of its decision mode |
+| Request | Asks for a trait value; carries requester and lifetime (set on the trigger) |
+| Decision mode | Per-group, pluggable rule turning live requests into the group's value (interrupt, replace, turns, vote; later charge meter, lottery). Code may call it a resolver; docs say "decision mode" (ADR 0007) |
 | Beast pack | Exportable bundle of a beast's config and images |

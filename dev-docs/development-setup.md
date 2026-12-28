@@ -35,7 +35,10 @@ After `environment.yml` changes, update the environment with `conda env update -
 ```bash
 chat-beast                                  # the beast in your app data folder; at first, a copy of the sample
 chat-beast --beast path/to/folder           # another beast
+chat-beast --port 9000                      # another port, just this time
 ```
+
+With `--beast`, the app settings (`settings.json`) and the backups are saved in that folder too.
 
 The overlay is at <http://localhost:8420/beast>, and the admin GUI at <http://localhost:8420/admin>. The dummy bot sends
 it fake events, one at a time or as scenarios:
@@ -78,6 +81,36 @@ good version stays online; the reason is on the repository's Actions tab.
 
 The developer docs in `dev-docs/` aren't part of the site; GitHub and PyCharm display them as they are.
 
+## Branches and releases
+
+Work happens on `dev`. `main` only changes through pull requests, and merging one that changes the program releases a version
+([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)):
+
+1. On `dev`, raise `__version__` in `src/chat_beast/__init__.py`, and commit it.
+2. Open a pull request from `dev` into `main`. GitHub runs the tests on Windows and, if the
+   program changed, builds the installer.
+3. Try that installer: on the pull request's **Checks** tab, open **Release** and download **installer** under **Artifacts**.
+4. Merge it. The version then appears on the Releases page, with the installer, a tag and a list of changes.
+
+`python tools/check_release.py` says beforehand whether merging would release a version, and whether its number is right. It
+compares the program with the newest version tag, so run `git fetch --tags` first. The workflow is
+`.github/workflows/release.yml`.
+
+## Building the Windows installer
+
+On Windows, with the environment active and [Inno Setup](https://jrsoftware.org/isinfo.php) 6 installed (GitHub uses 6.7.1):
+
+```bash
+python tools/build_windows.py
+```
+
+The installer appears in `dist/`. The script builds the program with PyInstaller, checks that it starts, collects the licenses of
+the libraries inside it, and runs Inno Setup with `packaging/windows/installer.iss`.
+
+* **To install without the wizard,** such as for tests: `ChatBeastSetup-1.0.0.exe /VERYSILENT /SavedIn="C:\some\folder"`.
+* **The program's icon** is drawn in `packaging/windows/icon.svg`. The program uses `src/chat_beast/icon.ico`, made from it in
+  the sizes 16 to 256.
+
 ## Testing
 
 The rules, from [ADR 0013](decisions/0013-test-every-behavior-mostly-with-fast-tests.md):
@@ -105,6 +138,9 @@ From [ADR 0004](decisions/0004-python-stack.md):
 * **The dummy Mix It Up** (`tools/dummy_mix_it_up.py`), to try the Commands tab without Windows. It listens where Mix It Up's
   Developer API would, and prints each command that is run with the values it gets. The automated tests use it too, on another
   port: `chat-beast --mix-it-up ADDRESS` says where to find it.
+* **The screenshot script** (`tools/take_screenshots.py`), to take the pictures of the admin page in `docs/images/quickstart/`
+  again after a change to how it looks. The pictures of OBS, Mix It Up and the installer there are taken by hand: crop them
+  tightly, and cover names of accounts and users.
 * **OBS Studio**, for checks in the real environment ([below](#checking-the-overlay-in-obs)). On Arch, the repository
   package (`obs-studio`) includes Browser Source.
 

@@ -4,9 +4,8 @@ Chat Beast puts a mascot on your stream that your chat controls together. Viewer
 point redeems, Bits, subs, raids, donations, or just by using emotes in chat, and the beast shows the mood chat
 asks for, decided the way you choose.
 
-> [!WARNING]
-> **In development.** Chat Beast has no installer yet. These pages describe what already works, and will grow. Features
-> marked *planned* don't exist yet.
+> [!NOTE]
+> **Ready to use,** on Windows: start with the [Quickstart](quickstart.md). Features marked *planned* don't exist yet.
 
 ## What it does
 
@@ -14,20 +13,22 @@ asks for, decided the way you choose.
   an image.
 * **Chat asks.** Redeems, cheers, subs and emotes in chat send requests for a mood. Requests expire after a
   while, so the mood follows what chat wants now, not what it wanted an hour ago.
-* **You choose how chat decides.** The latest request can win at once, or chat can vote, with the mood chat wants
-  most winning. More ways to decide are planned.
-* **Big moments.** A raid or a big donation can set a mood for a few seconds, whatever chat is asking for.
+* **You choose how chat decides.** The latest request can win at once, requests can take turns, or chat can vote.
+  You can combine these, and you set what beats what.
+* **Big moments.** A raid or a donation can set a mood for a few seconds, whatever chat is voting for.
 * **A vote meter**, which you can show on stream so chat can see the race.
+* **One file to share.** Export your beast as a beast pack, and import the ones that others made.
 * **Works with your stream bot.** Chat Beast doesn't replace your bot; your bot tells the beast what happens on
   stream. The other way around, the beast can run your bot's commands when its mood changes, to switch a scene, play a
   sound or post in chat.
 
 ## What you'll need
 
+* **A computer with Windows**, where OBS and your stream bot run.
 * **OBS Studio**: the beast appears as a Browser Source.
 * **A stream bot**: [Mix It Up](https://mixitup.bot/) is supported first; others are planned.
 
-How to set up and test your beast is on [the admin page](admin.md). To let your chat control it,
-[connect Mix It Up](mix-it-up.md).
+The [Quickstart](quickstart.md) takes you from here to a beast that reacts to your chat. The other pages have the details:
+[installing and updating](install.md), [the admin page](admin.md), and [connecting Mix It Up](mix-it-up.md).
 
 Words used in these docs are explained in the [Glossary](glossary.md).

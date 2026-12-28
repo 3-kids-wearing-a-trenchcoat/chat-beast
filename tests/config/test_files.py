@@ -53,13 +53,19 @@ def test_a_placement_outside_the_screen_is_a_mistake(folder: Path, field: dict[s
         load_beast(folder)
 
 
-def test_an_override_can_be_saved(folder: Path) -> None:
-    trigger = {**read(folder)["triggers"][1], "action": "override"}
-    del trigger["priority"]
-    change(folder, triggers=[trigger])
+def test_the_groups_are_saved_in_their_order(folder: Path) -> None:
+    traits = read(folder)["traits"]
+    traits["mood"]["groups"].reverse()
+    change(folder, traits=traits)
     settings = load_beast(folder)
     save_beast(settings, folder)
-    assert read(folder)["triggers"] == [trigger]
+    groups = read(folder)["traits"]["mood"]["groups"]
+    assert [(group["name"], group["mode"]["type"]) for group in groups] == [
+        ("Emotes", "vote"),
+        ("Redeems", "replace"),
+        ("Thanks", "turns"),
+    ]
+    assert groups[1]["triggers"] == traits["mood"]["groups"][1]["triggers"]
 
 
 def test_a_failed_save_keeps_the_old_file(folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -69,7 +75,7 @@ def test_a_failed_save_keeps_the_old_file(folder: Path, monkeypatch: pytest.Monk
     def fail(*_: object, **__: object) -> None:
         raise OSError("disk full")
 
-    monkeypatch.setattr("json.dump", fail)
+    monkeypatch.setattr("os.fsync", fail)
     with pytest.raises(OSError, match="disk full"):
         save_beast(settings, folder)
     assert (folder / "beast.json").read_bytes() == before
@@ -111,9 +117,10 @@ def test_every_mistake_is_listed(folder: Path) -> None:
 
 
 def test_a_mood_that_does_not_exist_is_explained(folder: Path) -> None:
-    trigger = {**read(folder)["triggers"][1], "value": "hungry"}
-    change(folder, triggers=[trigger])
-    with pytest.raises(ConfigError, match=r'trigger 1.*no value called "hungry"'):
+    traits = read(folder)["traits"]
+    traits["mood"]["groups"][1]["triggers"][1]["value"] = "hungry"
+    change(folder, traits=traits)
+    with pytest.raises(ConfigError, match=r'"Redeems", trigger 2.*no value called "hungry"'):
         load_beast(folder)
 
 
@@ -153,3 +160,37 @@ def test_an_old_file_is_backed_up_and_upgraded(
     load_beast(folder)
     assert read(folder)["version"] == 2
     assert (folder / "beast.v1.backup.json").read_bytes() == before
+
+
+def fail_to_replace(monkeypatch: pytest.MonkeyPatch, times: int) -> None:
+    """Act like Windows while another program has the file open."""
+    replace = Path.replace
+    failures = iter(range(times))
+
+    def busy(self: Path, target: Path) -> Path:
+        if next(failures, None) is not None:
+            raise PermissionError(13, "Access is denied")
+        return replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", busy)
+    monkeypatch.setattr(files, "RETRY_SECONDS", 0.001)
+
+
+def test_saving_waits_while_another_program_reads_the_file(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = load_beast(folder)
+    (folder / "beast.json").write_text("old", encoding="utf-8")
+    fail_to_replace(monkeypatch, times=3)
+    save_beast(settings, folder)
+    assert load_beast(folder) == settings
+
+
+def test_saving_gives_up_when_the_file_stays_open(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = load_beast(folder)
+    fail_to_replace(monkeypatch, times=1000)
+    with pytest.raises(PermissionError):
+        save_beast(settings, folder)
+    assert sorted(path.name for path in folder.iterdir()) == ["beast.json", "images"]

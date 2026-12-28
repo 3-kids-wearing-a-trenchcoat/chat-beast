@@ -50,7 +50,7 @@ whether it fired a trigger. Test events use made-up values, such as a redeem cal
 
 ## If you also stream on other platforms
 
-At the bottom of the Setup tab, switch on **I also stream on platforms other than Twitch**. Raids, follows and subs then use
+Below the list of events in the Setup tab, switch on **I also stream on platforms other than Twitch**. Raids, follows and subs then use
 Mix It Up's generic events, which cover several platforms. Which ones depends on the event, and Mix It Up's documentation
 [lists them](https://mixitup.bot/docs/events).
 
@@ -97,10 +97,8 @@ Names can only have letters and digits. If a command uses a value that you didn'
 
 * **"Nothing received" after a test:** make sure Chat Beast is running, and that the event's command in Mix It Up is switched
   on and has the "Chat Beast" action.
-* **Donations don't fire a trigger with a minimum:** some donation services don't give the currency, and the Live tab then
-  says that it's missing. Such donations only fire triggers without a minimum amount.
 * **BetterTTV, FrankerFaceZ and 7TV emotes:** these work without any settings in Mix It Up.
-* **You started Chat Beast with another port:** the files contain the address, so download and import them again.
+* **You changed the port:** Mix It Up still uses the old address. The top of the Setup tab shows what to update.
 
 ## Making the web request yourself
 

@@ -13,7 +13,7 @@ The docs describe **intended** behavior. Where code doesn't match them, that's a
   model.
 * [Mix It Up integration](mix-it-up-integration.md): the first bot integration.
 * [Roadmap](roadmap.md): the starter feature set, what's deferred, open questions and risks.
-* [Development setup](development-setup.md): the Conda environment and building the docs.
+* [Development setup](development-setup.md): the Conda environment, testing, building the docs and the Windows installer, and releasing.
 * [Decisions](decisions/README.md): the design decisions made so far, and the reasoning behind them.
 
 ## Implementation status
@@ -34,10 +34,13 @@ Pages describing behavior start with an alert giving their implementation status
 | Standard event intake | Implemented |
 | Triggers and behaviors | Partially implemented: no conditions on subs or extra fields |
 | Moods (the first trait) | Implemented |
-| Decision modes (instant, vote) and overrides | Implemented |
+| Groups of triggers and their decision modes (interrupt, replace, take turns, vote) | Implemented |
 | Layers and images | Partially implemented: image rules, no attachment points |
 | Overlay (beast, vote meter) | Implemented |
 | Admin GUI | Implemented |
 | Rules that run commands in the bot | Implemented |
 | Mix It Up integration | Partially implemented: events arrive and commands run; no direct calls (`/request`) |
-| Beast packs | Not yet implemented |
+| Windows program (installer, tray icon) | Implemented |
+| Releases from `main` | Implemented |
+| Beast packs and backups | Implemented |
+| App settings (port, platforms, opening the admin GUI) | Implemented |

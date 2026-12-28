@@ -4,7 +4,42 @@
     "mood": {
       "values": ["neutral", "happy", "angry", "sleepy", "surprised", "sad", "confused"],
       "default": "neutral",
-      "mode": { "type": "instant", "minimum_seconds": 3 }
+      "groups": [
+        {
+          "name": "Thanks",
+          "mode": { "type": "turns" },
+          "triggers": [
+            { "type": "raid", "minimum_viewers": 10, "value": "surprised", "lasts_seconds": 5 }
+          ]
+        },
+        {
+          "name": "Redeems",
+          "mode": { "type": "replace" },
+          "triggers": [
+            { "type": "redeem", "reward": "Make it angry", "value": "angry", "lasts_seconds": 120 },
+            { "type": "redeem", "reward": "Put it to sleep", "value": "sleepy", "lasts_seconds": 120 }
+          ]
+        },
+        {
+          "name": "Emotes",
+          "mode": { "type": "vote" },
+          "triggers": [
+            {
+              "type": "emotes",
+              "lasts_seconds": 30,
+              "emotes": {
+                "PogChamp": "happy",
+                "SeemsGood": "happy",
+                "BabyRage": "angry",
+                "SwiftRage": "angry",
+                "ResidentSleeper": "sleepy",
+                "BibleThump": "sad",
+                "NotLikeThis": "confused"
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "layers": [
@@ -21,46 +56,5 @@
       ]
     }
   ],
-  "placement": { "height_percent": 35, "x_percent": 100, "y_percent": 100 },
-  "triggers": [
-    {
-      "type": "raid",
-      "minimum_viewers": 10,
-      "trait": "mood",
-      "value": "surprised",
-      "action": "override",
-      "lasts_seconds": 5
-    },
-    {
-      "type": "redeem",
-      "reward": "Make it angry",
-      "trait": "mood",
-      "value": "angry",
-      "priority": "high",
-      "lasts_seconds": 120
-    },
-    {
-      "type": "redeem",
-      "reward": "Put it to sleep",
-      "trait": "mood",
-      "value": "sleepy",
-      "priority": "high",
-      "lasts_seconds": 120
-    },
-    {
-      "type": "emotes",
-      "trait": "mood",
-      "priority": "low",
-      "lasts_seconds": 30,
-      "emotes": {
-        "PogChamp": "happy",
-        "SeemsGood": "happy",
-        "BabyRage": "angry",
-        "SwiftRage": "angry",
-        "ResidentSleeper": "sleepy",
-        "BibleThump": "sad",
-        "NotLikeThis": "confused"
-      }
-    }
-  ]
+  "placement": { "height_percent": 35, "x_percent": 100, "y_percent": 100 }
 }

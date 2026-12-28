@@ -1,6 +1,7 @@
 # 0032. Unfilled placeholders count as missing
 
-**Status:** Accepted (2026-12-25).
+**Status:** Accepted (2026-12-25). Amended by [ADR 0057](0057-all-donations-count-the-same.md): the currency no longer matters, so the
+admin GUI doesn't say that it's missing.
 
 ## Context
 

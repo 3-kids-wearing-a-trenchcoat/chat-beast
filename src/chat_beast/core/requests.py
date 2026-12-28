@@ -3,37 +3,8 @@
 import dataclasses
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import IntEnum
-from typing import Annotated
-
-from pydantic import BeforeValidator, PlainSerializer
 
 from chat_beast.core.events import Requester
-
-
-class Priority(IntEnum):
-    """Only the highest level with live requests counts (ADR 0014)."""
-
-    LOW = 1
-    HIGH = 2
-
-
-def _priority_from_name(value: object) -> Priority | None:
-    if value is None:
-        return None
-    for priority in Priority:
-        if value is priority or value == priority.name.lower():
-            return priority
-    names = " or ".join(f'"{priority.name.lower()}"' for priority in Priority)
-    raise ValueError(f"a priority must be {names}")
-
-
-PrioritySetting = Annotated[
-    Priority | None,
-    BeforeValidator(_priority_from_name),
-    PlainSerializer(lambda level: None if level is None else level.name.lower()),
-]
-"""A priority level, written as its name in the config. None if it isn't set."""
 
 
 @dataclass(frozen=True)
@@ -41,7 +12,6 @@ class Request:
     """Asks for a trait to have a value, for a limited time."""
 
     value: str
-    priority: Priority
     lifetime: float
     """In seconds."""
     requester: Requester | None = None
@@ -60,17 +30,18 @@ class LiveRequests:
         self._entries.append((now + request.lifetime, request))
 
     def replace(self, request: Request, now: float) -> None:
-        """Add a request in place of the requester's earlier one on the same priority level.
+        """Add a request in place of the requester's earlier one.
 
         Without a known requester, there's nothing to replace.
         """
         if request.requester is not None:
             self._entries = [
-                (expires, other)
-                for expires, other in self._entries
-                if (other.requester, other.priority) != (request.requester, request.priority)
+                entry for entry in self._entries if entry[1].requester != request.requester
             ]
         self.add(request, now)
+
+    def clear(self) -> None:
+        self._entries = []
 
     def change_values(self, new_names: Mapping[str, str]) -> None:
         """Rename the requested values, dropping requests for values without a new name."""
@@ -83,7 +54,5 @@ class LiveRequests:
     def drop_expired(self, now: float) -> None:
         self._entries = [entry for entry in self._entries if now < entry[0]]
 
-    def highest_level(self) -> list[Request]:
-        """The requests on the highest priority level that has any, oldest first."""
-        highest = max((request.priority for _, request in self._entries), default=None)
-        return [request for _, request in self._entries if request.priority == highest]
+    def oldest_first(self) -> list[Request]:
+        return [request for _, request in self._entries]
