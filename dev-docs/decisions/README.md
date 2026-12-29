@@ -78,10 +78,11 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0049](0049-three-app-settings-to-start-with.md) | Three app settings to start with | Accepted |
 | [0050](0050-importing-a-beast-pack-replaces-the-beast.md) | Importing a beast pack replaces the beast | Accepted |
 | [0051](0051-backups-keep-the-links-to-commands.md) | Backups keep the links to commands | Accepted |
-| [0052](0052-beast-packs-are-zip-files-with-their-own-tab.md) | Beast packs are ZIP files, with their own tab | Accepted |
+| [0052](0052-beast-packs-are-zip-files-with-their-own-tab.md) | Beast packs are ZIP files, with their own tab | Accepted, amended by [0059](0059-packs-say-which-version-made-them.md) |
 | [0053](0053-the-installer-recognizes-an-installed-version.md) | The installer recognizes an installed version | Accepted |
 | [0054](0054-triggers-live-in-ranked-groups.md) | Triggers live in ranked groups, each with its own decision mode | Accepted, amended by [0057](0057-all-donations-count-the-same.md) |
 | [0055](0055-groups-are-edited-in-the-triggers-tab.md) | Groups are edited in the Triggers tab | Accepted |
 | [0056](0056-a-new-beast-starts-empty.md) | A new beast starts empty | Accepted |
 | [0057](0057-all-donations-count-the-same.md) | All donations count the same | Accepted |
 | [0058](0058-words-can-count-without-exact-spelling.md) | Words in chat can count without exact spelling | Accepted |
+| [0059](0059-packs-say-which-version-made-them.md) | Packs say which version made them | Accepted |

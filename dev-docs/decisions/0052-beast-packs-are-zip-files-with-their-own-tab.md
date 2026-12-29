@@ -1,6 +1,6 @@
 # 0052. Beast packs are ZIP files, with their own tab
 
-**Status:** Accepted (2026-12-27).
+**Status:** Accepted (2026-12-27). Amended by [ADR 0059](0059-packs-say-which-version-made-them.md).
 
 ## Context
 

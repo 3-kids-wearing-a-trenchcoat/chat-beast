@@ -140,6 +140,9 @@ beast's folder under unused names, and gives the settings that refer to them. Im
 Nothing else changes until the streamer agrees. Then the current beast is backed up, and the replacement is an ordinary edit, so
 Undo works. If the streamer doesn't agree, the new images are deleted.
 
+A pack also has a `made-with.json` with the version of Chat Beast that made it. It's only read if the pack can't be used: if a newer
+version made it, the message says to update ([ADR 0059](decisions/0059-packs-say-which-version-made-them.md)).
+
 A pack can come from anyone, so its size is limited, only the images the beast uses are read, and the ids of the bot's commands
 are removed. Only the files in the `Backups` folder keep them
 ([ADR 0051](decisions/0051-backups-keep-the-links-to-commands.md)). Images are served with headers that keep scripts in SVG files

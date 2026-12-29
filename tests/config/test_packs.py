@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from chat_beast import __version__
 from chat_beast.config import BeastStore, OpenedPack, Packs, copy_sample, load_beast, packs
 from chat_beast.core.beast import BeastSettings
 from chat_beast.core.editing import Edit, EditError, add_rule, change_value, make_rule
@@ -89,7 +90,10 @@ def test_an_exported_pack_has_the_used_images_and_no_command_ids(
         names = set(archive.namelist())
         beast = json.loads(archive.read("beast.json"))
         assert archive.read("images/joyful-1.png") == PNG
-    assert names == {"beast.json", *(f"images/{name}" for name in mine.images - {"happy.svg"})}
+        made_with = json.loads(archive.read("made-with.json"))
+    images = {f"images/{name}" for name in mine.images - {"happy.svg"}}
+    assert names == {"beast.json", "made-with.json", *images}
+    assert made_with == {"chat_beast": __version__}
     assert beast["version"] == 1
     assert beast["rules"][0]["do"]["command"] == {"name": "Red lights"}
     assert mine.settings.rules[0].do.command.id == "123"
@@ -245,6 +249,77 @@ def test_bad_packs_are_refused(
     with pytest.raises(EditError, match=message):
         mine.open(pack)
     assert mine.images == images
+
+
+UNKNOWN = {"glitter": True}
+"""A setting that only a newer version could know."""
+
+
+def made_with(version: object) -> dict[str, bytes]:
+    return {"made-with.json": json.dumps({"chat_beast": version}).encode()}
+
+
+@pytest.mark.parametrize(
+    ("beast", "files"),
+    [
+        (UNKNOWN, {}),
+        ({"version": 2}, {}),
+        ({}, {"images/joyful-1.png": b"a new kind of image"}),
+    ],
+)
+def test_a_pack_that_needs_a_newer_version_says_so(
+    mine: Folder,
+    pack: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    beast: dict[str, Any],
+    files: dict[str, bytes],
+) -> None:
+    monkeypatch.setattr(packs, "__version__", "1.9.0")
+    images = mine.images
+    rewrite(pack, beast, **files, **made_with("1.10.0"))
+    with pytest.raises(EditError) as error:
+        mine.open(pack)
+    assert str(error.value) == (
+        "This beast pack was made with Chat Beast 1.10.0, and you have 1.9.0. "
+        "Update Chat Beast to use it."
+    )
+    assert mine.images == images
+
+
+def test_a_backup_that_needs_a_newer_version_says_so(mine: Folder, pack: Path) -> None:
+    mine.use(mine.open(pack))
+    [backup] = mine.packs.backups()
+    rewrite(mine.backups / backup.file_name, UNKNOWN, **made_with("99.0.0"))
+    with pytest.raises(EditError, match=r"This backup was made with Chat Beast 99\.0\.0"):
+        asyncio.run(mine.packs.open_backup(backup))
+
+
+def test_a_pack_from_a_newer_version_opens_if_it_can(mine: Folder, pack: Path) -> None:
+    rewrite(pack, None, **made_with("99.0.0"))
+    assert "joyful" in mine.open(pack).settings.traits["mood"].values
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        made_with("0.9.0"),
+        made_with(__version__),
+        made_with("99.0"),
+        made_with("99.0.0 <b>"),
+        made_with(99),
+        {"made-with.json": None},
+        {"made-with.json": b"["},
+        {"made-with.json": b"\xff"},
+        {"made-with.json": b"[]"},
+        {"made-with.json": made_with("99.0.0")["made-with.json"] + b" " * 1000},
+    ],
+)
+def test_without_a_newer_version_the_mistakes_are_shown(
+    mine: Folder, pack: Path, files: dict[str, bytes | None]
+) -> None:
+    rewrite(pack, UNKNOWN, **files)
+    with pytest.raises(EditError, match="The beast in this pack has mistakes"):
+        mine.open(pack)
 
 
 @pytest.mark.parametrize("cut", [0, 10, 2000])

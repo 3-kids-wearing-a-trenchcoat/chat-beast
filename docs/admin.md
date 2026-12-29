@@ -219,6 +219,9 @@ triggers, commands, and size and position.
 
 **Undo** brings your old beast back, as long as you haven't changed anything else since.
 
+A beast pack from an older Chat Beast works in a newer one. The other way around, it works unless it uses something that your version
+doesn't have yet. Chat Beast then tells you which version made the pack, so you know to [update](install.md#updating).
+
 ### Backups
 
 Chat Beast makes a backup each time another beast replaces yours. Click **Restore** next to one to go back to it. Your commands
