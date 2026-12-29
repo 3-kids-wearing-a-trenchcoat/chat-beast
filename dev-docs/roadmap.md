@@ -181,8 +181,8 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Item | Why it waits |
 |---|---|
 | Speech bubble | Can be a regular OBS source for now. |
-| Idle animation (bobbing, breathing, blinking) | Cheap, but not needed first. |
-| Mood transition animations | Cheap, but not needed first. |
+| Idle animations and transitions: each mood's look has steps. A start step plays once when the mood begins, such as a yawn, and a loop goes on until it ends. A step has an image, an optional movement of that image (such as breathing, bobbing or shaking) and a length | Needs more planning. It belongs to the mood and not to triggers, because the default mood has no trigger, and votes and expired requests change the mood too. Movements for the loop could come first, in a format that start steps can be added to. To check: whether a GIF starts from its first frame each time in OBS. An end step is harder, as it delays the next mood or gets cut off. For now, a mood's image can be an animated one. |
+| Trigger sequences: one trigger asks for a mood, "then" another, and so on, each for a set time | Needs more planning. For now, two triggers for the same event in a group do this, with *Take turns* or *Interrupt*. Doesn't suit votes, where a vote would change its mood halfway. |
 | Text-to-speech (several providers, moderation, audio sync) | A project of its own. |
 | Text-to-speech profiles that switch on a timer | Mostly matters once text-to-speech exists. |
 | Charge meter mode: requests fill a draining bar; a full bar switches the value for a while | After the starter modes. |
