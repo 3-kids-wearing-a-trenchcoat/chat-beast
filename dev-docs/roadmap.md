@@ -135,7 +135,7 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 ## Windows build
 
 > [!NOTE]
-> **Built.** The first release is 1.0.
+> **Built.** The first release, 1.0.0, came out on 2026-12-28.
 
 An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
 asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise
@@ -175,6 +175,18 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | **Admin preview** | The live overlay embedded in the admin GUI. |
 | **Simulate panel** | Fire fake events of any kind from the GUI, at the real beast. |
 | **Beast packs** | Export and import a beast's config and images as one file. An imported beast replaces the current one, which is backed up first ([ADR 0050](decisions/0050-importing-a-beast-pack-replaces-the-beast.md)). An empty new beast works the same way ([ADR 0056](decisions/0056-a-new-beast-starts-empty.md)). The ids of the bot's commands are left out ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md)), except in backups ([ADR 0051](decisions/0051-backups-keep-the-links-to-commands.md)). |
+
+## Version 1.1
+
+> [!NOTE]
+> **Built.** Everything below is done.
+
+* **Words in chat:** triggers for emotes are now for emotes or words, and can ignore capital letters and punctuation
+  ([ADR 0058](decisions/0058-words-can-count-without-exact-spelling.md)).
+* **Packs from newer versions:** if a beast pack or backup can't be opened because a newer Chat Beast made it, the message says which
+  version that was ([ADR 0059](decisions/0059-packs-say-which-version-made-them.md)).
+* **Packs from older versions** have to open in every newer one, which the tests check with a pack that 1.0.0 made
+  ([ADR 0060](decisions/0060-every-older-pack-opens-in-every-newer-version.md)).
 
 ## Later
 

@@ -12,7 +12,7 @@ The docs describe **intended** behavior. Where code doesn't match them, that's a
 * [Standard events](standard-events.md): the event format every bot integration translates to, and the plugin
   model.
 * [Mix It Up integration](mix-it-up-integration.md): the first bot integration.
-* [Roadmap](roadmap.md): the starter feature set, what's deferred, open questions and risks.
+* [Roadmap](roadmap.md): what was built, what's deferred, open questions and risks.
 * [Development setup](development-setup.md): the Conda environment, testing, building the docs and the Windows installer, and releasing.
 * [Decisions](decisions/README.md): the design decisions made so far, and the reasoning behind them.
 

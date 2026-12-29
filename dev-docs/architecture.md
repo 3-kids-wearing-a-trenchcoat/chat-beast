@@ -212,7 +212,7 @@ One package, `src/chat_beast/`, divided into parts with strict rules about what 
 | `app.py` | Connects the parts and starts the program from a console | The parts above |
 | `installed.py` | Starts the program as installed on Windows | Everything |
 
-Outside Chat Beast, `core` uses only the standard library and pydantic. The rules are checked by `import-linter` as
+`config` and `app.py` also read the program's version number from the package itself. Outside Chat Beast, `core` uses only the standard library and pydantic. The rules are checked by `import-linter` as
 part of the tests.
 
 ## Guiding principles
@@ -227,7 +227,8 @@ cheap without over-engineering up front.
    each self-contained units registered in a list. Adding a capability means adding a unit, not editing the core. A
    formal third-party plugin system waits until someone needs it.
 3. **The config is the contract.** Moods, triggers and settings are user data in a versioned format
-   (`"version": 1`). Changing how something works means writing a migration, not breaking setups.
+   (`"version": 1`). Files from older versions keep working: new settings are optional, and other changes come with an upgrade
+   ([above](#changing-the-config-format)).
 4. **The core is source-agnostic.** It only sees standard events and never knows which bot sent them
    ([ADR 0002](decisions/0002-source-agnostic-core-fed-by-standard-events.md)).
 5. **The core is GUI-agnostic.** It doesn't import the GUI framework, so the GUI can be replaced without
