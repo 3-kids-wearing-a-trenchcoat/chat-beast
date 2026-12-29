@@ -1,7 +1,7 @@
 # Chat Beast
 
 Chat Beast puts a mascot on your stream that your chat controls together. Viewers change its mood with channel
-point redeems, Bits, subs, raids, donations, or just by using emotes in chat, and the beast shows the mood chat
+point redeems, Bits, subs, raids, donations, or just by using emotes or words in chat, and the beast shows the mood chat
 asks for, decided the way you choose.
 
 > [!NOTE]
@@ -11,7 +11,7 @@ asks for, decided the way you choose.
 
 * **Your character, your moods.** You create the moods ("happy", "angry", "sleepy", anything) and give each one
   an image.
-* **Chat asks.** Redeems, cheers, subs and emotes in chat send requests for a mood. Requests expire after a
+* **Chat asks.** Redeems, cheers, subs, and emotes or words in chat send requests for a mood. Requests expire after a
   while, so the mood follows what chat wants now, not what it wanted an hour ago.
 * **You choose how chat decides.** The latest request can win at once, requests can take turns, or chat can vote.
   You can combine these, and you set what beats what.

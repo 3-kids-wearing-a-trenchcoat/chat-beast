@@ -161,6 +161,8 @@ With Mix It Up 1.9.5 and 1.9.6 on Windows 11, on 2026-12-24 and 2026-12-25 unles
   a raid, run through the Developer API. The groups took over from each other in the right order, also in OBS.
 * **The quickstart** (2026-12-28, Mix It Up 1.9.6, OBS 33.0.3): its steps up to the reaction in OBS, from a new installation. The
   emote was sent through the Developer API instead of typed in chat.
+* **Words in chat** (2026-12-29, Mix It Up 1.9.6, OBS 33.0.3 and the installed version 1.1.0): messages with other capital letters,
+  punctuation and quotes, sent through the Developer API. The right words counted, also in OBS.
 
 Still to verify: see [Open questions](roadmap.md#open-questions).
 

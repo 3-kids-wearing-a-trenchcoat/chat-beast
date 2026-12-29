@@ -16,6 +16,18 @@ EMOTES = EmotesTrigger(
     lasts_seconds=30,
     emotes={"PogChamp": "happy", "BabyRage": "angry"},
 )
+WORDS = EmotesTrigger(
+    type="emotes",
+    lasts_seconds=30,
+    emotes={
+        "happy": "happy",
+        "Angry": "angry",
+        "sleep": "sleepy",
+        "!sleep": "awake",
+        ":D": "awake",
+    },
+    ignore_case_and_punctuation=True,
+)
 REDEEM = RedeemTrigger(type="redeem", lasts_seconds=120, reward="Make it angry", value="angry")
 
 
@@ -55,6 +67,40 @@ def test_only_whole_words_with_the_same_case_count() -> None:
 
 def test_listed_emotes_count_when_the_text_writes_them_differently() -> None:
     assert asked_value(chat("[emote:123:BabyRage]", emotes=("BabyRage",))) == "angry"
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("so HAPPY!!", "happy"),
+        ("«Happy», he said", "happy"),
+        ("happy😀", "happy"),
+        ("unhappy", None),
+        ("happy-go-lucky", None),
+        ("happy2", None),
+        ("Happy, then angry.", "angry"),
+        ("sleep!", "sleepy"),
+        ("!Sleep", "awake"),
+        ("(!sleep!)", "awake"),
+        ("wow :D!", "awake"),
+        ("...", None),
+    ],
+)
+def test_capital_letters_and_punctuation_can_be_ignored(text: str, value: str | None) -> None:
+    request = WORDS.match(chat(text))
+    assert (request.value if request else None) == value
+
+
+def test_listed_emotes_can_ignore_capital_letters_too() -> None:
+    request = WORDS.match(chat(emotes=("HAPPY",)))
+    assert request is not None and request.value == "happy"
+
+
+def test_words_that_only_differ_in_capital_letters_need_them() -> None:
+    fields = {"type": "emotes", "lasts_seconds": 5, "emotes": {"LUL": "happy", "lul": "sad"}}
+    EmotesTrigger.model_validate(fields)
+    with pytest.raises(ValidationError, match='"lul" is listed twice'):
+        EmotesTrigger.model_validate({**fields, "ignore_case_and_punctuation": True})
 
 
 def test_emotes_only_count_in_chat() -> None:
@@ -220,3 +266,12 @@ def test_emotes_include_a_part_of_them() -> None:
     fewer = EMOTES.model_copy(update={"emotes": {"PogChamp": "angry"}})
     assert EMOTES.includes(fewer)
     assert not fewer.includes(EMOTES)
+
+
+def test_ignoring_capital_letters_includes_the_exact_words() -> None:
+    exact = WORDS.model_copy(update={"ignore_case_and_punctuation": None})
+    shouted = exact.model_copy(update={"emotes": {"HAPPY!": "happy"}})
+    assert WORDS.includes(exact)
+    assert WORDS.includes(shouted)
+    assert not exact.includes(WORDS)
+    assert not exact.includes(shouted)

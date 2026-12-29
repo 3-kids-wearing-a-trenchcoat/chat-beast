@@ -1,13 +1,15 @@
-"""Beast packs: exporting and importing a beast as one file, and its backups (ADRs 0050 to 0052)."""
+"""Beast packs: exporting and importing a beast as one file, and its backups (ADRs 0050 to 0052 and
+0059)."""
 
 import asyncio
+import json
 import re
 import shutil
 import tempfile
 import zipfile
 import zlib
-from collections.abc import Collection
-from contextlib import suppress
+from collections.abc import Collection, Iterator
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 from io import BytesIO
@@ -15,6 +17,7 @@ from pathlib import Path, PurePosixPath
 from typing import IO
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
+from chat_beast import __version__
 from chat_beast.config.files import (
     BEAST_FILE,
     IMAGES_FOLDER,
@@ -34,6 +37,10 @@ from chat_beast.core.layers import ImageRule, Layer
 from chat_beast.core.traits import TraitSettings
 
 EXTENSION = ".beastpack"
+MADE_WITH_FILE = "made-with.json"
+"""Says which version of Chat Beast made the pack. It isn't in `beast.json`, because older versions
+refuse a beast with fields they don't know, but ignore other files."""
+MAX_MADE_WITH_BYTES = 1000
 MAX_MEGABYTES = 500
 """The most that an imported pack's files may take up. Backups can have any size."""
 MAX_BEAST_FILE_MEGABYTES = 5
@@ -204,6 +211,7 @@ def _write_pack(settings: BeastSettings, images: Path, target: Path | IO[bytes])
     # Files can have dates that ZIP files don't support.
     with ZipFile(target, "w", strict_timestamps=False) as archive:
         archive.writestr(BEAST_FILE, to_json(beast_data(settings)), ZIP_DEFLATED)
+        archive.writestr(MADE_WITH_FILE, to_json({"chat_beast": __version__}))
         for name in sorted(_images_of(settings)):
             # The other formats are compressed already.
             method = ZIP_DEFLATED if name.lower().endswith(".svg") else ZIP_STORED
@@ -216,7 +224,7 @@ def _unpack(file: Path | IO[bytes], images: Path, new_images: set[str], own: boo
     try:
         with ZipFile(file) as archive:
             files = {info.filename: info for info in archive.infolist()}
-            settings = _read_settings(archive, files)
+            settings = _read_settings(archive, files, own)
             if not own:
                 settings = _without_command_ids(settings)
             used = sorted(_images_of(settings))
@@ -226,10 +234,11 @@ def _unpack(file: Path | IO[bytes], images: Path, new_images: set[str], own: boo
             infos = {name: files[f"{IMAGES_FOLDER}/{name}"] for name in used}
             if not own and sum(info.file_size for info in infos.values()) > MAX_MEGABYTES * 2**20:
                 raise ConfigError(f"The pack's images take up more than {MAX_MEGABYTES} MB.")
-            names = {
-                name: _unpack_image(archive, info, name, images, new_images, own)
-                for name, info in infos.items()
-            }
+            with _blaming_the_version(archive, files, own):
+                names = {
+                    name: _unpack_image(archive, info, name, images, new_images, own)
+                    for name, info in infos.items()
+                }
     except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError) as error:
         raise ConfigError("This isn't a beast pack, or the file is damaged.") from error
     data = settings.model_dump()
@@ -239,15 +248,52 @@ def _unpack(file: Path | IO[bytes], images: Path, new_images: set[str], own: boo
     return BeastSettings.model_validate(data)
 
 
-def _read_settings(archive: ZipFile, files: dict[str, zipfile.ZipInfo]) -> BeastSettings:
+def _read_settings(archive: ZipFile, files: dict[str, zipfile.ZipInfo], own: bool) -> BeastSettings:
     info = files.get(BEAST_FILE)
     if info is None or info.file_size > MAX_BEAST_FILE_MEGABYTES * 2**20:
         raise ConfigError("This isn't a beast pack.")
-    data = upgrade(parse(archive.read(info), "The beast in this pack", CURRENT_VERSION))
-    settings = validate(BeastSettings, data, "The beast in this pack")
-    if MOOD not in settings.traits:
-        raise ConfigError("The beast in this pack has no moods.")
+    with _blaming_the_version(archive, files, own):
+        data = upgrade(parse(archive.read(info), "The beast in this pack", CURRENT_VERSION))
+        settings = validate(BeastSettings, data, "The beast in this pack")
+        if MOOD not in settings.traits:
+            raise ConfigError("The beast in this pack has no moods.")
     return settings
+
+
+@contextmanager
+def _blaming_the_version(
+    archive: ZipFile, files: dict[str, zipfile.ZipInfo], own: bool
+) -> Iterator[None]:
+    """If something in the pack can't be used and a newer Chat Beast made it, say that instead."""
+    try:
+        yield
+    except ConfigError as error:
+        made_with = _made_with(archive, files)
+        if made_with is None or made_with <= _numbers(__version__):
+            raise
+        version = ".".join(str(number) for number in made_with)
+        raise ConfigError(
+            f"This {'backup' if own else 'beast pack'} was made with Chat Beast {version}, and you "
+            f"have {__version__}. Update Chat Beast to use it."
+        ) from error
+
+
+def _made_with(archive: ZipFile, files: dict[str, zipfile.ZipInfo]) -> tuple[int, ...] | None:
+    """The version that made the pack, or None if it doesn't say, as in packs from 1.0.0."""
+    info = files.get(MADE_WITH_FILE)
+    if info is None or info.file_size > MAX_MADE_WITH_BYTES:
+        return None
+    try:
+        return _numbers(json.loads(archive.read(info))["chat_beast"])
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def _numbers(version: str) -> tuple[int, ...]:
+    """The numbers in a version such as "1.10.0", for comparing it."""
+    if not re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,4}){2}", version):
+        raise ValueError(f"{version!r} isn't a version")
+    return tuple(int(number) for number in version.split("."))
 
 
 def _unpack_image(

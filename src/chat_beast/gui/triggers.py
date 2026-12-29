@@ -27,7 +27,7 @@ from chat_beast.gui.words import describe_trigger
 
 KINDS = {
     "redeem": "Someone redeems a reward",
-    "emotes": "Emotes are used in chat",
+    "emotes": "Emotes or words are used in chat",
     "cheer": "Someone cheers Bits",
     "sub": "Someone subscribes",
     "raid": "A raid arrives",
@@ -307,7 +307,11 @@ class _TriggerForm:
             self._emote_rows = ui.element("div")
             for emote, mood in data.get("emotes", {"": None}).items():
                 self._add_emote(emote, mood)
-            ui.button("Add emote", on_click=lambda: self._add_emote()).props("no-caps flat")
+            ui.button("Add emote or word", on_click=lambda: self._add_emote()).props("no-caps flat")
+            self._forgiving = ui.switch(
+                "Ignore capital letters and punctuation",
+                value=data.get("ignore_case_and_punctuation") is True,
+            )
         fields = {
             "redeem": self._reward,
             "custom": self._name,
@@ -324,8 +328,11 @@ class _TriggerForm:
             row.delete()
 
         with self._emote_rows, ui.element("div").classes("emote") as row:
-            entry = (row, ui.input("Emote", value=emote), self._mood_select(mood, "Mood"))
-            ui.button(icon="close", on_click=remove).props('flat dense aria-label="Remove emote"')
+            name = ui.input("Emote or word", value=emote)
+            entry = (row, name, self._mood_select(mood, "Mood"))
+            ui.button(icon="close", on_click=remove).props(
+                'flat dense aria-label="Remove emote or word"'
+            )
         self._emotes.append(entry)
 
     def _mood_select(self, mood: str | None, label: str) -> ui.select:
@@ -403,6 +410,8 @@ class _TriggerForm:
                 data["minimum_viewers"], data["maximum_viewers"] = self._viewers.checked()
             case "emotes":
                 data["emotes"] = self._linked_emotes()
+                if self._forgiving.value:
+                    data["ignore_case_and_punctuation"] = True
         if kind != "emotes":
             if self._mood.value is None:
                 raise EditError("Choose a mood.")
@@ -421,14 +430,14 @@ class _TriggerForm:
             if not name:
                 continue
             if len(name.split()) > 1:
-                raise EditError(f'"{name}" has a space in it. Add each emote on its own.')
+                raise EditError(f'"{name}" has a space in it. Add each word on its own.')
             if name in emotes:
                 raise EditError(f'"{name}" is listed twice.')
             if mood.value is None:
                 raise EditError(f'Choose a mood for "{name}".')
             emotes[name] = mood.value
         if not emotes:
-            raise EditError("Add at least one emote.")
+            raise EditError("Add at least one emote or word.")
         return emotes
 
 

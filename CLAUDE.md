@@ -1,7 +1,7 @@
 # Chat Beast
 
 An on-stream mascot that a streamer's chat controls collectively (moods driven by redeems, Bits, subs, raids,
-donations and emotes in chat). It runs alongside an existing stream bot (Mix It Up first) and renders as an
+donations, and emotes or words in chat). It runs alongside an existing stream bot (Mix It Up first) and renders as an
 OBS Browser Source.
 
 The developer docs in `dev-docs/` are the source of truth for scope, architecture and decisions. Start at
@@ -11,8 +11,8 @@ The developer docs in `dev-docs/` are the source of truth for scope, architectur
 
 The first end-to-end version, groups of triggers, the admin GUI, the vote meter and the Mix It Up integration are built: the Setup tab
 offers files that connect its events, and rules in the Commands tab run its commands. A beast can be exported and imported as a
-beast pack. Streamers install Chat Beast on Windows with an installer; the first release is 1.0. What's left is in
-`dev-docs/roadmap.md`, and what works is in the status table in `dev-docs/README.md`.
+beast pack. Streamers install Chat Beast on Windows with an installer; 1.0.0, the first release, came out on 2026-12-28. What came after it and
+what's left is in `dev-docs/roadmap.md`, and what works is in the status table in `dev-docs/README.md`.
 
 - Treat discussion as hypothetical unless asked to commit to a decision.
 - Don't build the next feature until explicitly asked.
@@ -79,7 +79,8 @@ These hold until an ADR says otherwise:
   avatar-software control, donations, hotkeys, channel-point management) stays in the bot (ADR 0001).
 - **The core is source-agnostic.** It only sees standard events (`dev-docs/standard-events.md`). Bot-specific
   logic lives only in adapters (ADR 0002).
-- **The config is versioned.** Format changes come with migrations, not breakage.
+- **The config is versioned.** Every older beast and beast pack opens in every newer version: new settings are optional, and format
+  changes come with migrations (ADR 0060).
 - **Local endpoints bind to localhost only.** Neither our intake nor Mix It Up's API authenticates callers.
 - **Mix It Up user-generated values go in URL query parameters, not request bodies** (Mix It Up doesn't escape
   body values; ADR 0003).

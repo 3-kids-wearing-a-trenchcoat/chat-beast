@@ -1,6 +1,6 @@
 # 0030. The words of a message always count as emotes
 
-**Status:** Accepted (2026-12-24).
+**Status:** Accepted (2026-12-24). Amended by [ADR 0058](0058-words-can-count-without-exact-spelling.md).
 
 ## Context
 

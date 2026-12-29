@@ -135,7 +135,7 @@ its own and applies at once ([ADR 0023](decisions/0023-each-item-is-saved-on-its
 ## Windows build
 
 > [!NOTE]
-> **Built.** The first release is 1.0.
+> **Built.** The first release, 1.0.0, came out on 2026-12-28.
 
 An installer puts Chat Beast on Windows, without Python ([ADR 0044](decisions/0044-windows-gets-an-installer.md)). It
 asks where the beast is saved, and uninstalling keeps the beast unless the streamer chooses otherwise
@@ -165,7 +165,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | **Default mood** | Required; the beast falls back to it when nothing else is active. |
 | **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests that last a set time. |
 | **Groups of triggers** | The streamer makes groups and puts them in order. A higher group beats a lower one, and each has its own decision mode ([ADR 0054](decisions/0054-triggers-live-in-ranked-groups.md)). |
-| **Emote requests** | Emotes in chat count as mood requests. In each message, the last emote linked to a mood counts. |
+| **Emote and word requests** | Emotes and words in chat count as mood requests. In each message, the last one linked to a mood counts. A trigger can ignore capital letters and punctuation ([ADR 0058](decisions/0058-words-can-count-without-exact-spelling.md)). |
 | **Mood as the first trait** | The mood is decided by groups of triggers ([Architecture](architecture.md#traits-groups-and-decision-modes)). |
 | **Interrupt and Replace** | The newest request shows at once. Then the one before shows again, or it's lost. |
 | **Take turns** | Each request waits until the ones before are done, e.g. to thank for raids and donations one after another. |
@@ -176,17 +176,34 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | **Simulate panel** | Fire fake events of any kind from the GUI, at the real beast. |
 | **Beast packs** | Export and import a beast's config and images as one file. An imported beast replaces the current one, which is backed up first ([ADR 0050](decisions/0050-importing-a-beast-pack-replaces-the-beast.md)). An empty new beast works the same way ([ADR 0056](decisions/0056-a-new-beast-starts-empty.md)). The ids of the bot's commands are left out ([ADR 0038](decisions/0038-a-rule-holds-its-commands-id-and-name.md)), except in backups ([ADR 0051](decisions/0051-backups-keep-the-links-to-commands.md)). |
 
+## Version 1.1
+
+> [!NOTE]
+> **Built.** Everything below is done.
+
+* **Words in chat:** triggers for emotes are now for emotes or words, and can ignore capital letters and punctuation
+  ([ADR 0058](decisions/0058-words-can-count-without-exact-spelling.md)).
+* **Packs from newer versions:** if a beast pack or backup can't be opened because a newer Chat Beast made it, the message says which
+  version that was ([ADR 0059](decisions/0059-packs-say-which-version-made-them.md)).
+* **Packs from older versions** have to open in every newer one, which the tests check with a pack that 1.0.0 made
+  ([ADR 0060](decisions/0060-every-older-pack-opens-in-every-newer-version.md)).
+
+**Checked on Windows 11** (2026-12-29): updating from 1.0.0 with the installer, which left the beast unchanged, words in chat with
+Mix It Up and OBS, importing a pack from 1.0.0, the message for a pack from a newer version, and going back to 1.0.0 and updating
+again.
+
 ## Later
 
 | Item | Why it waits |
 |---|---|
 | Speech bubble | Can be a regular OBS source for now. |
-| Idle animation (bobbing, breathing, blinking) | Cheap, but not needed first. |
-| Mood transition animations | Cheap, but not needed first. |
+| Idle animations and transitions: each mood's look has steps. A start step plays once when the mood begins, such as a yawn, and a loop goes on until it ends. A step has an image, an optional movement of that image (such as breathing, bobbing or shaking) and a length | Needs more planning. It belongs to the mood and not to triggers, because the default mood has no trigger, and votes and expired requests change the mood too. Movements for the loop could come first, in a format that start steps can be added to. To check: whether a GIF starts from its first frame each time in OBS. An end step is harder, as it delays the next mood or gets cut off. For now, a mood's image can be an animated one. |
+| Trigger sequences: one trigger asks for a mood, "then" another, and so on, each for a set time | Needs more planning. For now, two triggers for the same event in a group do this, with *Take turns* or *Interrupt*. Doesn't suit votes, where a vote would change its mood halfway. |
 | Text-to-speech (several providers, moderation, audio sync) | A project of its own. |
 | Text-to-speech profiles that switch on a timer | Mostly matters once text-to-speech exists. |
 | Charge meter mode: requests fill a draining bar; a full bar switches the value for a while | After the starter modes. |
 | Trigger conditions on subs (such as tiers and gifts) or on an event's extra fields | Subs wait until it's known what real ones send ([ADR 0019](decisions/0019-one-trigger-type-per-kind-of-event.md)). |
+| Chat triggers with a regular expression instead of a list of words, so that any text that fits a pattern counts | Exact words, and ones that ignore capital letters and punctuation, come first. Needs protection against patterns so slow that they would hold up the beast, and a clear message for invalid ones. |
 | Groups inside groups | Only if streamers need more than one level. |
 | A limit to how many requests can wait in *Take turns* | Only if long lines turn out to be a problem. |
 | Lottery mode: a random pick, with chances in proportion to the requests | After the starter modes. |

@@ -76,10 +76,10 @@ def trigger(page: Page, admin: str) -> None:
     page.goto(f"{admin}?tab=Triggers")
     page.get_by_role("button", name="Add trigger").click()
     form = page.get_by_role("dialog")
-    for field, choice in (("When", "Emotes are used in chat"), ("Mood", "happy")):
+    for field, choice in (("When", "Emotes or words are used in chat"), ("Mood", "happy")):
         form.get_by_role("combobox", name=field, exact=True).click()
         page.get_by_role("option", name=choice, exact=True).click()
-    form.get_by_label("Emote", exact=True).fill("LUL")
+    form.get_by_label("Emote or word", exact=True).fill("LUL")
     form.get_by_label("For", exact=True).fill("1")
     page.mouse.move(0, 0)
     page.wait_for_timeout(1000)

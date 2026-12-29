@@ -96,8 +96,9 @@ If nothing happens, look at **Chat messages** in the Setup tab:
 **Give it your own image.** In the **Moods** tab, click a mood, such as "happy", and choose an image with a transparent
 background. Click **Save**. Do the same for the other moods, and delete the ones you don't want.
 
-**Let it react to another emote.** In the **Triggers** tab, click **Add trigger**. Under **When**, choose **Emotes are used in
+**Let it react to another emote.** In the **Triggers** tab, click **Add trigger**. Under **When**, choose **Emotes or words are used in
 chat**. Type the emote's name exactly as it's written in chat, and choose a mood and how long it lasts. Then click **Save**.
+[Ordinary words](admin.md#adding-and-changing-triggers) work too.
 
 ![The form for a new trigger: the emote LUL makes the beast happy for one minute.](images/quickstart/trigger.png)
 

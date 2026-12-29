@@ -132,6 +132,25 @@ settings, such as the port, are kept in a separate file, `settings.json`, so the
 [ADR 0049](decisions/0049-three-app-settings-to-start-with.md)). The config is checked when the beast starts, and files from older versions are
 upgraded after a backup.
 
+### Changing the config format
+
+Every beast and beast pack from an older version has to open in every newer one, and behave as before
+([ADR 0060](decisions/0060-every-older-pack-opens-in-every-newer-version.md)). What a change needs:
+
+| Change | What to do |
+|---|---|
+| A new setting | Make it optional, with `None` as the default that means "as before". Nothing else is needed. |
+| A setting is renamed, moved, split or removed | Raise the format version, and convert it in an upgrade function. |
+| The same settings now make the beast behave differently | Raise the format version. The upgrade function writes settings that keep the old behavior. |
+| A new value that only the streamer can choose | Avoid it: design the feature so that the value is optional. If that's impossible, the upgrade function fills in something neutral that keeps the beast as it was. |
+
+* **Why `None`:** settings that are `None` aren't saved, and all others are, defaults included. Any other default would be in every file
+  from then on, and older versions refuse files with settings they don't know.
+* **Upgrade functions** are in `config/migrations.py`, one from each format version to the next. They work on the plain JSON data and
+  are never deleted. Raising the format version makes older versions refuse all new files, so only do it if a default isn't enough.
+* **Old packs in the tests:** `tests/config/old_packs` has backups that released versions really made, and the tests restore them. Never
+  change one of them to make a test pass. When a release adds settings, [add a pack](development-setup.md#keeping-a-pack-for-the-tests).
+
 ### Beast packs
 
 A pack is a ZIP file with the same content as the beast's folder: `beast.json` and the images it uses
@@ -139,6 +158,9 @@ A pack is a ZIP file with the same content as the beast's folder: `beast.json` a
 beast's folder under unused names, and gives the settings that refer to them. Images that are already there are used again.
 Nothing else changes until the streamer agrees. Then the current beast is backed up, and the replacement is an ordinary edit, so
 Undo works. If the streamer doesn't agree, the new images are deleted.
+
+A pack also has a `made-with.json` with the version of Chat Beast that made it. It's only read if the pack can't be used: if a newer
+version made it, the message says to update ([ADR 0059](decisions/0059-packs-say-which-version-made-them.md)).
 
 A pack can come from anyone, so its size is limited, only the images the beast uses are read, and the ids of the bot's commands
 are removed. Only the files in the `Backups` folder keep them
@@ -190,7 +212,7 @@ One package, `src/chat_beast/`, divided into parts with strict rules about what 
 | `app.py` | Connects the parts and starts the program from a console | The parts above |
 | `installed.py` | Starts the program as installed on Windows | Everything |
 
-Outside Chat Beast, `core` uses only the standard library and pydantic. The rules are checked by `import-linter` as
+`config` and `app.py` also read the program's version number from the package itself. Outside Chat Beast, `core` uses only the standard library and pydantic. The rules are checked by `import-linter` as
 part of the tests.
 
 ## Guiding principles
@@ -205,7 +227,8 @@ cheap without over-engineering up front.
    each self-contained units registered in a list. Adding a capability means adding a unit, not editing the core. A
    formal third-party plugin system waits until someone needs it.
 3. **The config is the contract.** Moods, triggers and settings are user data in a versioned format
-   (`"version": 1`). Changing how something works means writing a migration, not breaking setups.
+   (`"version": 1`). Files from older versions keep working: new settings are optional, and other changes come with an upgrade
+   ([above](#changing-the-config-format)).
 4. **The core is source-agnostic.** It only sees standard events and never knows which bot sent them
    ([ADR 0002](decisions/0002-source-agnostic-core-fed-by-standard-events.md)).
 5. **The core is GUI-agnostic.** It doesn't import the GUI framework, so the GUI can be replaced without
