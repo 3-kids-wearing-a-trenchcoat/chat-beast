@@ -188,6 +188,10 @@ The first features, built as vertical slices. Each one brings its streamer guide
 * **Packs from older versions** have to open in every newer one, which the tests check with a pack that 1.0.0 made
   ([ADR 0060](decisions/0060-every-older-pack-opens-in-every-newer-version.md)).
 
+**Checked on Windows 11** (2026-12-29): updating from 1.0.0 with the installer, which left the beast unchanged, words in chat with
+Mix It Up and OBS, importing a pack from 1.0.0, the message for a pack from a newer version, and going back to 1.0.0 and updating
+again.
+
 ## Later
 
 | Item | Why it waits |
