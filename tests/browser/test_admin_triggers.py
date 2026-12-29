@@ -15,7 +15,7 @@ pytestmark = pytest.mark.browser
 RAID = "Raid of 10+ viewers → surprised for 5 s"
 ANGRY = 'Redeem "Make it angry" → angry for 2 min'
 SLEEP = 'Redeem "Put it to sleep" → sleepy for 2 min'
-EMOTES = "7 emotes → happy, angry, sleepy, sad, confused for 30 s"
+EMOTES = "7 emotes or words in chat → happy, angry, sleepy, sad, confused for 30 s"
 
 
 def groups(folder: Path) -> Any:
@@ -106,30 +106,55 @@ def test_a_new_trigger_starts_where_others_of_its_kind_are(
     admin: Page, form: Locator, folder: Path
 ) -> None:
     admin.get_by_role("button", name="Add trigger").click()
-    choose(admin, form, "When", "Emotes are used in chat")
+    choose(admin, form, "When", "Emotes or words are used in chat")
     expect(form.get_by_label("Name of the reward")).to_be_hidden()
     expect(form.get_by_role("combobox", name="In the group")).to_have_value("Emotes")
-    form.get_by_label("Emote", exact=True).fill("LUL")
+    form.get_by_label("Emote or word", exact=True).fill("LUL")
     choose(admin, form, "Mood", "happy")
     form.get_by_role("button", name="Save").click()
-    expect(rows(admin, "Emotes")).to_have_text(["Emote LUL → happy for 2 min", EMOTES])
+    expect(rows(admin, "Emotes")).to_have_text(['"LUL" in chat → happy for 2 min', EMOTES])
     assert saved(folder, "Emotes")[0]["emotes"] == {"LUL": "happy"}
 
 
 def test_changing_the_emotes(admin: Page, form: Locator, folder: Path) -> None:
     admin.get_by_role("button", name=EMOTES, exact=True).click()
-    form.get_by_role("button", name="Remove emote").first.click()
-    expect(form.get_by_label("Emote", exact=True)).to_have_count(6)
-    form.get_by_label("Emote", exact=True).first.fill("BabyRage")
+    form.get_by_role("button", name="Remove emote or word").first.click()
+    expect(form.get_by_label("Emote or word", exact=True)).to_have_count(6)
+    form.get_by_label("Emote or word", exact=True).first.fill("BabyRage")
     form.get_by_role("button", name="Save").click()
     expect(form).to_contain_text('"BabyRage" is listed twice.')
-    form.get_by_label("Emote", exact=True).first.fill("Kappa")
+    form.get_by_label("Emote or word", exact=True).first.fill("Kappa")
     form.get_by_role("button", name="Save").click()
     expect(form).to_be_hidden()
     assert list(saved(folder, "Emotes")[0]["emotes"].items())[:2] == [
         ("Kappa", "happy"),
         ("BabyRage", "angry"),
     ]
+
+
+def test_ignoring_capital_letters_and_punctuation(
+    admin: Page, form: Locator, program: Program, folder: Path
+) -> None:
+    switch = form.get_by_role("switch", name="Ignore capital letters and punctuation")
+    admin.get_by_role("button", name="Add trigger").click()
+    expect(switch).to_be_hidden()
+    choose(admin, form, "When", "Emotes or words are used in chat")
+    expect(switch).not_to_be_checked()
+    form.get_by_label("Emote or word", exact=True).fill("angry")
+    choose(admin, form, "Mood", "angry")
+    switch.click()
+    form.get_by_role("button", name="Save").click()
+    expect(form).to_be_hidden()
+    assert saved(folder, "Emotes")[0]["ignore_case_and_punctuation"] is True
+    program.dummy_bot("event", "kind=chat", "user=Ann", "text=so ANGRY!")
+    expect(admin.get_by_text("Mood: angry")).to_be_visible()
+
+    admin.get_by_role("button", name='"angry" in chat → angry for 2 min', exact=True).click()
+    expect(switch).to_be_checked()
+    switch.click()
+    form.get_by_role("button", name="Save").click()
+    expect(form).to_be_hidden()
+    assert "ignore_case_and_punctuation" not in saved(folder, "Emotes")[0]
 
 
 def test_putting_a_trigger_in_another_group(admin: Page, form: Locator, folder: Path) -> None:

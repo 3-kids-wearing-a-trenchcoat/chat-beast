@@ -74,7 +74,7 @@ Differences between bots are resolved in the adapters, never in the core:
 
 | Difference between bots | Rule |
 |---|---|
-| Emote detail varies (names, objects, or none) | `emotes` is an optional list of names. Emote triggers always check the words in `text` too, since lists can be incomplete ([ADR 0030](decisions/0030-the-words-of-a-message-count-as-emotes.md)). |
+| Emote detail varies (names, objects, or none) | `emotes` is an optional list of names. Emote triggers always check the words in `text` too, since lists can be incomplete ([ADR 0030](decisions/0030-the-words-of-a-message-count-as-emotes.md)). That's also how they work for ordinary words ([ADR 0058](decisions/0058-words-can-count-without-exact-spelling.md)). |
 | Platform names vary in upper and lower case | They're made lower case. |
 | Identity varies (ids or names, per platform) | A requester is identified by platform and id, falling back to name (the vote mode's one-request-per-chatter rule relies on it). |
 | Amounts mean different things (Bits, USD, EUR, points, gift counts) | Always `{value, unit}`; currencies are never converted; triggers with a minimum or maximum need the right unit. |

@@ -3,6 +3,7 @@
 To add a trigger type, write its class and add it to `TriggerSettings`.
 """
 
+import unicodedata
 from dataclasses import dataclass
 from typing import Annotated, Literal, Self
 
@@ -54,12 +55,24 @@ class _Trigger(Settings):
 
 
 class EmotesTrigger(_Trigger):
-    """Emotes in chat, each linked to a value. The last linked emote in a message counts, whether
-    or not the bot recognized it as an emote."""
+    """Emotes or words in chat, each linked to a value. The last linked one in a message counts,
+    whether or not the bot recognized it as an emote."""
 
     type: Literal["emotes"]
     emotes: dict[str, str] = Field(min_length=1)
-    """Emote names and the values they ask for."""
+    """Emote names or words, and the values they ask for."""
+    ignore_case_and_punctuation: bool | None = None
+    """Whether "Happy!" counts as "happy". It doesn't if it isn't set (ADR 0058)."""
+
+    @model_validator(mode="after")
+    def _names_differ(self) -> Self:
+        if self.ignore_case_and_punctuation:
+            seen: set[str] = set()
+            for name in self.emotes:
+                if name.casefold() in seen:
+                    raise ValueError(f'"{name}" is listed twice, as capital letters are ignored.')
+                seen.add(name.casefold())
+        return self
 
     def possible_values(self) -> set[str]:
         return set(self.emotes.values())
@@ -68,7 +81,11 @@ class EmotesTrigger(_Trigger):
         return [StandardEvent(kind="chat", text=emote, emotes=(emote,)) for emote in self.emotes]
 
     def includes(self, other: "TriggerSettings") -> bool:
-        return isinstance(other, EmotesTrigger) and other.emotes.keys() <= self.emotes.keys()
+        if not isinstance(other, EmotesTrigger):
+            return False
+        if other.ignore_case_and_punctuation and not self.ignore_case_and_punctuation:
+            return False
+        return all(self._linked_value(name) is not None for name in other.emotes)
 
     def _wanted_value(self, event: StandardEvent) -> str | None:
         if event.kind != "chat":
@@ -77,9 +94,25 @@ class EmotesTrigger(_Trigger):
         # because they show which emote is last (ADR 0030).
         for names in ((event.text or "").split(), event.emotes):
             for name in reversed(names):
-                if name in self.emotes:
-                    return self.emotes[name]
+                value = self._linked_value(name)
+                if value is not None:
+                    return value
         return None
+
+    def _linked_value(self, word: str) -> str | None:
+        """The value linked to a word from chat."""
+        if not self.ignore_case_and_punctuation:
+            return self.emotes.get(word)
+        fitting = [name for name in self.emotes if _is_within_punctuation(name, word)]
+        # The longest one, so that "!sleep" isn't taken for "sleep" if both are linked.
+        return self.emotes[max(fitting, key=len)] if fitting else None
+
+
+def _is_within_punctuation(name: str, word: str) -> bool:
+    """Whether the word is this name, apart from upper and lower case and from punctuation or
+    symbols around it."""
+    before, found, after = word.casefold().partition(name.casefold())
+    return bool(found) and all(unicodedata.category(sign)[0] in "PS" for sign in before + after)
 
 
 class _SingleValueTrigger(_Trigger):

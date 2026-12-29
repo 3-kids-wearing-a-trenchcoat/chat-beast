@@ -27,7 +27,7 @@ testing, or during a stream when the beast is in a mood you don't want. Chat can
 ### Simulating events
 
 Under **Simulate**, each of your triggers has a button that sends an event it reacts to, such as a raid or a redeem. A
-trigger for emotes has a button for each emote. The text next to a button says what the trigger does. The triggers are listed
+trigger for emotes or words has a button for each of them. The text next to a button says what the trigger does. The triggers are listed
 under their [groups](#what-chat-can-do-the-triggers-tab).
 
 > [!WARNING]
@@ -108,9 +108,16 @@ the form of a trigger, you can also duplicate or delete it. **Undo** brings a de
 For cheers and raids, you can set a minimum, a maximum or both. Leave them empty so that every one counts. This way, "Cheer
 of 1 to 999 Bits" can be in one group and "Cheer of 1,000+ Bits" in a higher one. Donations all count the same, whatever their amount.
 
-For emotes, type each name exactly as it's written in chat, including capital letters. BetterTTV, FrankerFaceZ and 7TV
-emotes work too. If a message has several of your emotes, the last one counts. An ordinary word that's spelled exactly the
-same also counts.
+**Emotes or words are used in chat** reacts to emotes, including those of BetterTTV, FrankerFaceZ and 7TV, and just as well to ordinary
+words. If a message has several from your list, the last one counts. Phrases with a space aren't possible.
+
+* **For emotes,** type each name exactly as it's written in chat, including capital letters.
+* **For words,** switch on **Ignore capital letters and punctuation**. Then "Happy" and "HAPPY!!" both count as "happy", but "unhappy"
+  doesn't. The switch applies to the whole trigger, so put emotes that need their exact spelling in another one.
+
+> [!TIP]
+> The beast doesn't understand what a message means: "not happy" also counts as "happy". A keyword that nobody types by accident, such as
+> "!happy", avoids that.
 
 Drag a trigger by its handle to move it, also into another group. The up and down arrow keys work here too.
 
@@ -127,7 +134,7 @@ All of them count, each in its own group. If they're in the same group, the high
 
 * **"This never counts":** a higher trigger in the same group reacts to the same events, so it always beats this one. Move the more
   specific one up: "Cheer of 1,000+ Bits" belongs above "Any cheer".
-* **"Any single chatter can set this off":** you put emotes in a group above a vote. One chatter can then change the mood, even while
+* **"Any single chatter can set this off":** you put emotes or words in a group above a vote. One chatter can then change the mood, even while
   the others are voting.
 
 ### The vote meter

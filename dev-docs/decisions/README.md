@@ -56,7 +56,7 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0027](0027-triggers-are-edited-in-one-ranked-list.md) | Triggers are edited in one ranked list | Accepted, amended by [0055](0055-groups-are-edited-in-the-triggers-tab.md) |
 | [0028](0028-switching-the-decision-mode-asks-first.md) | Switching the decision mode asks first | Accepted, amended by [0055](0055-groups-are-edited-in-the-triggers-tab.md) |
 | [0029](0029-the-vote-meter-is-part-of-the-overlay.md) | The vote meter is part of the overlay, and triggers can bring it up | Accepted, amended by [0054](0054-triggers-live-in-ranked-groups.md) |
-| [0030](0030-the-words-of-a-message-count-as-emotes.md) | The words of a message always count as emotes | Accepted |
+| [0030](0030-the-words-of-a-message-count-as-emotes.md) | The words of a message always count as emotes | Accepted, amended by [0058](0058-words-can-count-without-exact-spelling.md) |
 | [0031](0031-the-streamer-docs-are-published-by-github-actions.md) | The streamer docs are published by GitHub Actions | Accepted |
 | [0032](0032-unfilled-placeholders-count-as-missing.md) | Unfilled placeholders count as missing | Accepted, amended by [0057](0057-all-donations-count-the-same.md) |
 | [0033](0033-a-setup-tab-for-obs-and-the-stream-bot.md) | A Setup tab for OBS and the stream bot | Accepted |
@@ -84,3 +84,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0055](0055-groups-are-edited-in-the-triggers-tab.md) | Groups are edited in the Triggers tab | Accepted |
 | [0056](0056-a-new-beast-starts-empty.md) | A new beast starts empty | Accepted |
 | [0057](0057-all-donations-count-the-same.md) | All donations count the same | Accepted |
+| [0058](0058-words-can-count-without-exact-spelling.md) | Words in chat can count without exact spelling | Accepted |

@@ -60,9 +60,9 @@ def test_an_emote_trigger_lists_each_mood_once() -> None:
     trigger = {"type": "emotes", "lasts_seconds": 60}
     emotes = {"PogChamp": "happy", "BabyRage": "angry", "SeemsGood": "happy"}
     one = make_trigger({**trigger, "emotes": {"PogChamp": "happy"}})
-    assert describe_trigger(one) == "Emote PogChamp → happy for 1 min"
+    assert describe_trigger(one) == '"PogChamp" in chat → happy for 1 min'
     more = make_trigger({**trigger, "emotes": emotes})
-    assert describe_trigger(more) == "3 emotes → happy, angry for 1 min"
+    assert describe_trigger(more) == "3 emotes or words in chat → happy, angry for 1 min"
 
 
 @pytest.mark.parametrize(

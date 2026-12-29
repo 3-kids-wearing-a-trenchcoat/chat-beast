@@ -1,7 +1,7 @@
 # Chat Beast
 
 Chat Beast is an on-stream mascot that a streamer's chat controls together. Channel point redeems, Bits, subs,
-raids, donations and emotes in chat send requests for the beast's mood. The streamer chooses what beats what, and how
+raids, donations, and emotes or words in chat send requests for the beast's mood. The streamer chooses what beats what, and how
 requests are decided, such as by a vote. The overlay shows the resulting mood. It runs alongside the streamer's existing stream bot
 (Mix It Up first) and appears in OBS as a Browser Source.
 

@@ -165,7 +165,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | **Default mood** | Required; the beast falls back to it when nothing else is active. |
 | **Triggers** | Sources: redeems, Bits, subs, raids, donations, chat content (emote names or words), custom events. Each trigger sends requests that last a set time. |
 | **Groups of triggers** | The streamer makes groups and puts them in order. A higher group beats a lower one, and each has its own decision mode ([ADR 0054](decisions/0054-triggers-live-in-ranked-groups.md)). |
-| **Emote requests** | Emotes in chat count as mood requests. In each message, the last emote linked to a mood counts. |
+| **Emote and word requests** | Emotes and words in chat count as mood requests. In each message, the last one linked to a mood counts. A trigger can ignore capital letters and punctuation ([ADR 0058](decisions/0058-words-can-count-without-exact-spelling.md)). |
 | **Mood as the first trait** | The mood is decided by groups of triggers ([Architecture](architecture.md#traits-groups-and-decision-modes)). |
 | **Interrupt and Replace** | The newest request shows at once. Then the one before shows again, or it's lost. |
 | **Take turns** | Each request waits until the ones before are done, e.g. to thank for raids and donations one after another. |

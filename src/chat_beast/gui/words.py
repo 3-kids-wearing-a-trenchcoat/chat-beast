@@ -65,7 +65,9 @@ def _change(when: TraitChanged) -> str:
 def _condition(trigger: TriggerSettings) -> str:
     match trigger:
         case EmotesTrigger(emotes=emotes):
-            return f"{len(emotes)} emotes" if len(emotes) > 1 else f"Emote {next(iter(emotes))}"
+            if len(emotes) > 1:
+                return f"{len(emotes)} emotes or words in chat"
+            return f'"{next(iter(emotes))}" in chat'
         case RedeemTrigger(reward=reward):
             return f'Redeem "{reward}"'
         case CheerTrigger(minimum_bits=minimum, maximum_bits=maximum):
