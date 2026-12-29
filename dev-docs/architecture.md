@@ -132,6 +132,25 @@ settings, such as the port, are kept in a separate file, `settings.json`, so the
 [ADR 0049](decisions/0049-three-app-settings-to-start-with.md)). The config is checked when the beast starts, and files from older versions are
 upgraded after a backup.
 
+### Changing the config format
+
+Every beast and beast pack from an older version has to open in every newer one, and behave as before
+([ADR 0060](decisions/0060-every-older-pack-opens-in-every-newer-version.md)). What a change needs:
+
+| Change | What to do |
+|---|---|
+| A new setting | Make it optional, with `None` as the default that means "as before". Nothing else is needed. |
+| A setting is renamed, moved, split or removed | Raise the format version, and convert it in an upgrade function. |
+| The same settings now make the beast behave differently | Raise the format version. The upgrade function writes settings that keep the old behavior. |
+| A new value that only the streamer can choose | Avoid it: design the feature so that the value is optional. If that's impossible, the upgrade function fills in something neutral that keeps the beast as it was. |
+
+* **Why `None`:** settings that are `None` aren't saved, and all others are, defaults included. Any other default would be in every file
+  from then on, and older versions refuse files with settings they don't know.
+* **Upgrade functions** are in `config/migrations.py`, one from each format version to the next. They work on the plain JSON data and
+  are never deleted. Raising the format version makes older versions refuse all new files, so only do it if a default isn't enough.
+* **Old packs in the tests:** `tests/config/old_packs` has backups that released versions really made, and the tests restore them. Never
+  change one of them to make a test pass. When a release adds settings, [add a pack](development-setup.md#keeping-a-pack-for-the-tests).
+
 ### Beast packs
 
 A pack is a ZIP file with the same content as the beast's folder: `beast.json` and the images it uses

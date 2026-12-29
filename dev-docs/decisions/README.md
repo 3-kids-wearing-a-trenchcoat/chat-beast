@@ -86,3 +86,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0057](0057-all-donations-count-the-same.md) | All donations count the same | Accepted |
 | [0058](0058-words-can-count-without-exact-spelling.md) | Words in chat can count without exact spelling | Accepted |
 | [0059](0059-packs-say-which-version-made-them.md) | Packs say which version made them | Accepted |
+| [0060](0060-every-older-pack-opens-in-every-newer-version.md) | Every older pack opens in every newer version | Accepted |
