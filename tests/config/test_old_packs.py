@@ -65,3 +65,10 @@ def test_a_beast_from_1_0_0_is_still_the_same(tmp_path: Path) -> None:
     assert (rule.when.old, rule.when.new, rule.cooldown_seconds) == ("calm", "cross", 60)
     assert (rule.do.command.name, rule.do.values) == ("Red lights", {"color": "red"})
     assert settings.placement.height_percent == 40
+
+
+def test_a_beast_from_1_1_0_still_ignores_capital_letters_and_punctuation(tmp_path: Path) -> None:
+    settings = restore(OLD_PACKS[0].with_name("1.1.0.beastpack"), tmp_path)
+    emotes = settings.traits["mood"].groups[3].triggers[0]
+    assert emotes.type == "emotes"
+    assert emotes.ignore_case_and_punctuation
