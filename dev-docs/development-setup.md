@@ -86,7 +86,7 @@ The developer docs in `dev-docs/` aren't part of the site; GitHub and PyCharm di
 Work happens on `dev`. `main` only changes through pull requests, and merging one that changes the program releases a version
 ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)):
 
-1. On `dev`, raise `__version__` in `src/chat_beast/__init__.py`, and commit it.
+1. On `dev`, raise `__version__` in `src/chat_beast/__init__.py` ([which number?](#version-numbers)), and commit it.
 2. Open a pull request from `dev` into `main`. GitHub runs the tests on Windows and, if the
    program changed, builds the installer.
 3. Try that installer: on the pull request's **Checks** tab, open **Release** and download **installer** under **Artifacts**.
@@ -95,6 +95,22 @@ Work happens on `dev`. `main` only changes through pull requests, and merging on
 `python tools/check_release.py` says beforehand whether merging would release a version, and whether its number is right. It
 compares the program with the newest version tag, so run `git fetch --tags` first. The workflow is
 `.github/workflows/release.yml`.
+
+### Version numbers
+
+The number is chosen when a release is prepared, by looking at everything that changed since the last one:
+
+| Raise | When | Example |
+|---|---|---|
+| The right number | Mostly fixes and small changes | 1.0.0 → 1.0.1 |
+| The middle number | Significant new features, but the program otherwise stays basically the same | 1.0.1 → 1.1.0 |
+| The left number | Big changes | 1.1.0 → 2.0.0 |
+
+The numbers to the right of the raised one go back to 0.
+
+**Raise at least the middle number if the last version can't open everything that the new one saves,** however small the change is.
+Streamers share beast packs, and "this pack needs 1.1 or newer" is easy to explain. An example is a new setting in `beast.json`, since
+older versions refuse settings they don't know.
 
 ## Building the Windows installer
 
