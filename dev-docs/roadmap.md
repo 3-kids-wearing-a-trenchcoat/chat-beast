@@ -187,6 +187,7 @@ The first features, built as vertical slices. Each one brings its streamer guide
 | Text-to-speech profiles that switch on a timer | Mostly matters once text-to-speech exists. |
 | Charge meter mode: requests fill a draining bar; a full bar switches the value for a while | After the starter modes. |
 | Trigger conditions on subs (such as tiers and gifts) or on an event's extra fields | Subs wait until it's known what real ones send ([ADR 0019](decisions/0019-one-trigger-type-per-kind-of-event.md)). |
+| Chat triggers with a regular expression instead of a list of words, so that any text that fits a pattern counts | Exact words, and ones that ignore capital letters and punctuation, come first. Needs protection against patterns so slow that they would hold up the beast, and a clear message for invalid ones. |
 | Groups inside groups | Only if streamers need more than one level. |
 | A limit to how many requests can wait in *Take turns* | Only if long lines turn out to be a problem. |
 | Lottery mode: a random pick, with chances in proportion to the requests | After the starter modes. |
