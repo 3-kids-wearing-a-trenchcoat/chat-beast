@@ -1,8 +1,10 @@
-"""Says whether merging this into `main` releases a version, and checks its number (ADR 0047).
+"""Says whether merging this into `main` releases a version, and checks its number and release notes
+(ADRs 0047 and 0061).
 
     python tools/check_release.py
 
-Compares the program with the newest version tag. Fails if it changed but its number wasn't raised.
+Compares the program with the newest version tag. Fails if it changed but its number wasn't raised,
+or if the changelog has no section for the new version.
 """
 
 import re
@@ -11,6 +13,7 @@ import sys
 from pathlib import Path
 
 VERSION_FILE = Path("src/chat_beast/__init__.py")
+CHANGELOG = Path("CHANGELOG.md")
 PROGRAM = (
     "src",
     "packaging",
@@ -36,10 +39,33 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
+    notes = _notes_for(current)
+    if changed and not notes:
+        print(
+            f'{CHANGELOG} needs a section "## {_text(current)}" that says what\'s new. '
+            "It becomes the release notes.",
+            file=sys.stderr,
+        )
+        return 1
     # In the format of GitHub's $GITHUB_OUTPUT.
     print(f"release={str(changed).lower()}")
     print(f"version={_text(current)}")
+    if changed:
+        print(f"notes<<END_OF_NOTES\n{notes}\nEND_OF_NOTES")
     return 0
+
+
+def _notes_for(version: Version) -> str:
+    """The version's section of the changelog, or nothing if it has none."""
+    if not CHANGELOG.exists():
+        return ""
+    # Each section starts with its version, and goes on until the next one.
+    for section in re.split(r"^## ", CHANGELOG.read_text(encoding="utf-8"), flags=re.MULTILINE)[1:]:
+        title, _, notes = section.partition("\n")
+        if title.strip() == _text(version):
+            # On the Releases page, the version is the title, so the headings move up one level.
+            return re.sub(r"^###", "##", notes, flags=re.MULTILINE).strip()
+    return ""
 
 
 def _version_in(code: str) -> Version:

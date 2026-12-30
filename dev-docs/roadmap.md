@@ -142,7 +142,8 @@ asks where the beast is saved, and uninstalling keeps the beast unless the strea
 ([ADR 0045](decisions/0045-the-installer-asks-where-the-beast-is-saved.md)). If Chat Beast is already
 there, it offers to update, reinstall or uninstall it ([ADR 0053](decisions/0053-the-installer-recognizes-an-installed-version.md)). While the program runs, it's an icon in the system tray
 ([ADR 0046](decisions/0046-on-windows-the-program-is-a-tray-icon.md)). GitHub builds the installer, and merging into `main`
-publishes a version ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)). The program's own settings, such as the
+publishes a version ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)), with its section of the changelog as the
+release notes ([ADR 0061](decisions/0061-release-notes-come-from-the-changelog.md)). The program's own settings, such as the
 port, are in the Setup tab ([ADR 0048](decisions/0048-streamers-can-change-the-port.md),
 [ADR 0049](decisions/0049-three-app-settings-to-start-with.md)).
 

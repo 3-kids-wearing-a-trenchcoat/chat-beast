@@ -1,5 +1,5 @@
 # Tests pull requests into main and builds their installer. Merging one that changes the program releases
-# it as a new version (ADR 0047).
+# it as a new version (ADR 0047), with its section of CHANGELOG.md as the release notes (ADR 0061).
 name: Release
 
 on:
@@ -21,6 +21,7 @@ jobs:
     outputs:
       release: ${{ steps.check.outputs.release }}
       version: ${{ steps.check.outputs.version }}
+      notes: ${{ steps.check.outputs.notes }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -77,7 +78,8 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.check.outputs.version }}
+          NOTES: ${{ needs.check.outputs.notes }}
         run: >
           gh release create "v$VERSION" "ChatBeastSetup-$VERSION.exe"
           --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
-          --title "Chat Beast $VERSION" --generate-notes
+          --title "Chat Beast $VERSION" --notes "$NOTES"

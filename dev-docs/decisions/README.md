@@ -73,7 +73,7 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0044](0044-windows-gets-an-installer.md) | Windows gets an installer | Accepted |
 | [0045](0045-the-installer-asks-where-the-beast-is-saved.md) | The installer asks where the beast is saved | Accepted, amended by [0053](0053-the-installer-recognizes-an-installed-version.md) |
 | [0046](0046-on-windows-the-program-is-a-tray-icon.md) | On Windows, the program is a tray icon | Accepted, amended by [0049](0049-three-app-settings-to-start-with.md) |
-| [0047](0047-merging-into-main-releases-a-version.md) | Merging into main releases a version | Accepted |
+| [0047](0047-merging-into-main-releases-a-version.md) | Merging into main releases a version | Accepted, amended by [0061](0061-release-notes-come-from-the-changelog.md) |
 | [0048](0048-streamers-can-change-the-port.md) | Streamers can change the port | Accepted |
 | [0049](0049-three-app-settings-to-start-with.md) | Three app settings to start with | Accepted |
 | [0050](0050-importing-a-beast-pack-replaces-the-beast.md) | Importing a beast pack replaces the beast | Accepted |
@@ -87,3 +87,4 @@ New ADRs are numbered in sequence, named `NNNN-short-title.md`, and have these s
 | [0058](0058-words-can-count-without-exact-spelling.md) | Words in chat can count without exact spelling | Accepted |
 | [0059](0059-packs-say-which-version-made-them.md) | Packs say which version made them | Accepted |
 | [0060](0060-every-older-pack-opens-in-every-newer-version.md) | Every older pack opens in every newer version | Accepted |
+| [0061](0061-release-notes-come-from-the-changelog.md) | Release notes come from the changelog | Accepted |

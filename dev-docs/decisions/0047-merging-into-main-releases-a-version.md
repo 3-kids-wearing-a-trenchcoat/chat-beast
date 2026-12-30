@@ -1,6 +1,6 @@
 # 0047. Merging into main releases a version
 
-**Status:** Accepted (2026-12-26).
+**Status:** Accepted (2026-12-26). Amended by [ADR 0061](0061-release-notes-come-from-the-changelog.md).
 
 ## Context
 

@@ -29,7 +29,8 @@ what's left is in `dev-docs/roadmap.md`, and what works is in the status table i
 
 - Work on `dev`. Never commit to `main` directly: it only changes through pull requests from `dev` (ADR 0047).
 - Merging a change to the program into `main` publishes a new version to streamers. Before that, raise `__version__` in
-  `src/chat_beast/__init__.py`. Changes to only docs or tests need no new number.
+  `src/chat_beast/__init__.py`, and add a section for the version to `CHANGELOG.md`, which becomes its release notes: a brief list
+  for streamers of what's new and what's changed (ADR 0061). Changes to only docs or tests need neither.
 
 ## Stack
 

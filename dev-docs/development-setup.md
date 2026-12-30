@@ -87,14 +87,18 @@ Work happens on `dev`. `main` only changes through pull requests, and merging on
 ([ADR 0047](decisions/0047-merging-into-main-releases-a-version.md)):
 
 1. On `dev`, raise `__version__` in `src/chat_beast/__init__.py` ([which number?](#version-numbers)), and commit it.
-2. Open a pull request from `dev` into `main`. GitHub runs the tests on Windows and, if the
+2. Add a section for the new version at the top of `CHANGELOG.md`, and commit it
+   ([ADR 0061](decisions/0061-release-notes-come-from-the-changelog.md)). It becomes the release notes: a brief list for streamers under
+   **What's new** and **What's changed**, anything to watch out for under **Good to know**, and a link to all commits, as in the sections
+   before it.
+3. Open a pull request from `dev` into `main`. GitHub runs the tests on Windows and, if the
    program changed, builds the installer.
-3. Try that installer: on the pull request's **Checks** tab, open **Release** and download **installer** under **Artifacts**.
+4. Try that installer: on the pull request's **Checks** tab, open **Release** and download **installer** under **Artifacts**.
    If the release changes what beast packs contain, [keep a pack](#keeping-a-pack-for-the-tests) as well.
-4. Merge it. The version then appears on the Releases page, with the installer, a tag and a list of changes.
+5. Merge it. The version then appears on the Releases page, with the installer, a tag and the section from the changelog.
 
-`python tools/check_release.py` says beforehand whether merging would release a version, and whether its number is right. It
-compares the program with the newest version tag, so run `git fetch --tags` first. The workflow is
+`python tools/check_release.py` says beforehand whether merging would release a version, whether its number is right, and what its release
+notes will be. It compares the program with the newest version tag, so run `git fetch --tags` first. The workflow is
 `.github/workflows/release.yml`.
 
 ### Version numbers
